@@ -1,0 +1,6005 @@
+{
+ "fechaDato": "2017-02-19T00:00:00",
+ "periodos": {
+  "representativo": {
+   "tarjetas": {
+    "incidentes": 24437,
+    "incidentesEnSla": 15490,
+    "conResolucion": 23350,
+    "enSla": 15462,
+    "pctSla": 0.6621841541755888,
+    "medianaHoras": 6.70835,
+    "p90Horas": 287.90333000000004,
+    "promedioHoras": 92.69985318201284,
+    "reabiertos": 234,
+    "tasaReapertura": 0.010021413276231263,
+    "sumaReasignaciones": 23029,
+    "reasignacionesPromedio": 0.9423824528379098
+   },
+   "slaPorPrioridad": [
+    {
+     "prioridad": "1 - Critical",
+     "resueltos": 234,
+     "enSla": 4,
+     "fueraSla": 230,
+     "pctSla": 0.017094017094017096
+    },
+    {
+     "prioridad": "2 - High",
+     "resueltos": 381,
+     "enSla": 2,
+     "fueraSla": 379,
+     "pctSla": 0.005249343832020997
+    },
+    {
+     "prioridad": "3 - Moderate",
+     "resueltos": 22011,
+     "enSla": 14824,
+     "fueraSla": 7187,
+     "pctSla": 0.673481441097633
+    },
+    {
+     "prioridad": "4 - Low",
+     "resueltos": 724,
+     "enSla": 632,
+     "fueraSla": 92,
+     "pctSla": 0.8729281767955801
+    }
+   ],
+   "matrizSla": {
+    "grupos": [
+     "Group 70",
+     "Sin grupo",
+     "Group 25",
+     "Group 39",
+     "Group 24",
+     "Group 23",
+     "Group 73",
+     "Group 28",
+     "Group 10",
+     "Group 66"
+    ],
+    "prioridades": [
+     "1 - Critical",
+     "2 - High",
+     "3 - Moderate",
+     "4 - Low"
+    ],
+    "celdas": [
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 24",
+      "resueltos": 1,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 25",
+      "resueltos": 2,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 28",
+      "resueltos": 1,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 39",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 66",
+      "resueltos": 13,
+      "fueraSla": 13
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 70",
+      "resueltos": 12,
+      "fueraSla": 12
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 73",
+      "resueltos": 4,
+      "fueraSla": 4
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Sin grupo",
+      "resueltos": 5,
+      "fueraSla": 5
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 10",
+      "resueltos": 3,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 23",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 24",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 25",
+      "resueltos": 20,
+      "fueraSla": 20
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 28",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 39",
+      "resueltos": 51,
+      "fueraSla": 51
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 66",
+      "resueltos": 3,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 70",
+      "resueltos": 59,
+      "fueraSla": 59
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 73",
+      "resueltos": 7,
+      "fueraSla": 7
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Sin grupo",
+      "resueltos": 31,
+      "fueraSla": 31
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 10",
+      "resueltos": 297,
+      "fueraSla": 217
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 23",
+      "resueltos": 704,
+      "fueraSla": 248
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 24",
+      "resueltos": 970,
+      "fueraSla": 317
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 25",
+      "resueltos": 1071,
+      "fueraSla": 580
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 28",
+      "resueltos": 496,
+      "fueraSla": 222
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 39",
+      "resueltos": 1087,
+      "fueraSla": 304
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 66",
+      "resueltos": 290,
+      "fueraSla": 183
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 70",
+      "resueltos": 8747,
+      "fueraSla": 1269
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 73",
+      "resueltos": 547,
+      "fueraSla": 242
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Sin grupo",
+      "resueltos": 2082,
+      "fueraSla": 1069
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 10",
+      "resueltos": 3,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 23",
+      "resueltos": 12,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 24",
+      "resueltos": 19,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 25",
+      "resueltos": 30,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 28",
+      "resueltos": 14,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 39",
+      "resueltos": 29,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 66",
+      "resueltos": 17,
+      "fueraSla": 14
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 70",
+      "resueltos": 322,
+      "fueraSla": 14
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 73",
+      "resueltos": 5,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Sin grupo",
+      "resueltos": 37,
+      "fueraSla": 3
+     }
+    ]
+   },
+   "distribucionHoras": [
+    {
+     "tramo": "Menos de 1 h",
+     "incidentes": 8951
+    },
+    {
+     "tramo": "1 a 4 h",
+     "incidentes": 1965
+    },
+    {
+     "tramo": "4 a 8 h",
+     "incidentes": 963
+    },
+    {
+     "tramo": "8 a 24 h",
+     "incidentes": 1536
+    },
+    {
+     "tramo": "1 a 3 días",
+     "incidentes": 2909
+    },
+    {
+     "tramo": "3 a 7 días",
+     "incidentes": 2837
+    },
+    {
+     "tramo": "7 a 30 días",
+     "incidentes": 3761
+    },
+    {
+     "tramo": "Más de 30 días",
+     "incidentes": 428
+    }
+   ],
+   "traspasos": {
+    "grupos": [
+     "Group 70",
+     "Group 20",
+     "Group 39",
+     "Group 25",
+     "Group 54",
+     "Group 24",
+     "Group 55",
+     "Group 72",
+     "Group 28",
+     "Group 56",
+     "Otros grupos"
+    ],
+    "celdas": [
+     {
+      "origen": "Group 20",
+      "destino": "Group 24",
+      "traspasos": 179
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 25",
+      "traspasos": 233
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 28",
+      "traspasos": 148
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 39",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 54",
+      "traspasos": 141
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 56",
+      "traspasos": 12
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 70",
+      "traspasos": 976
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 72",
+      "traspasos": 143
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Otros grupos",
+      "traspasos": 640
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 20",
+      "traspasos": 41
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 25",
+      "traspasos": 40
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 28",
+      "traspasos": 17
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 54",
+      "traspasos": 37
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 55",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 56",
+      "traspasos": 20
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 70",
+      "traspasos": 59
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 72",
+      "traspasos": 23
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Otros grupos",
+      "traspasos": 172
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 20",
+      "traspasos": 53
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 24",
+      "traspasos": 21
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 28",
+      "traspasos": 16
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 39",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 54",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 55",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 56",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 70",
+      "traspasos": 74
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 72",
+      "traspasos": 22
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Otros grupos",
+      "traspasos": 319
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 20",
+      "traspasos": 47
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 24",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 25",
+      "traspasos": 7
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 39",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 54",
+      "traspasos": 53
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 55",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 70",
+      "traspasos": 69
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Group 72",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 28",
+      "destino": "Otros grupos",
+      "traspasos": 119
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 20",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 25",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 28",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 56",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 70",
+      "traspasos": 422
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Otros grupos",
+      "traspasos": 62
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 20",
+      "traspasos": 153
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 24",
+      "traspasos": 19
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 25",
+      "traspasos": 8
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 28",
+      "traspasos": 7
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 56",
+      "traspasos": 20
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 70",
+      "traspasos": 385
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 72",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Otros grupos",
+      "traspasos": 55
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 20",
+      "traspasos": 29
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 24",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 25",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 28",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 39",
+      "traspasos": 56
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 54",
+      "traspasos": 12
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 56",
+      "traspasos": 8
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 70",
+      "traspasos": 165
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 72",
+      "traspasos": 22
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Otros grupos",
+      "traspasos": 240
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 20",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 24",
+      "traspasos": 26
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 25",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 28",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 54",
+      "traspasos": 19
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 55",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 70",
+      "traspasos": 244
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Group 72",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 56",
+      "destino": "Otros grupos",
+      "traspasos": 64
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 20",
+      "traspasos": 756
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 24",
+      "traspasos": 241
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 25",
+      "traspasos": 360
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 28",
+      "traspasos": 189
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 39",
+      "traspasos": 951
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 54",
+      "traspasos": 192
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 55",
+      "traspasos": 207
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 56",
+      "traspasos": 66
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 72",
+      "traspasos": 125
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Otros grupos",
+      "traspasos": 1959
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 20",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 24",
+      "traspasos": 15
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 25",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 28",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 39",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 54",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 55",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 56",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 70",
+      "traspasos": 125
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Otros grupos",
+      "traspasos": 139
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 20",
+      "traspasos": 309
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 24",
+      "traspasos": 181
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 25",
+      "traspasos": 211
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 28",
+      "traspasos": 96
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 39",
+      "traspasos": 183
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 54",
+      "traspasos": 143
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 55",
+      "traspasos": 94
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 56",
+      "traspasos": 277
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 70",
+      "traspasos": 1668
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 72",
+      "traspasos": 161
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Otros grupos",
+      "traspasos": 2320
+     }
+    ],
+    "total": 16817,
+    "masRecibidos": [
+     {
+      "grupo": "Group 70",
+      "traspasos": 4187
+     },
+     {
+      "grupo": "Group 20",
+      "traspasos": 1407
+     },
+     {
+      "grupo": "Group 39",
+      "traspasos": 1202
+     },
+     {
+      "grupo": "Group 25",
+      "traspasos": 874
+     },
+     {
+      "grupo": "Group 24",
+      "traspasos": 690
+     },
+     {
+      "grupo": "Group 54",
+      "traspasos": 611
+     },
+     {
+      "grupo": "Group 23",
+      "traspasos": 572
+     },
+     {
+      "grupo": "Group 72",
+      "traspasos": 509
+     },
+     {
+      "grupo": "Group 28",
+      "traspasos": 486
+     },
+     {
+      "grupo": "Group 56",
+      "traspasos": 408
+     }
+    ]
+   },
+   "vueltasDesdeResuelto": 241,
+   "espera": {
+    "composicion": [
+     {
+      "clase": "Cola",
+      "horas": 573346.1705,
+      "pct": 0.2648811083000887
+     },
+     {
+      "clase": "Trabajo",
+      "horas": 800165.2789,
+      "pct": 0.3696696285831067
+     },
+     {
+      "clase": "Espera",
+      "horas": 772296.449,
+      "pct": 0.3567944635767702
+     },
+     {
+      "clase": "Resuelto antes de la resolución final",
+      "horas": 18733.684,
+      "pct": 0.008654804437145253
+     }
+    ],
+    "porPrioridad": [
+     {
+      "nombre": "1 - Critical",
+      "pctEspera": 0.3638923729790002,
+      "horas": 36874.68409999999
+     },
+     {
+      "nombre": "2 - High",
+      "pctEspera": 0.2290381301592581,
+      "horas": 46385.21670000001
+     },
+     {
+      "nombre": "3 - Moderate",
+      "pctEspera": 0.35109288440503594,
+      "horas": 2004791.8379000442
+     },
+     {
+      "nombre": "4 - Low",
+      "pctEspera": 0.5802849686176162,
+      "horas": 76489.83309999963
+     }
+    ],
+    "porGrupo": [
+     {
+      "nombre": "Group 70",
+      "pctEspera": 0.43565805309797895,
+      "horas": 273689.8011000017
+     },
+     {
+      "nombre": "Sin grupo",
+      "pctEspera": 0.4442504657891346,
+      "horas": 229341.3843000003
+     },
+     {
+      "nombre": "Group 10",
+      "pctEspera": 0.33849268484057854,
+      "horas": 157246.18339999998
+     },
+     {
+      "nombre": "Group 25",
+      "pctEspera": 0.18982835436434084,
+      "horas": 154659.6328999997
+     },
+     {
+      "nombre": "Group 66",
+      "pctEspera": 0.7732713445342527,
+      "horas": 93507.00049999998
+     },
+     {
+      "nombre": "Group 72",
+      "pctEspera": 0.07173915192231449,
+      "horas": 93097.4666
+     },
+     {
+      "nombre": "Group 24",
+      "pctEspera": 0.4710998984717935,
+      "horas": 78860.44960000005
+     },
+     {
+      "nombre": "Group 39",
+      "pctEspera": 0.1799845244578459,
+      "horas": 78181.81670000007
+     },
+     {
+      "nombre": "Group 73",
+      "pctEspera": 0.03505737021383263,
+      "horas": 68135.9322
+     },
+     {
+      "nombre": "Group 23",
+      "pctEspera": 0.2937732929075546,
+      "horas": 62417.63170000011
+     }
+    ]
+   }
+  },
+  "todo": {
+   "tarjetas": {
+    "incidentes": 24918,
+    "incidentesEnSla": 15803,
+    "conResolucion": 24905,
+    "enSla": 15790,
+    "pctSla": 0.6340092350933547,
+    "medianaHoras": 16.0833,
+    "p90Horas": 361.13668000000007,
+    "promedioHoras": 167.28006919494078,
+    "reabiertos": 275,
+    "tasaReapertura": 0.011041959445894398,
+    "sumaReasignaciones": 23414,
+    "reasignacionesPromedio": 0.9396420258447709
+   },
+   "slaPorPrioridad": [
+    {
+     "prioridad": "1 - Critical",
+     "resueltos": 270,
+     "enSla": 5,
+     "fueraSla": 265,
+     "pctSla": 0.018518518518518517
+    },
+    {
+     "prioridad": "2 - High",
+     "resueltos": 408,
+     "enSla": 2,
+     "fueraSla": 406,
+     "pctSla": 0.004901960784313725
+    },
+    {
+     "prioridad": "3 - Moderate",
+     "resueltos": 23462,
+     "enSla": 15141,
+     "fueraSla": 8321,
+     "pctSla": 0.6453414031199386
+    },
+    {
+     "prioridad": "4 - Low",
+     "resueltos": 765,
+     "enSla": 642,
+     "fueraSla": 123,
+     "pctSla": 0.8392156862745098
+    }
+   ],
+   "matrizSla": {
+    "grupos": [
+     "Group 70",
+     "Sin grupo",
+     "Group 25",
+     "Group 39",
+     "Group 24",
+     "Group 23",
+     "Group 73",
+     "Group 66",
+     "Group 10",
+     "Group 28"
+    ],
+    "prioridades": [
+     "1 - Critical",
+     "2 - High",
+     "3 - Moderate",
+     "4 - Low"
+    ],
+    "celdas": [
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 10",
+      "resueltos": 2,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 24",
+      "resueltos": 1,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 25",
+      "resueltos": 2,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 28",
+      "resueltos": 1,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 39",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 66",
+      "resueltos": 17,
+      "fueraSla": 17
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 70",
+      "resueltos": 12,
+      "fueraSla": 12
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Group 73",
+      "resueltos": 4,
+      "fueraSla": 4
+     },
+     {
+      "prioridad": "1 - Critical",
+      "grupo": "Sin grupo",
+      "resueltos": 5,
+      "fueraSla": 5
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 10",
+      "resueltos": 3,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 23",
+      "resueltos": 8,
+      "fueraSla": 8
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 24",
+      "resueltos": 7,
+      "fueraSla": 7
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 25",
+      "resueltos": 21,
+      "fueraSla": 21
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 28",
+      "resueltos": 6,
+      "fueraSla": 6
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 39",
+      "resueltos": 51,
+      "fueraSla": 51
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 66",
+      "resueltos": 3,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 70",
+      "resueltos": 61,
+      "fueraSla": 61
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Group 73",
+      "resueltos": 9,
+      "fueraSla": 9
+     },
+     {
+      "prioridad": "2 - High",
+      "grupo": "Sin grupo",
+      "resueltos": 31,
+      "fueraSla": 31
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 10",
+      "resueltos": 334,
+      "fueraSla": 249
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 23",
+      "resueltos": 788,
+      "fueraSla": 325
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 24",
+      "resueltos": 1032,
+      "fueraSla": 364
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 25",
+      "resueltos": 1185,
+      "fueraSla": 678
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 28",
+      "resueltos": 524,
+      "fueraSla": 244
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 39",
+      "resueltos": 1112,
+      "fueraSla": 313
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 66",
+      "resueltos": 337,
+      "fueraSla": 226
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 70",
+      "resueltos": 9038,
+      "fueraSla": 1439
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Group 73",
+      "resueltos": 557,
+      "fueraSla": 251
+     },
+     {
+      "prioridad": "3 - Moderate",
+      "grupo": "Sin grupo",
+      "resueltos": 2082,
+      "fueraSla": 1069
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 10",
+      "resueltos": 4,
+      "fueraSla": 3
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 23",
+      "resueltos": 15,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 24",
+      "resueltos": 19,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 25",
+      "resueltos": 35,
+      "fueraSla": 10
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 28",
+      "resueltos": 14,
+      "fueraSla": 2
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 39",
+      "resueltos": 30,
+      "fueraSla": 4
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 66",
+      "resueltos": 19,
+      "fueraSla": 16
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 70",
+      "resueltos": 323,
+      "fueraSla": 14
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Group 73",
+      "resueltos": 6,
+      "fueraSla": 1
+     },
+     {
+      "prioridad": "4 - Low",
+      "grupo": "Sin grupo",
+      "resueltos": 38,
+      "fueraSla": 3
+     }
+    ]
+   },
+   "distribucionHoras": [
+    {
+     "tramo": "Menos de 1 h",
+     "incidentes": 9034
+    },
+    {
+     "tramo": "1 a 4 h",
+     "incidentes": 2000
+    },
+    {
+     "tramo": "4 a 8 h",
+     "incidentes": 979
+    },
+    {
+     "tramo": "8 a 24 h",
+     "incidentes": 1591
+    },
+    {
+     "tramo": "1 a 3 días",
+     "incidentes": 3025
+    },
+    {
+     "tramo": "3 a 7 días",
+     "incidentes": 2909
+    },
+    {
+     "tramo": "7 a 30 días",
+     "incidentes": 4218
+    },
+    {
+     "tramo": "Más de 30 días",
+     "incidentes": 1149
+    }
+   ],
+   "traspasos": {
+    "grupos": [
+     "Group 70",
+     "Group 20",
+     "Group 39",
+     "Group 25",
+     "Group 54",
+     "Group 24",
+     "Group 55",
+     "Group 23",
+     "Group 9",
+     "Group 72",
+     "Otros grupos"
+    ],
+    "celdas": [
+     {
+      "origen": "Group 20",
+      "destino": "Group 23",
+      "traspasos": 151
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 24",
+      "traspasos": 200
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 25",
+      "traspasos": 244
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 39",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 54",
+      "traspasos": 145
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 70",
+      "traspasos": 1080
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 72",
+      "traspasos": 143
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Group 9",
+      "traspasos": 19
+     },
+     {
+      "origen": "Group 20",
+      "destino": "Otros grupos",
+      "traspasos": 683
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 20",
+      "traspasos": 26
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 24",
+      "traspasos": 7
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 25",
+      "traspasos": 29
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 54",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 70",
+      "traspasos": 10
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 72",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Group 9",
+      "traspasos": 40
+     },
+     {
+      "origen": "Group 23",
+      "destino": "Otros grupos",
+      "traspasos": 93
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 20",
+      "traspasos": 44
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 23",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 25",
+      "traspasos": 41
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 54",
+      "traspasos": 38
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 55",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 70",
+      "traspasos": 59
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 72",
+      "traspasos": 23
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Group 9",
+      "traspasos": 39
+     },
+     {
+      "origen": "Group 24",
+      "destino": "Otros grupos",
+      "traspasos": 198
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 20",
+      "traspasos": 61
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 23",
+      "traspasos": 62
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 24",
+      "traspasos": 21
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 39",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 54",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 55",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 70",
+      "traspasos": 76
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 72",
+      "traspasos": 24
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Group 9",
+      "traspasos": 83
+     },
+     {
+      "origen": "Group 25",
+      "destino": "Otros grupos",
+      "traspasos": 223
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 20",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 25",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Group 70",
+      "traspasos": 432
+     },
+     {
+      "origen": "Group 39",
+      "destino": "Otros grupos",
+      "traspasos": 64
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 20",
+      "traspasos": 157
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 23",
+      "traspasos": 7
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 24",
+      "traspasos": 21
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 25",
+      "traspasos": 8
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 55",
+      "traspasos": 11
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 70",
+      "traspasos": 395
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Group 72",
+      "traspasos": 3
+     },
+     {
+      "origen": "Group 54",
+      "destino": "Otros grupos",
+      "traspasos": 80
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 20",
+      "traspasos": 29
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 24",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 25",
+      "traspasos": 2
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 39",
+      "traspasos": 56
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 54",
+      "traspasos": 12
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 70",
+      "traspasos": 166
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Group 72",
+      "traspasos": 22
+     },
+     {
+      "origen": "Group 55",
+      "destino": "Otros grupos",
+      "traspasos": 256
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 20",
+      "traspasos": 790
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 23",
+      "traspasos": 171
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 24",
+      "traspasos": 245
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 25",
+      "traspasos": 367
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 39",
+      "traspasos": 974
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 54",
+      "traspasos": 206
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 55",
+      "traspasos": 208
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 72",
+      "traspasos": 131
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Group 9",
+      "traspasos": 49
+     },
+     {
+      "origen": "Group 70",
+      "destino": "Otros grupos",
+      "traspasos": 2095
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 20",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 23",
+      "traspasos": 4
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 24",
+      "traspasos": 15
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 25",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 39",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 54",
+      "traspasos": 9
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 55",
+      "traspasos": 5
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Group 70",
+      "traspasos": 130
+     },
+     {
+      "origen": "Group 72",
+      "destino": "Otros grupos",
+      "traspasos": 144
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 20",
+      "traspasos": 51
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 23",
+      "traspasos": 125
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 24",
+      "traspasos": 69
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 25",
+      "traspasos": 146
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 70",
+      "traspasos": 26
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Group 72",
+      "traspasos": 1
+     },
+     {
+      "origen": "Group 9",
+      "destino": "Otros grupos",
+      "traspasos": 132
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 20",
+      "traspasos": 322
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 23",
+      "traspasos": 133
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 24",
+      "traspasos": 184
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 25",
+      "traspasos": 127
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 39",
+      "traspasos": 191
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 54",
+      "traspasos": 219
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 55",
+      "traspasos": 104
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 70",
+      "traspasos": 2015
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 72",
+      "traspasos": 175
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Group 9",
+      "traspasos": 74
+     },
+     {
+      "origen": "Otros grupos",
+      "destino": "Otros grupos",
+      "traspasos": 2607
+     }
+    ],
+    "total": 17911,
+    "masRecibidos": [
+     {
+      "grupo": "Group 70",
+      "traspasos": 4389
+     },
+     {
+      "grupo": "Group 20",
+      "traspasos": 1490
+     },
+     {
+      "grupo": "Group 39",
+      "traspasos": 1232
+     },
+     {
+      "grupo": "Group 25",
+      "traspasos": 975
+     },
+     {
+      "grupo": "Group 24",
+      "traspasos": 766
+     },
+     {
+      "grupo": "Group 23",
+      "traspasos": 657
+     },
+     {
+      "grupo": "Group 54",
+      "traspasos": 637
+     },
+     {
+      "grupo": "Group 72",
+      "traspasos": 524
+     },
+     {
+      "grupo": "Group 28",
+      "traspasos": 512
+     },
+     {
+      "grupo": "Group 56",
+      "traspasos": 431
+     }
+    ]
+   },
+   "vueltasDesdeResuelto": 265,
+   "espera": {
+    "composicion": [
+     {
+      "clase": "Cola",
+      "horas": 1086023.9866,
+      "pct": 0.2606805759948933
+     },
+     {
+      "clase": "Trabajo",
+      "horas": 1414759.3268,
+      "pct": 0.3395875972859212
+     },
+     {
+      "clase": "Espera",
+      "horas": 1606617.6987,
+      "pct": 0.3856397577477834
+     },
+     {
+      "clase": "Resuelto antes de la resolución final",
+      "horas": 58709.1172,
+      "pct": 0.01409207041159444
+     }
+    ],
+    "porPrioridad": [
+     {
+      "nombre": "1 - Critical",
+      "pctEspera": 0.4602746496490173,
+      "horas": 71842.6842
+     },
+     {
+      "nombre": "2 - High",
+      "pctEspera": 0.2669022411278967,
+      "horas": 62202.300100000015
+     },
+     {
+      "nombre": "3 - Moderate",
+      "pctEspera": 0.3672287984895137,
+      "horas": 3841198.1061999467
+     },
+     {
+      "nombre": "4 - Low",
+      "pctEspera": 0.7667632888354929,
+      "horas": 190867.0328000002
+     }
+    ],
+    "porGrupo": [
+     {
+      "nombre": "Group 70",
+      "pctEspera": 0.3447008861413231,
+      "horas": 400676.90120000177
+     },
+     {
+      "nombre": "Group 9",
+      "pctEspera": 0.5058659515546748,
+      "horas": 350245.78380000015
+     },
+     {
+      "nombre": "Group 25",
+      "pctEspera": 0.253563233597161,
+      "horas": 313166.06660000025
+     },
+     {
+      "nombre": "Sin grupo",
+      "pctEspera": 0.44425023973310396,
+      "horas": 229341.5010000003
+     },
+     {
+      "nombre": "Group 10",
+      "pctEspera": 0.43576500684037534,
+      "horas": 204824.49989999997
+     },
+     {
+      "nombre": "Group 23",
+      "pctEspera": 0.1570970273717217,
+      "horas": 198875.4983000005
+     },
+     {
+      "nombre": "Group 66",
+      "pctEspera": 0.8143779949823394,
+      "horas": 186474.11709999997
+     },
+     {
+      "nombre": "Group 31",
+      "pctEspera": 0.5826781919589599,
+      "horas": 155450.90060000005
+     },
+     {
+      "nombre": "Group 24",
+      "pctEspera": 0.444586224719702,
+      "horas": 144650.1164999999
+     },
+     {
+      "nombre": "Group 3",
+      "pctEspera": 0.05987692449337215,
+      "horas": 129680.73369999998
+     }
+    ]
+   }
+  }
+ },
+ "porMes": [
+  {
+   "mes": "2016-02",
+   "esRepresentativo": false,
+   "resueltos": 45,
+   "enSla": 43,
+   "pctSla": 0.9555555555555556,
+   "medianaHoras": 1.1667,
+   "p90Horas": 8.543300000000002
+  },
+  {
+   "mes": "2016-03",
+   "esRepresentativo": true,
+   "resueltos": 7650,
+   "enSla": 3553,
+   "pctSla": 0.46444444444444444,
+   "medianaHoras": 26.6667,
+   "p90Horas": 288.42670000000004
+  },
+  {
+   "mes": "2016-04",
+   "esRepresentativo": true,
+   "resueltos": 8240,
+   "enSla": 6081,
+   "pctSla": 0.7379854368932038,
+   "medianaHoras": 3.7249999999999996,
+   "p90Horas": 309.86167000000006
+  },
+  {
+   "mes": "2016-05",
+   "esRepresentativo": true,
+   "resueltos": 7460,
+   "enSla": 5828,
+   "pctSla": 0.7812332439678285,
+   "medianaHoras": 1.9167,
+   "p90Horas": 247.22170000000003
+  },
+  {
+   "mes": "2016-06",
+   "esRepresentativo": false,
+   "resueltos": 881,
+   "enSla": 120,
+   "pctSla": 0.1362088535754824,
+   "medianaHoras": 554.6667,
+   "p90Horas": 1945.6167
+  },
+  {
+   "mes": "2016-07",
+   "esRepresentativo": false,
+   "resueltos": 140,
+   "enSla": 9,
+   "pctSla": 0.06428571428571428,
+   "medianaHoras": 1705.0666999999999,
+   "p90Horas": 2975.395
+  },
+  {
+   "mes": "2016-08",
+   "esRepresentativo": false,
+   "resueltos": 75,
+   "enSla": 9,
+   "pctSla": 0.12,
+   "medianaHoras": 2623.35,
+   "p90Horas": 3759.73002
+  },
+  {
+   "mes": "2016-09",
+   "esRepresentativo": false,
+   "resueltos": 50,
+   "enSla": 7,
+   "pctSla": 0.14,
+   "medianaHoras": 3163.725,
+   "p90Horas": 4407.20497
+  },
+  {
+   "mes": "2016-10",
+   "esRepresentativo": false,
+   "resueltos": 79,
+   "enSla": 7,
+   "pctSla": 0.08860759493670886,
+   "medianaHoras": 4174.25,
+   "p90Horas": 5115.49336
+  },
+  {
+   "mes": "2016-11",
+   "esRepresentativo": false,
+   "resueltos": 62,
+   "enSla": 17,
+   "pctSla": 0.27419354838709675,
+   "medianaHoras": 4357.791649999999,
+   "p90Horas": 5847.201639999999
+  },
+  {
+   "mes": "2016-12",
+   "esRepresentativo": false,
+   "resueltos": 54,
+   "enSla": 22,
+   "pctSla": 0.4074074074074074,
+   "medianaHoras": 3087.9666500000003,
+   "p90Horas": 6282.01832
+  },
+  {
+   "mes": "2017-01",
+   "esRepresentativo": false,
+   "resueltos": 82,
+   "enSla": 50,
+   "pctSla": 0.6097560975609756,
+   "medianaHoras": 45.61665,
+   "p90Horas": 1984.4166400000022
+  },
+  {
+   "mes": "2017-02",
+   "esRepresentativo": false,
+   "resueltos": 87,
+   "enSla": 44,
+   "pctSla": 0.5057471264367817,
+   "medianaHoras": 72.4667,
+   "p90Horas": 1108.3833400000003
+  }
+ ],
+ "backlogDiario": [
+  {
+   "fecha": "2016-02-29",
+   "backlog": 162
+  },
+  {
+   "fecha": "2016-03-01",
+   "backlog": 378
+  },
+  {
+   "fecha": "2016-03-02",
+   "backlog": 643
+  },
+  {
+   "fecha": "2016-03-03",
+   "backlog": 788
+  },
+  {
+   "fecha": "2016-03-04",
+   "backlog": 941
+  },
+  {
+   "fecha": "2016-03-05",
+   "backlog": 956
+  },
+  {
+   "fecha": "2016-03-06",
+   "backlog": 985
+  },
+  {
+   "fecha": "2016-03-07",
+   "backlog": 1339
+  },
+  {
+   "fecha": "2016-03-08",
+   "backlog": 1501
+  },
+  {
+   "fecha": "2016-03-09",
+   "backlog": 1519
+  },
+  {
+   "fecha": "2016-03-10",
+   "backlog": 1557
+  },
+  {
+   "fecha": "2016-03-11",
+   "backlog": 1618
+  },
+  {
+   "fecha": "2016-03-12",
+   "backlog": 1611
+  },
+  {
+   "fecha": "2016-03-13",
+   "backlog": 1620
+  },
+  {
+   "fecha": "2016-03-14",
+   "backlog": 1735
+  },
+  {
+   "fecha": "2016-03-15",
+   "backlog": 1828
+  },
+  {
+   "fecha": "2016-03-16",
+   "backlog": 1901
+  },
+  {
+   "fecha": "2016-03-17",
+   "backlog": 1785
+  },
+  {
+   "fecha": "2016-03-18",
+   "backlog": 1779
+  },
+  {
+   "fecha": "2016-03-19",
+   "backlog": 1756
+  },
+  {
+   "fecha": "2016-03-20",
+   "backlog": 1774
+  },
+  {
+   "fecha": "2016-03-21",
+   "backlog": 1846
+  },
+  {
+   "fecha": "2016-03-22",
+   "backlog": 1673
+  },
+  {
+   "fecha": "2016-03-23",
+   "backlog": 1601
+  },
+  {
+   "fecha": "2016-03-24",
+   "backlog": 1599
+  },
+  {
+   "fecha": "2016-03-25",
+   "backlog": 1600
+  },
+  {
+   "fecha": "2016-03-26",
+   "backlog": 1597
+  },
+  {
+   "fecha": "2016-03-27",
+   "backlog": 1615
+  },
+  {
+   "fecha": "2016-03-28",
+   "backlog": 1678
+  },
+  {
+   "fecha": "2016-03-29",
+   "backlog": 1597
+  },
+  {
+   "fecha": "2016-03-30",
+   "backlog": 1535
+  },
+  {
+   "fecha": "2016-03-31",
+   "backlog": 1505
+  },
+  {
+   "fecha": "2016-04-01",
+   "backlog": 1510
+  },
+  {
+   "fecha": "2016-04-02",
+   "backlog": 1526
+  },
+  {
+   "fecha": "2016-04-03",
+   "backlog": 1549
+  },
+  {
+   "fecha": "2016-04-04",
+   "backlog": 1539
+  },
+  {
+   "fecha": "2016-04-05",
+   "backlog": 1455
+  },
+  {
+   "fecha": "2016-04-06",
+   "backlog": 1406
+  },
+  {
+   "fecha": "2016-04-07",
+   "backlog": 1370
+  },
+  {
+   "fecha": "2016-04-08",
+   "backlog": 1374
+  },
+  {
+   "fecha": "2016-04-09",
+   "backlog": 1391
+  },
+  {
+   "fecha": "2016-04-10",
+   "backlog": 1409
+  },
+  {
+   "fecha": "2016-04-11",
+   "backlog": 1390
+  },
+  {
+   "fecha": "2016-04-12",
+   "backlog": 1384
+  },
+  {
+   "fecha": "2016-04-13",
+   "backlog": 1360
+  },
+  {
+   "fecha": "2016-04-14",
+   "backlog": 1321
+  },
+  {
+   "fecha": "2016-04-15",
+   "backlog": 1285
+  },
+  {
+   "fecha": "2016-04-16",
+   "backlog": 1301
+  },
+  {
+   "fecha": "2016-04-17",
+   "backlog": 1314
+  },
+  {
+   "fecha": "2016-04-18",
+   "backlog": 1321
+  },
+  {
+   "fecha": "2016-04-19",
+   "backlog": 1263
+  },
+  {
+   "fecha": "2016-04-20",
+   "backlog": 1272
+  },
+  {
+   "fecha": "2016-04-21",
+   "backlog": 1276
+  },
+  {
+   "fecha": "2016-04-22",
+   "backlog": 1300
+  },
+  {
+   "fecha": "2016-04-23",
+   "backlog": 1316
+  },
+  {
+   "fecha": "2016-04-24",
+   "backlog": 1324
+  },
+  {
+   "fecha": "2016-04-25",
+   "backlog": 1296
+  },
+  {
+   "fecha": "2016-04-26",
+   "backlog": 1258
+  },
+  {
+   "fecha": "2016-04-27",
+   "backlog": 1239
+  },
+  {
+   "fecha": "2016-04-28",
+   "backlog": 1203
+  },
+  {
+   "fecha": "2016-04-29",
+   "backlog": 1170
+  },
+  {
+   "fecha": "2016-04-30",
+   "backlog": 1198
+  },
+  {
+   "fecha": "2016-05-01",
+   "backlog": 1225
+  },
+  {
+   "fecha": "2016-05-02",
+   "backlog": 1244
+  },
+  {
+   "fecha": "2016-05-03",
+   "backlog": 1187
+  },
+  {
+   "fecha": "2016-05-04",
+   "backlog": 1185
+  },
+  {
+   "fecha": "2016-05-05",
+   "backlog": 1219
+  },
+  {
+   "fecha": "2016-05-06",
+   "backlog": 1217
+  },
+  {
+   "fecha": "2016-05-07",
+   "backlog": 1250
+  },
+  {
+   "fecha": "2016-05-08",
+   "backlog": 1267
+  },
+  {
+   "fecha": "2016-05-09",
+   "backlog": 1294
+  },
+  {
+   "fecha": "2016-05-10",
+   "backlog": 1303
+  },
+  {
+   "fecha": "2016-05-11",
+   "backlog": 1338
+  },
+  {
+   "fecha": "2016-05-12",
+   "backlog": 1270
+  },
+  {
+   "fecha": "2016-05-13",
+   "backlog": 1259
+  },
+  {
+   "fecha": "2016-05-14",
+   "backlog": 1282
+  },
+  {
+   "fecha": "2016-05-15",
+   "backlog": 1305
+  },
+  {
+   "fecha": "2016-05-16",
+   "backlog": 1276
+  },
+  {
+   "fecha": "2016-05-17",
+   "backlog": 1294
+  },
+  {
+   "fecha": "2016-05-18",
+   "backlog": 1291
+  },
+  {
+   "fecha": "2016-05-19",
+   "backlog": 1241
+  },
+  {
+   "fecha": "2016-05-20",
+   "backlog": 1212
+  },
+  {
+   "fecha": "2016-05-21",
+   "backlog": 1228
+  },
+  {
+   "fecha": "2016-05-22",
+   "backlog": 1236
+  },
+  {
+   "fecha": "2016-05-23",
+   "backlog": 1202
+  },
+  {
+   "fecha": "2016-05-24",
+   "backlog": 1206
+  },
+  {
+   "fecha": "2016-05-25",
+   "backlog": 1181
+  },
+  {
+   "fecha": "2016-05-26",
+   "backlog": 1203
+  },
+  {
+   "fecha": "2016-05-27",
+   "backlog": 1208
+  },
+  {
+   "fecha": "2016-05-28",
+   "backlog": 1228
+  },
+  {
+   "fecha": "2016-05-29",
+   "backlog": 1241
+  },
+  {
+   "fecha": "2016-05-30",
+   "backlog": 1268
+  },
+  {
+   "fecha": "2016-05-31",
+   "backlog": 1246
+  },
+  {
+   "fecha": "2016-06-01",
+   "backlog": 1149
+  },
+  {
+   "fecha": "2016-06-02",
+   "backlog": 1048
+  },
+  {
+   "fecha": "2016-06-03",
+   "backlog": 922
+  },
+  {
+   "fecha": "2016-06-04",
+   "backlog": 922
+  },
+  {
+   "fecha": "2016-06-05",
+   "backlog": 922
+  },
+  {
+   "fecha": "2016-06-06",
+   "backlog": 878
+  },
+  {
+   "fecha": "2016-06-07",
+   "backlog": 834
+  },
+  {
+   "fecha": "2016-06-08",
+   "backlog": 778
+  },
+  {
+   "fecha": "2016-06-09",
+   "backlog": 729
+  },
+  {
+   "fecha": "2016-06-10",
+   "backlog": 677
+  },
+  {
+   "fecha": "2016-06-11",
+   "backlog": 677
+  },
+  {
+   "fecha": "2016-06-12",
+   "backlog": 677
+  },
+  {
+   "fecha": "2016-06-13",
+   "backlog": 634
+  },
+  {
+   "fecha": "2016-06-14",
+   "backlog": 608
+  },
+  {
+   "fecha": "2016-06-15",
+   "backlog": 587
+  },
+  {
+   "fecha": "2016-06-16",
+   "backlog": 558
+  },
+  {
+   "fecha": "2016-06-17",
+   "backlog": 540
+  },
+  {
+   "fecha": "2016-06-18",
+   "backlog": 540
+  },
+  {
+   "fecha": "2016-06-19",
+   "backlog": 540
+  },
+  {
+   "fecha": "2016-06-20",
+   "backlog": 525
+  },
+  {
+   "fecha": "2016-06-21",
+   "backlog": 509
+  },
+  {
+   "fecha": "2016-06-22",
+   "backlog": 490
+  },
+  {
+   "fecha": "2016-06-23",
+   "backlog": 472
+  },
+  {
+   "fecha": "2016-06-24",
+   "backlog": 445
+  },
+  {
+   "fecha": "2016-06-25",
+   "backlog": 445
+  },
+  {
+   "fecha": "2016-06-26",
+   "backlog": 445
+  },
+  {
+   "fecha": "2016-06-27",
+   "backlog": 429
+  },
+  {
+   "fecha": "2016-06-28",
+   "backlog": 398
+  },
+  {
+   "fecha": "2016-06-29",
+   "backlog": 380
+  },
+  {
+   "fecha": "2016-06-30",
+   "backlog": 370
+  },
+  {
+   "fecha": "2016-07-01",
+   "backlog": 366
+  },
+  {
+   "fecha": "2016-07-02",
+   "backlog": 364
+  },
+  {
+   "fecha": "2016-07-03",
+   "backlog": 364
+  },
+  {
+   "fecha": "2016-07-04",
+   "backlog": 361
+  },
+  {
+   "fecha": "2016-07-05",
+   "backlog": 354
+  },
+  {
+   "fecha": "2016-07-06",
+   "backlog": 346
+  },
+  {
+   "fecha": "2016-07-07",
+   "backlog": 333
+  },
+  {
+   "fecha": "2016-07-08",
+   "backlog": 330
+  },
+  {
+   "fecha": "2016-07-09",
+   "backlog": 330
+  },
+  {
+   "fecha": "2016-07-10",
+   "backlog": 330
+  },
+  {
+   "fecha": "2016-07-11",
+   "backlog": 328
+  },
+  {
+   "fecha": "2016-07-12",
+   "backlog": 323
+  },
+  {
+   "fecha": "2016-07-13",
+   "backlog": 300
+  },
+  {
+   "fecha": "2016-07-14",
+   "backlog": 294
+  },
+  {
+   "fecha": "2016-07-15",
+   "backlog": 292
+  },
+  {
+   "fecha": "2016-07-16",
+   "backlog": 292
+  },
+  {
+   "fecha": "2016-07-17",
+   "backlog": 292
+  },
+  {
+   "fecha": "2016-07-18",
+   "backlog": 293
+  },
+  {
+   "fecha": "2016-07-19",
+   "backlog": 287
+  },
+  {
+   "fecha": "2016-07-20",
+   "backlog": 281
+  },
+  {
+   "fecha": "2016-07-21",
+   "backlog": 276
+  },
+  {
+   "fecha": "2016-07-22",
+   "backlog": 265
+  },
+  {
+   "fecha": "2016-07-23",
+   "backlog": 265
+  },
+  {
+   "fecha": "2016-07-24",
+   "backlog": 265
+  },
+  {
+   "fecha": "2016-07-25",
+   "backlog": 258
+  },
+  {
+   "fecha": "2016-07-26",
+   "backlog": 252
+  },
+  {
+   "fecha": "2016-07-27",
+   "backlog": 246
+  },
+  {
+   "fecha": "2016-07-28",
+   "backlog": 244
+  },
+  {
+   "fecha": "2016-07-29",
+   "backlog": 244
+  },
+  {
+   "fecha": "2016-07-30",
+   "backlog": 244
+  },
+  {
+   "fecha": "2016-07-31",
+   "backlog": 244
+  },
+  {
+   "fecha": "2016-08-01",
+   "backlog": 242
+  },
+  {
+   "fecha": "2016-08-02",
+   "backlog": 239
+  },
+  {
+   "fecha": "2016-08-03",
+   "backlog": 238
+  },
+  {
+   "fecha": "2016-08-04",
+   "backlog": 237
+  },
+  {
+   "fecha": "2016-08-05",
+   "backlog": 237
+  },
+  {
+   "fecha": "2016-08-06",
+   "backlog": 237
+  },
+  {
+   "fecha": "2016-08-07",
+   "backlog": 237
+  },
+  {
+   "fecha": "2016-08-08",
+   "backlog": 237
+  },
+  {
+   "fecha": "2016-08-09",
+   "backlog": 236
+  },
+  {
+   "fecha": "2016-08-10",
+   "backlog": 230
+  },
+  {
+   "fecha": "2016-08-11",
+   "backlog": 228
+  },
+  {
+   "fecha": "2016-08-12",
+   "backlog": 227
+  },
+  {
+   "fecha": "2016-08-13",
+   "backlog": 227
+  },
+  {
+   "fecha": "2016-08-14",
+   "backlog": 227
+  },
+  {
+   "fecha": "2016-08-15",
+   "backlog": 224
+  },
+  {
+   "fecha": "2016-08-16",
+   "backlog": 219
+  },
+  {
+   "fecha": "2016-08-17",
+   "backlog": 218
+  },
+  {
+   "fecha": "2016-08-18",
+   "backlog": 207
+  },
+  {
+   "fecha": "2016-08-19",
+   "backlog": 204
+  },
+  {
+   "fecha": "2016-08-20",
+   "backlog": 204
+  },
+  {
+   "fecha": "2016-08-21",
+   "backlog": 204
+  },
+  {
+   "fecha": "2016-08-22",
+   "backlog": 203
+  },
+  {
+   "fecha": "2016-08-23",
+   "backlog": 202
+  },
+  {
+   "fecha": "2016-08-24",
+   "backlog": 199
+  },
+  {
+   "fecha": "2016-08-25",
+   "backlog": 198
+  },
+  {
+   "fecha": "2016-08-26",
+   "backlog": 198
+  },
+  {
+   "fecha": "2016-08-27",
+   "backlog": 198
+  },
+  {
+   "fecha": "2016-08-28",
+   "backlog": 198
+  },
+  {
+   "fecha": "2016-08-29",
+   "backlog": 193
+  },
+  {
+   "fecha": "2016-08-30",
+   "backlog": 184
+  },
+  {
+   "fecha": "2016-08-31",
+   "backlog": 184
+  },
+  {
+   "fecha": "2016-09-01",
+   "backlog": 184
+  },
+  {
+   "fecha": "2016-09-02",
+   "backlog": 180
+  },
+  {
+   "fecha": "2016-09-03",
+   "backlog": 180
+  },
+  {
+   "fecha": "2016-09-04",
+   "backlog": 180
+  },
+  {
+   "fecha": "2016-09-05",
+   "backlog": 172
+  },
+  {
+   "fecha": "2016-09-06",
+   "backlog": 171
+  },
+  {
+   "fecha": "2016-09-07",
+   "backlog": 170
+  },
+  {
+   "fecha": "2016-09-08",
+   "backlog": 170
+  },
+  {
+   "fecha": "2016-09-09",
+   "backlog": 169
+  },
+  {
+   "fecha": "2016-09-10",
+   "backlog": 169
+  },
+  {
+   "fecha": "2016-09-11",
+   "backlog": 169
+  },
+  {
+   "fecha": "2016-09-12",
+   "backlog": 168
+  },
+  {
+   "fecha": "2016-09-13",
+   "backlog": 159
+  },
+  {
+   "fecha": "2016-09-14",
+   "backlog": 160
+  },
+  {
+   "fecha": "2016-09-15",
+   "backlog": 159
+  },
+  {
+   "fecha": "2016-09-16",
+   "backlog": 158
+  },
+  {
+   "fecha": "2016-09-17",
+   "backlog": 158
+  },
+  {
+   "fecha": "2016-09-18",
+   "backlog": 158
+  },
+  {
+   "fecha": "2016-09-19",
+   "backlog": 155
+  },
+  {
+   "fecha": "2016-09-20",
+   "backlog": 150
+  },
+  {
+   "fecha": "2016-09-21",
+   "backlog": 148
+  },
+  {
+   "fecha": "2016-09-22",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-23",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-24",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-25",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-26",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-27",
+   "backlog": 150
+  },
+  {
+   "fecha": "2016-09-28",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-29",
+   "backlog": 147
+  },
+  {
+   "fecha": "2016-09-30",
+   "backlog": 146
+  },
+  {
+   "fecha": "2016-10-01",
+   "backlog": 146
+  },
+  {
+   "fecha": "2016-10-02",
+   "backlog": 146
+  },
+  {
+   "fecha": "2016-10-03",
+   "backlog": 142
+  },
+  {
+   "fecha": "2016-10-04",
+   "backlog": 142
+  },
+  {
+   "fecha": "2016-10-05",
+   "backlog": 143
+  },
+  {
+   "fecha": "2016-10-06",
+   "backlog": 139
+  },
+  {
+   "fecha": "2016-10-07",
+   "backlog": 135
+  },
+  {
+   "fecha": "2016-10-08",
+   "backlog": 135
+  },
+  {
+   "fecha": "2016-10-09",
+   "backlog": 135
+  },
+  {
+   "fecha": "2016-10-10",
+   "backlog": 136
+  },
+  {
+   "fecha": "2016-10-11",
+   "backlog": 133
+  },
+  {
+   "fecha": "2016-10-12",
+   "backlog": 133
+  },
+  {
+   "fecha": "2016-10-13",
+   "backlog": 112
+  },
+  {
+   "fecha": "2016-10-14",
+   "backlog": 111
+  },
+  {
+   "fecha": "2016-10-15",
+   "backlog": 111
+  },
+  {
+   "fecha": "2016-10-16",
+   "backlog": 111
+  },
+  {
+   "fecha": "2016-10-17",
+   "backlog": 107
+  },
+  {
+   "fecha": "2016-10-18",
+   "backlog": 106
+  },
+  {
+   "fecha": "2016-10-19",
+   "backlog": 105
+  },
+  {
+   "fecha": "2016-10-20",
+   "backlog": 103
+  },
+  {
+   "fecha": "2016-10-21",
+   "backlog": 100
+  },
+  {
+   "fecha": "2016-10-22",
+   "backlog": 100
+  },
+  {
+   "fecha": "2016-10-23",
+   "backlog": 100
+  },
+  {
+   "fecha": "2016-10-24",
+   "backlog": 97
+  },
+  {
+   "fecha": "2016-10-25",
+   "backlog": 96
+  },
+  {
+   "fecha": "2016-10-26",
+   "backlog": 94
+  },
+  {
+   "fecha": "2016-10-27",
+   "backlog": 95
+  },
+  {
+   "fecha": "2016-10-28",
+   "backlog": 95
+  },
+  {
+   "fecha": "2016-10-29",
+   "backlog": 96
+  },
+  {
+   "fecha": "2016-10-30",
+   "backlog": 96
+  },
+  {
+   "fecha": "2016-10-31",
+   "backlog": 83
+  },
+  {
+   "fecha": "2016-11-01",
+   "backlog": 79
+  },
+  {
+   "fecha": "2016-11-02",
+   "backlog": 79
+  },
+  {
+   "fecha": "2016-11-03",
+   "backlog": 78
+  },
+  {
+   "fecha": "2016-11-04",
+   "backlog": 76
+  },
+  {
+   "fecha": "2016-11-05",
+   "backlog": 76
+  },
+  {
+   "fecha": "2016-11-06",
+   "backlog": 76
+  },
+  {
+   "fecha": "2016-11-07",
+   "backlog": 77
+  },
+  {
+   "fecha": "2016-11-08",
+   "backlog": 80
+  },
+  {
+   "fecha": "2016-11-09",
+   "backlog": 77
+  },
+  {
+   "fecha": "2016-11-10",
+   "backlog": 75
+  },
+  {
+   "fecha": "2016-11-11",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-12",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-13",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-14",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-15",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-16",
+   "backlog": 73
+  },
+  {
+   "fecha": "2016-11-17",
+   "backlog": 72
+  },
+  {
+   "fecha": "2016-11-18",
+   "backlog": 71
+  },
+  {
+   "fecha": "2016-11-19",
+   "backlog": 71
+  },
+  {
+   "fecha": "2016-11-20",
+   "backlog": 71
+  },
+  {
+   "fecha": "2016-11-21",
+   "backlog": 69
+  },
+  {
+   "fecha": "2016-11-22",
+   "backlog": 67
+  },
+  {
+   "fecha": "2016-11-23",
+   "backlog": 66
+  },
+  {
+   "fecha": "2016-11-24",
+   "backlog": 62
+  },
+  {
+   "fecha": "2016-11-25",
+   "backlog": 61
+  },
+  {
+   "fecha": "2016-11-26",
+   "backlog": 61
+  },
+  {
+   "fecha": "2016-11-27",
+   "backlog": 61
+  },
+  {
+   "fecha": "2016-11-28",
+   "backlog": 56
+  },
+  {
+   "fecha": "2016-11-29",
+   "backlog": 53
+  },
+  {
+   "fecha": "2016-11-30",
+   "backlog": 47
+  },
+  {
+   "fecha": "2016-12-01",
+   "backlog": 46
+  },
+  {
+   "fecha": "2016-12-02",
+   "backlog": 46
+  },
+  {
+   "fecha": "2016-12-03",
+   "backlog": 46
+  },
+  {
+   "fecha": "2016-12-04",
+   "backlog": 46
+  },
+  {
+   "fecha": "2016-12-05",
+   "backlog": 43
+  },
+  {
+   "fecha": "2016-12-06",
+   "backlog": 42
+  },
+  {
+   "fecha": "2016-12-07",
+   "backlog": 42
+  },
+  {
+   "fecha": "2016-12-08",
+   "backlog": 44
+  },
+  {
+   "fecha": "2016-12-09",
+   "backlog": 39
+  },
+  {
+   "fecha": "2016-12-10",
+   "backlog": 39
+  },
+  {
+   "fecha": "2016-12-11",
+   "backlog": 39
+  },
+  {
+   "fecha": "2016-12-12",
+   "backlog": 40
+  },
+  {
+   "fecha": "2016-12-13",
+   "backlog": 35
+  },
+  {
+   "fecha": "2016-12-14",
+   "backlog": 34
+  },
+  {
+   "fecha": "2016-12-15",
+   "backlog": 33
+  },
+  {
+   "fecha": "2016-12-16",
+   "backlog": 26
+  },
+  {
+   "fecha": "2016-12-17",
+   "backlog": 26
+  },
+  {
+   "fecha": "2016-12-18",
+   "backlog": 26
+  },
+  {
+   "fecha": "2016-12-19",
+   "backlog": 24
+  },
+  {
+   "fecha": "2016-12-20",
+   "backlog": 26
+  },
+  {
+   "fecha": "2016-12-21",
+   "backlog": 27
+  },
+  {
+   "fecha": "2016-12-22",
+   "backlog": 27
+  },
+  {
+   "fecha": "2016-12-23",
+   "backlog": 28
+  },
+  {
+   "fecha": "2016-12-24",
+   "backlog": 28
+  },
+  {
+   "fecha": "2016-12-25",
+   "backlog": 29
+  },
+  {
+   "fecha": "2016-12-26",
+   "backlog": 30
+  },
+  {
+   "fecha": "2016-12-27",
+   "backlog": 31
+  },
+  {
+   "fecha": "2016-12-28",
+   "backlog": 29
+  },
+  {
+   "fecha": "2016-12-29",
+   "backlog": 30
+  },
+  {
+   "fecha": "2016-12-30",
+   "backlog": 30
+  },
+  {
+   "fecha": "2016-12-31",
+   "backlog": 30
+  },
+  {
+   "fecha": "2017-01-01",
+   "backlog": 32
+  },
+  {
+   "fecha": "2017-01-02",
+   "backlog": 29
+  },
+  {
+   "fecha": "2017-01-03",
+   "backlog": 37
+  },
+  {
+   "fecha": "2017-01-04",
+   "backlog": 36
+  },
+  {
+   "fecha": "2017-01-05",
+   "backlog": 37
+  },
+  {
+   "fecha": "2017-01-06",
+   "backlog": 37
+  },
+  {
+   "fecha": "2017-01-07",
+   "backlog": 37
+  },
+  {
+   "fecha": "2017-01-08",
+   "backlog": 37
+  },
+  {
+   "fecha": "2017-01-09",
+   "backlog": 39
+  },
+  {
+   "fecha": "2017-01-10",
+   "backlog": 43
+  },
+  {
+   "fecha": "2017-01-11",
+   "backlog": 47
+  },
+  {
+   "fecha": "2017-01-12",
+   "backlog": 42
+  },
+  {
+   "fecha": "2017-01-13",
+   "backlog": 40
+  },
+  {
+   "fecha": "2017-01-14",
+   "backlog": 40
+  },
+  {
+   "fecha": "2017-01-15",
+   "backlog": 40
+  },
+  {
+   "fecha": "2017-01-16",
+   "backlog": 41
+  },
+  {
+   "fecha": "2017-01-17",
+   "backlog": 44
+  },
+  {
+   "fecha": "2017-01-18",
+   "backlog": 44
+  },
+  {
+   "fecha": "2017-01-19",
+   "backlog": 41
+  },
+  {
+   "fecha": "2017-01-20",
+   "backlog": 40
+  },
+  {
+   "fecha": "2017-01-21",
+   "backlog": 41
+  },
+  {
+   "fecha": "2017-01-22",
+   "backlog": 41
+  },
+  {
+   "fecha": "2017-01-23",
+   "backlog": 39
+  },
+  {
+   "fecha": "2017-01-24",
+   "backlog": 38
+  },
+  {
+   "fecha": "2017-01-25",
+   "backlog": 41
+  },
+  {
+   "fecha": "2017-01-26",
+   "backlog": 42
+  },
+  {
+   "fecha": "2017-01-27",
+   "backlog": 44
+  },
+  {
+   "fecha": "2017-01-28",
+   "backlog": 45
+  },
+  {
+   "fecha": "2017-01-29",
+   "backlog": 45
+  },
+  {
+   "fecha": "2017-01-30",
+   "backlog": 43
+  },
+  {
+   "fecha": "2017-01-31",
+   "backlog": 42
+  },
+  {
+   "fecha": "2017-02-01",
+   "backlog": 45
+  },
+  {
+   "fecha": "2017-02-02",
+   "backlog": 39
+  },
+  {
+   "fecha": "2017-02-03",
+   "backlog": 28
+  },
+  {
+   "fecha": "2017-02-04",
+   "backlog": 28
+  },
+  {
+   "fecha": "2017-02-05",
+   "backlog": 28
+  },
+  {
+   "fecha": "2017-02-06",
+   "backlog": 24
+  },
+  {
+   "fecha": "2017-02-07",
+   "backlog": 13
+  },
+  {
+   "fecha": "2017-02-08",
+   "backlog": 10
+  },
+  {
+   "fecha": "2017-02-09",
+   "backlog": 8
+  },
+  {
+   "fecha": "2017-02-10",
+   "backlog": 1
+  },
+  {
+   "fecha": "2017-02-11",
+   "backlog": 1
+  },
+  {
+   "fecha": "2017-02-12",
+   "backlog": 1
+  },
+  {
+   "fecha": "2017-02-13",
+   "backlog": 1
+  },
+  {
+   "fecha": "2017-02-14",
+   "backlog": 0
+  },
+  {
+   "fecha": "2017-02-15",
+   "backlog": 2
+  },
+  {
+   "fecha": "2017-02-16",
+   "backlog": 1
+  },
+  {
+   "fecha": "2017-02-17",
+   "backlog": 0
+  },
+  {
+   "fecha": "2017-02-18",
+   "backlog": 0
+  },
+  {
+   "fecha": "2017-02-19",
+   "backlog": 0
+  }
+ ],
+ "backlogACorte": {
+  "fechaCorte": "2016-05-31",
+  "backlog": 1246,
+  "antiguedad": [
+   {
+    "tramo": "0 a 1 días",
+    "incidentes": 236
+   },
+   {
+    "tramo": "2 a 7 días",
+    "incidentes": 150
+   },
+   {
+    "tramo": "8 a 30 días",
+    "incidentes": 448
+   },
+   {
+    "tramo": "Más de 30 días",
+    "incidentes": 412
+   }
+  ],
+  "porGrupo": [
+   {
+    "grupo": "Group 70",
+    "incidentes": 197
+   },
+   {
+    "grupo": "Group 25",
+    "incidentes": 116
+   },
+   {
+    "grupo": "Group 23",
+    "incidentes": 80
+   },
+   {
+    "grupo": "Group 9",
+    "incidentes": 79
+   },
+   {
+    "grupo": "Group 24",
+    "incidentes": 55
+   },
+   {
+    "grupo": "Group 66",
+    "incidentes": 49
+   },
+   {
+    "grupo": "Group 31",
+    "incidentes": 39
+   },
+   {
+    "grupo": "Group 10",
+    "incidentes": 35
+   },
+   {
+    "grupo": "Group 20",
+    "incidentes": 35
+   },
+   {
+    "grupo": "Group 3",
+    "incidentes": 33
+   }
+  ]
+ },
+ "calidad": {
+  "ultimoLote": {
+   "idLote": 1712,
+   "estado": "publicado",
+   "relojApi": "2017-02-19T00:00:00",
+   "reglasAvisa": 3,
+   "reglasFrena": 0,
+   "lotes": 359,
+   "lotesPublicados": 359
+  },
+  "reglas": [
+   {
+    "regla": "CA01",
+    "nombre": "Subcategoría con una categoría",
+    "capa": "silver",
+    "severidad": "AVISA",
+    "valor": 48.0,
+    "unidad": "subcategorias",
+    "resultado": "AVISA",
+    "lotesAvisa": 358,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "CC01",
+    "nombre": "Cifra de control",
+    "capa": "gold",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "cifras",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "CI01",
+    "nombre": "Cierre masivo",
+    "capa": "gold",
+    "severidad": "AVISA",
+    "valor": 0.0,
+    "unidad": "incidentes",
+    "resultado": "OK",
+    "lotesAvisa": 2,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "CS01",
+    "nombre": "Contrato de esquema",
+    "capa": "raw",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "columnas",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "CS02",
+    "nombre": "Formato de fecha",
+    "capa": "silver",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "eventos",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "ES01",
+    "nombre": "Estado dentro del dominio",
+    "capa": "silver",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "eventos",
+    "resultado": "OK",
+    "lotesAvisa": 3,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "FE01",
+    "nombre": "Orden de fechas",
+    "capa": "silver",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "incidentes",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "FE02",
+    "nombre": "Secuencia del log",
+    "capa": "silver",
+    "severidad": "AVISA",
+    "valor": 0.0,
+    "unidad": "incidentes",
+    "resultado": "OK",
+    "lotesAvisa": 5,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "FR01",
+    "nombre": "Frescura",
+    "capa": "ctrl",
+    "severidad": "FRENA",
+    "valor": 9.0,
+    "unidad": "horas",
+    "resultado": "OK",
+    "lotesAvisa": 6,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "GR01",
+    "nombre": "Clave de evento única",
+    "capa": "silver",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "eventos",
+    "resultado": "OK",
+    "lotesAvisa": 4,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "PR01",
+    "nombre": "Matriz de prioridad",
+    "capa": "silver",
+    "severidad": "FRENA",
+    "valor": 0.0,
+    "unidad": "eventos",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "RA01",
+    "nombre": "Reaperturas contra el log",
+    "capa": "gold",
+    "severidad": "AVISA",
+    "valor": 3.6364,
+    "unidad": "porcentaje",
+    "resultado": "OK",
+    "lotesAvisa": 9,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "RE01",
+    "nombre": "Incidente sin resolución",
+    "capa": "gold",
+    "severidad": "AVISA",
+    "valor": 13.0,
+    "unidad": "incidentes",
+    "resultado": "AVISA",
+    "lotesAvisa": 351,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "RE02",
+    "nombre": "Resolución tomada del log",
+    "capa": "gold",
+    "severidad": "AVISA",
+    "valor": 1543.0,
+    "unidad": "incidentes",
+    "resultado": "AVISA",
+    "lotesAvisa": 358,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "SL01",
+    "nombre": "Sentido de made_sla",
+    "capa": "silver",
+    "severidad": "AVISA",
+    "valor": 0.0,
+    "unidad": "incidentes",
+    "resultado": "OK",
+    "lotesAvisa": 0,
+    "lotesFrena": 0
+   },
+   {
+    "regla": "VO01",
+    "nombre": "Volumen",
+    "capa": "ctrl",
+    "severidad": "AVISA",
+    "valor": 0.0,
+    "unidad": "porcentaje",
+    "resultado": "OK",
+    "lotesAvisa": 9,
+    "lotesFrena": 0
+   }
+  ],
+  "cuarentena": [
+   {
+    "regla": "ES01",
+    "eventos": 5,
+    "incidentes": 2
+   },
+   {
+    "regla": "GR01",
+    "eventos": 5,
+    "incidentes": 5
+   }
+  ],
+  "historial": [
+   {
+    "reloj": "2016-02-29",
+    "filasNuevas": 0,
+    "reglasAvisa": 0,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-01",
+    "filasNuevas": 496,
+    "reglasAvisa": 5,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-02",
+    "filasNuevas": 767,
+    "reglasAvisa": 5,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-03",
+    "filasNuevas": 1448,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-04",
+    "filasNuevas": 1572,
+    "reglasAvisa": 5,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-05",
+    "filasNuevas": 1782,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-06",
+    "filasNuevas": 232,
+    "reglasAvisa": 5,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-07",
+    "filasNuevas": 312,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-08",
+    "filasNuevas": 2263,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-09",
+    "filasNuevas": 2667,
+    "reglasAvisa": 5,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-10",
+    "filasNuevas": 2709,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-11",
+    "filasNuevas": 1788,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-12",
+    "filasNuevas": 1952,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-13",
+    "filasNuevas": 332,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-14",
+    "filasNuevas": 89,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-15",
+    "filasNuevas": 2312,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-16",
+    "filasNuevas": 1816,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-17",
+    "filasNuevas": 1996,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-18",
+    "filasNuevas": 2065,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-19",
+    "filasNuevas": 2034,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-20",
+    "filasNuevas": 237,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-21",
+    "filasNuevas": 135,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-22",
+    "filasNuevas": 1941,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-23",
+    "filasNuevas": 2365,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-24",
+    "filasNuevas": 1978,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-25",
+    "filasNuevas": 4924,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-26",
+    "filasNuevas": 282,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-27",
+    "filasNuevas": 659,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-28",
+    "filasNuevas": 613,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-29",
+    "filasNuevas": 2468,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-30",
+    "filasNuevas": 2297,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-03-31",
+    "filasNuevas": 2000,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-01",
+    "filasNuevas": 1785,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-02",
+    "filasNuevas": 1967,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-03",
+    "filasNuevas": 589,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-04",
+    "filasNuevas": 590,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-05",
+    "filasNuevas": 2740,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-06",
+    "filasNuevas": 2555,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-07",
+    "filasNuevas": 2323,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-08",
+    "filasNuevas": 1819,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-09",
+    "filasNuevas": 1557,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-10",
+    "filasNuevas": 545,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-11",
+    "filasNuevas": 606,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-12",
+    "filasNuevas": 2380,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-13",
+    "filasNuevas": 2163,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-14",
+    "filasNuevas": 2013,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-15",
+    "filasNuevas": 1739,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-16",
+    "filasNuevas": 1641,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-17",
+    "filasNuevas": 509,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-18",
+    "filasNuevas": 476,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-19",
+    "filasNuevas": 2238,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-20",
+    "filasNuevas": 2098,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-21",
+    "filasNuevas": 2342,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-22",
+    "filasNuevas": 170,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-23",
+    "filasNuevas": 360,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-24",
+    "filasNuevas": 584,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-25",
+    "filasNuevas": 434,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-26",
+    "filasNuevas": 2394,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-27",
+    "filasNuevas": 1519,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-28",
+    "filasNuevas": 1434,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-29",
+    "filasNuevas": 1733,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-04-30",
+    "filasNuevas": 1619,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-01",
+    "filasNuevas": 622,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-02",
+    "filasNuevas": 570,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-03",
+    "filasNuevas": 2151,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-04",
+    "filasNuevas": 2098,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-05",
+    "filasNuevas": 1950,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-06",
+    "filasNuevas": 1775,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-07",
+    "filasNuevas": 1589,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-08",
+    "filasNuevas": 638,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-09",
+    "filasNuevas": 526,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-10",
+    "filasNuevas": 1725,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-11",
+    "filasNuevas": 1686,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-12",
+    "filasNuevas": 1780,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-13",
+    "filasNuevas": 1544,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-14",
+    "filasNuevas": 1311,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-15",
+    "filasNuevas": 418,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-16",
+    "filasNuevas": 381,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-17",
+    "filasNuevas": 1945,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-18",
+    "filasNuevas": 1804,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-19",
+    "filasNuevas": 1787,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-20",
+    "filasNuevas": 1481,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-21",
+    "filasNuevas": 1331,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-22",
+    "filasNuevas": 528,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-23",
+    "filasNuevas": 399,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-24",
+    "filasNuevas": 2245,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-25",
+    "filasNuevas": 1507,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-26",
+    "filasNuevas": 1660,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-27",
+    "filasNuevas": 196,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-28",
+    "filasNuevas": 304,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-29",
+    "filasNuevas": 527,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-30",
+    "filasNuevas": 343,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-05-31",
+    "filasNuevas": 1918,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-01",
+    "filasNuevas": 1556,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-02",
+    "filasNuevas": 514,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-03",
+    "filasNuevas": 621,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-04",
+    "filasNuevas": 349,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-05",
+    "filasNuevas": 350,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-06",
+    "filasNuevas": 321,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-07",
+    "filasNuevas": 259,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-08",
+    "filasNuevas": 290,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-09",
+    "filasNuevas": 279,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-10",
+    "filasNuevas": 145,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-11",
+    "filasNuevas": 178,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-12",
+    "filasNuevas": 45,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-13",
+    "filasNuevas": 45,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-14",
+    "filasNuevas": 246,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-15",
+    "filasNuevas": 135,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-16",
+    "filasNuevas": 114,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-17",
+    "filasNuevas": 65,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-18",
+    "filasNuevas": 49,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-19",
+    "filasNuevas": 43,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-20",
+    "filasNuevas": 25,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-21",
+    "filasNuevas": 114,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-22",
+    "filasNuevas": 87,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-23",
+    "filasNuevas": 69,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-24",
+    "filasNuevas": 49,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-25",
+    "filasNuevas": 65,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-26",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-27",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-28",
+    "filasNuevas": 96,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-29",
+    "filasNuevas": 102,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-06-30",
+    "filasNuevas": 73,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-01",
+    "filasNuevas": 21,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-02",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-03",
+    "filasNuevas": 18,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-04",
+    "filasNuevas": 31,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-05",
+    "filasNuevas": 46,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-06",
+    "filasNuevas": 76,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-07",
+    "filasNuevas": 115,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-08",
+    "filasNuevas": 23,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-09",
+    "filasNuevas": 17,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-10",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-11",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-12",
+    "filasNuevas": 50,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-13",
+    "filasNuevas": 34,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-14",
+    "filasNuevas": 35,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-15",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-16",
+    "filasNuevas": 12,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-17",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-18",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-19",
+    "filasNuevas": 43,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-20",
+    "filasNuevas": 36,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-21",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-22",
+    "filasNuevas": 24,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-23",
+    "filasNuevas": 39,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-24",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-25",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-26",
+    "filasNuevas": 28,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-27",
+    "filasNuevas": 26,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-28",
+    "filasNuevas": 28,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-29",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-30",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-07-31",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-01",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-02",
+    "filasNuevas": 23,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-03",
+    "filasNuevas": 17,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-04",
+    "filasNuevas": 20,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-05",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-06",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-07",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-08",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-09",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-10",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-11",
+    "filasNuevas": 26,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-12",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-13",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-14",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-15",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-16",
+    "filasNuevas": 18,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-17",
+    "filasNuevas": 20,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-18",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-19",
+    "filasNuevas": 34,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-20",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-21",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-22",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-23",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-24",
+    "filasNuevas": 33,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-25",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-26",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-27",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-28",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-29",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-30",
+    "filasNuevas": 12,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-08-31",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-01",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-02",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-03",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-04",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-05",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-06",
+    "filasNuevas": 18,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-07",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-08",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-09",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-10",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-11",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-12",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-13",
+    "filasNuevas": 12,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-14",
+    "filasNuevas": 25,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-15",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-16",
+    "filasNuevas": 40,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-17",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-18",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-19",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-20",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-21",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-22",
+    "filasNuevas": 19,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-23",
+    "filasNuevas": 10,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-24",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-25",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-26",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-27",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-28",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-29",
+    "filasNuevas": 10,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-09-30",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-01",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-02",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-03",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-04",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-05",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-06",
+    "filasNuevas": 12,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-07",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-08",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-09",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-10",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-11",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-12",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-13",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-14",
+    "filasNuevas": 46,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-15",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-16",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-17",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-18",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-19",
+    "filasNuevas": 48,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-20",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-21",
+    "filasNuevas": 10,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-22",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-23",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-24",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-25",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-26",
+    "filasNuevas": 12,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-27",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-28",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-29",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-30",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-10-31",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-01",
+    "filasNuevas": 25,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-02",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-03",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-04",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-05",
+    "filasNuevas": 10,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-06",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-07",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-08",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-09",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-10",
+    "filasNuevas": 22,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-11",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-12",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-13",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-14",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-15",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-16",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-17",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-18",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-19",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-20",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-21",
+    "filasNuevas": 0,
+    "reglasAvisa": 4,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-22",
+    "filasNuevas": 23,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-23",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-24",
+    "filasNuevas": 13,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-25",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-26",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-27",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-28",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-29",
+    "filasNuevas": 24,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-11-30",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-01",
+    "filasNuevas": 10,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-02",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-03",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-04",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-05",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-06",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-07",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-08",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-09",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-10",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-11",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-12",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-13",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-14",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-15",
+    "filasNuevas": 17,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-16",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-17",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-18",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-19",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-20",
+    "filasNuevas": 22,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-21",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-22",
+    "filasNuevas": 19,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-23",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-24",
+    "filasNuevas": 8,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-25",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-26",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-27",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-28",
+    "filasNuevas": 7,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-29",
+    "filasNuevas": 17,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-30",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2016-12-31",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-01",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-02",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-03",
+    "filasNuevas": 22,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-04",
+    "filasNuevas": 31,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-05",
+    "filasNuevas": 21,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-06",
+    "filasNuevas": 19,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-07",
+    "filasNuevas": 17,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-08",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-09",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-10",
+    "filasNuevas": 18,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-11",
+    "filasNuevas": 40,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-12",
+    "filasNuevas": 31,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-13",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-14",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-15",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-16",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-17",
+    "filasNuevas": 21,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-18",
+    "filasNuevas": 32,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-19",
+    "filasNuevas": 23,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-20",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-21",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-22",
+    "filasNuevas": 4,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-23",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-24",
+    "filasNuevas": 14,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-25",
+    "filasNuevas": 19,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-26",
+    "filasNuevas": 16,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-27",
+    "filasNuevas": 29,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-28",
+    "filasNuevas": 27,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-29",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-30",
+    "filasNuevas": 3,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-01-31",
+    "filasNuevas": 25,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-01",
+    "filasNuevas": 38,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-02",
+    "filasNuevas": 63,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-03",
+    "filasNuevas": 48,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-04",
+    "filasNuevas": 28,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-05",
+    "filasNuevas": 5,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-06",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-07",
+    "filasNuevas": 29,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-08",
+    "filasNuevas": 44,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-09",
+    "filasNuevas": 25,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-10",
+    "filasNuevas": 24,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-11",
+    "filasNuevas": 38,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-12",
+    "filasNuevas": 6,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-13",
+    "filasNuevas": 11,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-14",
+    "filasNuevas": 23,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-15",
+    "filasNuevas": 15,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-16",
+    "filasNuevas": 20,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-17",
+    "filasNuevas": 9,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-18",
+    "filasNuevas": 2,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-19",
+    "filasNuevas": 1,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-19",
+    "filasNuevas": 0,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   },
+   {
+    "reloj": "2017-02-19",
+    "filasNuevas": 0,
+    "reglasAvisa": 3,
+    "reglasFrena": 0
+   }
+  ]
+ },
+ "cuadre": [
+  {
+   "codigo": "incidentes",
+   "nombre": "Incidentes en hecho_incidente",
+   "esperado": 24918.0,
+   "obtenido": 24918,
+   "cuadra": true
+  },
+  {
+   "codigo": "incidentes_en_sla",
+   "nombre": "Incidentes con made_sla true",
+   "esperado": 15803.0,
+   "obtenido": 15803,
+   "cuadra": true
+  },
+  {
+   "codigo": "incidentes_reabiertos",
+   "nombre": "Incidentes con reopen_count mayor que 0",
+   "esperado": 275.0,
+   "obtenido": 275,
+   "cuadra": true
+  },
+  {
+   "codigo": "incidentes_resueltos",
+   "nombre": "Incidentes con fecha de resolución",
+   "esperado": 24905.0,
+   "obtenido": 24905,
+   "cuadra": true
+  },
+  {
+   "codigo": "mediana_horas_resolucion",
+   "nombre": "Mediana de horas a resolución",
+   "esperado": 16.08,
+   "obtenido": 16.08,
+   "cuadra": true
+  },
+  {
+   "codigo": "promedio_horas_resolucion",
+   "nombre": "Promedio de horas a resolución",
+   "esperado": 167.28,
+   "obtenido": 167.28,
+   "cuadra": true
+  },
+  {
+   "codigo": "suma_reasignaciones",
+   "nombre": "Suma de reassignment_count",
+   "esperado": 23414.0,
+   "obtenido": 23414,
+   "cuadra": true
+  }
+ ]
+}

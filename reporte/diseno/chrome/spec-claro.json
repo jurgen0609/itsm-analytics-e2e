@@ -1,0 +1,146 @@
+{
+  "plantilla": "ejecutivo-84",
+  "tema": "reporte/diseno/chrome/tema-claro.json",
+  "reporte": "Observatorio de servicio TI",
+  "salidaDir": "reporte/diseno/chrome/claro",
+  "fileteFijo": true,
+  "botonComoLeer": true,
+  "botonRestablecer": false,
+  "pie": {
+    "izquierda": "Fuente: Incident management process enriched event log, UCI 498 (Amaral, Fantinato y Peres, 2018), CC BY 4.0"
+  },
+  "paginas": [
+    {
+      "id": "p1",
+      "archivo": "p1-claro.svg",
+      "titulo": "Resumen",
+      "subtitulo": "Cumplimiento de SLA, tiempos y volumen del período",
+      "filtros": [
+        {
+          "etiqueta": "Período",
+          "ancho": 300
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 260
+        },
+        {
+          "etiqueta": "Canal",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "archivo": "p2-claro.svg",
+      "titulo": "SLA y resolución",
+      "subtitulo": "Dónde se incumple el SLA y cuánto tarda la resolución",
+      "filtros": [
+        {
+          "etiqueta": "Período",
+          "ancho": 300
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 260
+        },
+        {
+          "etiqueta": "Categoría",
+          "ancho": 260
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "archivo": "p3-claro.svg",
+      "titulo": "Backlog",
+      "subtitulo": "Incidentes abiertos a una fecha de corte y su antigüedad",
+      "filtros": [
+        {
+          "etiqueta": "Fecha de corte",
+          "ancho": 300
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 260
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "archivo": "p4-claro.svg",
+      "titulo": "Flujo",
+      "subtitulo": "Traspasos entre grupos, reasignaciones y reaperturas",
+      "filtros": [
+        {
+          "etiqueta": "Período",
+          "ancho": 300
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 260
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "archivo": "p5-claro.svg",
+      "titulo": "Tiempo en espera",
+      "subtitulo": "Qué parte de las horas a resolución es espera y no trabajo",
+      "filtros": [
+        {
+          "etiqueta": "Período",
+          "ancho": 300
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 260
+        },
+        {
+          "etiqueta": "Categoría",
+          "ancho": 260
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "archivo": "p6-claro.svg",
+      "titulo": "Calidad de datos",
+      "subtitulo": "Estado del último lote, reglas de calidad y cuarentena",
+      "filtros": [
+        {
+          "etiqueta": "Capa",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Severidad",
+          "ancho": 220
+        },
+        {
+          "etiqueta": "Regla",
+          "ancho": 300
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+"""Pruebas sin base de datos del design system: contraste de los tokens y tema de Power BI.
+
+Entradas  : ``herramientas.medir_contraste``, ``herramientas.generar_tema_pbi`` y los tokens.
+Salidas   : una prueba por cálculo, por regla del tema y por par de contraste de los dos modos.
+"""
+
+import json
+
+import pytest
+
+from herramientas.generar_tema_pbi import RUTA_TOKENS, armar_tema, convertir_a_puntos, leer_tokens
+from herramientas.medir_contraste import (
+    MODOS,
+    PARES,
+    armar_reporte,
+    calcular_razon_contraste,
+    evaluar_pares,
+    leer_colores,
+)
+
+# Contraste
+
+
+def test_blanco_sobre_negro_da_la_razon_maxima():
+    assert calcular_razon_contraste("#FFFFFF", "#000000") == pytest.approx(21.0)
+
+
+def test_la_razon_no_depende_del_orden():
+    assert calcular_razon_contraste("#2952B8", "#FFFFFF") == pytest.approx(
+        calcular_razon_contraste("#FFFFFF", "#2952B8")
+    )
+
+
+def test_un_color_contra_si_mismo_da_uno():
+    assert calcular_razon_contraste("#59616E", "#59616E") == pytest.approx(1.0)
+
+
+def test_gris_de_referencia_coincide_con_wcag():
+    # Valor de referencia publicado por las herramientas de WebAIM: #767676 sobre blanco da 4,54.
+    assert calcular_razon_contraste("#767676", "#FFFFFF") == pytest.approx(4.54, abs=0.01)
+
+
+def test_todos_los_pares_del_repo_cumplen_en_los_dos_modos():
+    resultados = evaluar_pares(leer_colores(RUTA_TOKENS))
+    assert len(resultados) == len(PARES) * len(MODOS)
+    bajo_minimo = [
+        (r.modo, r.rol_frente, r.rol_fondo, round(r.razon, 2)) for r in resultados if not r.cumple
+    ]
+    assert bajo_minimo == []
+
+
+def test_un_par_bajo_su_minimo_aparece_en_el_reporte(tmp_path):
+    tokens = json.loads(RUTA_TOKENS.read_text(encoding="utf-8"))
+    tokens["color"]["claro"]["tintaSuave"]["$value"] = "#B0B0B0"
+    ruta = tmp_path / "tokens.json"
+    ruta.write_text(json.dumps(tokens), encoding="utf-8")
+    resultados = evaluar_pares(leer_colores(ruta))
+    reporte = armar_reporte(resultados)
+    assert any(not r.cumple and r.rol_frente == "tintaSuave" for r in resultados)
+    assert "no cumple" in reporte
+
+
+def test_un_color_mal_escrito_se_rechaza(tmp_path):
+    tokens = json.loads(RUTA_TOKENS.read_text(encoding="utf-8"))
+    tokens["color"]["oscuro"]["tinta"]["$value"] = "E8ECF1"
+    ruta = tmp_path / "tokens.json"
+    ruta.write_text(json.dumps(tokens), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"color\.oscuro\.tinta"):
+        leer_colores(ruta)
+
+
+# Tema de Power BI
+
+
+@pytest.mark.parametrize(("pixeles", "puntos"), [(12, 9.0), (13, 10.0), (14, 10.5), (40, 30.0)])
+def test_convierte_pixeles_a_puntos_al_medio_punto(pixeles, puntos):
+    assert convertir_a_puntos(pixeles) == puntos
+
+
+@pytest.mark.parametrize("modo", MODOS)
+def test_el_tema_toma_los_colores_del_modo(modo):
+    tokens = leer_tokens(RUTA_TOKENS)
+    colores = {rol: nodo["$value"] for rol, nodo in tokens["color"][modo].items()}
+    tema = armar_tema(tokens, modo)
+    assert tema["dataColors"][0] == colores["principal"]
+    assert (tema["good"], tema["neutral"], tema["bad"]) == (
+        colores["bien"],
+        colores["aviso"],
+        colores["falla"],
+    )
+    assert tema["textClasses"]["label"]["color"] == colores["tintaSuave"]
+
+
+@pytest.mark.parametrize("modo", MODOS)
+def test_visuales_y_pagina_dejan_ver_el_chrome(modo):
+    tema = armar_tema(leer_tokens(RUTA_TOKENS), modo)
+    assert tema["visualStyles"]["*"]["*"]["background"][0]["show"] is False
+    assert tema["visualStyles"]["page"]["*"]["background"][0]["transparency"] == 100
+
+
+@pytest.mark.parametrize("modo", MODOS)
+def test_el_tema_generado_del_repo_esta_al_dia(modo):
+    ruta = RUTA_TOKENS.parent / f"tema-{modo}.json"
+    assert json.loads(ruta.read_text(encoding="utf-8")) == armar_tema(
+        leer_tokens(RUTA_TOKENS), modo
+    )

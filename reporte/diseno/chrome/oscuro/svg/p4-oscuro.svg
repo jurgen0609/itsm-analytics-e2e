@@ -1,0 +1,25 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<rect width="1920" height="1080" fill="#11151B"/>
+<rect width="1920" height="96" fill="#0B0E13"/>
+<rect x="0" y="96" width="1920" height="60" fill="#1A2028"/>
+<circle cx="52" cy="48" r="26" fill="#E8ECF1"/>
+<rect x="34" y="30" width="36" height="36" fill="url(#logo_p4)"/>
+<text x="96" y="45" font-family="Segoe UI" font-size="24" font-weight="700" fill="#E8ECF1">Flujo</text>
+<text x="96" y="70" font-family="Segoe UI Semibold" font-size="13" font-weight="600" letter-spacing="0em" fill="#8FB4FF">Traspasos entre grupos, reasignaciones y reaperturas</text>
+<line x1="483.4" y1="22" x2="483.4" y2="74" stroke="#E8ECF1" stroke-opacity="0.35" stroke-width="1"/>
+<text x="24" y="131" font-family="Segoe UI" font-size="13" font-weight="700" letter-spacing="0em" fill="#9AA3B0">Filtros</text>
+<rect x="92" y="108" width="300" height="36" rx="4" fill="#11151B" stroke="#68737F"/>
+<text x="102" y="131" font-family="Segoe UI Semibold" font-size="13" font-weight="600" fill="#E8ECF1">Período</text>
+<rect x="404" y="108" width="220" height="36" rx="4" fill="#11151B" stroke="#68737F"/>
+<text x="414" y="131" font-family="Segoe UI Semibold" font-size="13" font-weight="600" fill="#E8ECF1">Prioridad</text>
+<rect x="636" y="108" width="260" height="36" rx="4" fill="#11151B" stroke="#68737F"/>
+<text x="646" y="131" font-family="Segoe UI Semibold" font-size="13" font-weight="600" fill="#E8ECF1">Grupo</text>
+<text x="24" y="1064" font-family="Segoe UI" font-size="12" font-weight="400" fill="#9AA3B0">Fuente: Incident management process enriched event log, UCI 498 (Amaral, Fantinato y Peres, 2018), CC BY 4.0</text>
+<text x="960" y="1064" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#9AA3B0">Página 4 de 6</text>
+<defs>
+<pattern id="logo_p4" patternContentUnits="objectBoundingBox" width="1" height="1">
+<use xlink:href="#logo_p4_img" transform="matrix(0.00694444 0 0 0.00694444 0 0)"/>
+</pattern>
+<image id="logo_p4_img" width="144" height="144" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAACQCAYAAADnRuK4AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARmSURBVHhe7Z0hc9RAFICRyEocVTSpKRKJxN0lHWZwIJFIJA5ZiazkDzBNTp1EVlZWIpEnYV7u3tC+3vWS97IdNv2+mU/QabPH5pu75Nrde/IEAAAAAAAAAHZwPFu8PKqbD2XVfFHl3/J1+70AHcdvfzwr68VZWbfXZd3+ucfr8nTxVb7fHgMeKZtnmdWWWHZa1O1v+Tl7LHhEnMyWB2XdLm0cA13KceyxYeJs4tn3ctXLom4viegR8fz98ukIzzy3LOqmsePARNlcLN+JIGpRtZ/sWDAxurutgRfMfS2q9hd3ZxNHbsHtiR9V7symzVgXzvf4044JE+FF3RZbTvjoHs2aQzs2TICybuf2ZKfw6LR5bceGCVDOm4/2ZKdQfm9mx4YJ0P3KYssJH1sCmigEBCEICEIQEIQgIAhBQBCCgCAEAUEIAoIQBAQhCAhCEBCEICAIQUAQgoAgBAFBCAKCEAQEIQhoInSrI9YnU5YX31a2Tkm0Dw8BZU63KqJqruyEb1NWecofwdtjRCCgTJF1UrLgzk50L6vmaqxnJALKkKK6eNU9m2yZ6N5WzaqoLt7ZYw+FgDJDrnW6nby2TLLH46p9Y8cYAgFlxJgbOKkSo0Rpx+oLAWVEqj145E7NjtUXAsqElHvwbJzbMftAQJmQeg8e73ZyBJQJfd/rcVs1K9nn0I67DwLKgPWG3XcnNYGDX8YIKANkbxw7oUl0vEtNQBnwUJs4SQx27H0QUAbI5NkJTSIBTRMCIqAQBERAIQiIgEIQEAGFICACCkFABBSCgAgoBAERUAgCIqAQBERAIQiIgEIQEAGFICACCkFABBSCgAgoBAERUAgCmmBAsppT/lb5IT7Lk4AmEFC3G4ZM1o7lNd169ao9H2PDAgsBZRzQOpz23P6H7nUd2eAlMrsgoEwDkp0rIjthFHX7zR7TAwFlGFB30kZYiy5Lhj0rPm9CQJkF1C3kGyGeG363YwyBgDIKSJYRR162dlnMLz7bsfpCQBkFlGwPnqpZSZx2vD4QUCYBdVvlbnnw47k4s2P2gYAyCSj1ZMhLox2zDwSUSUBF3V7aBz62nneuCSiDgORW2z7oFHoupgkog4A2G3ffeeDjO/w6iIByCOihNnGq2nM79j4IiID+SUAuCUglIJcEpBKQSwJSCcglAakE5JKAVAJySUAqAbkkIJWAXBKQSkAuCUglIJcEpBKQSwJSCcglAakE5JKAVAJySUAqAbkkIJWAXBKQSkAuCUglIJcEpBKQSwJSCcglAakE5JKAVAJySUAqAbkkIJWAXBKQSkAuCUglIJcEpBKQSwJSCcglAakE5JKAVAJySUAqAbkkIJWAXBKQSkAuCUglIJcEpBKQSwJSCcglAakE5JKAVAJySUAqAbkkIJWAXBKQSkAuCUglIJcEpBKQSwJSCcjlfx/QyWx5IBGlVj4V0Y69D/moTHucJM6aQzv2PuRn7hwngd6PCwUAAAAAAAAAAAAAAAAAAAAAgOnzFx8KRZDexUOgAAAAAElFTkSuQmCC"/>
+</defs>
+</svg>

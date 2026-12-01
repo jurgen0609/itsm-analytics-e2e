@@ -1,0 +1,96 @@
+{
+  "name": "Observatorio de servicio TI (oscuro)",
+  "dataColors": [
+    "#6FA3FF",
+    "#5574AD",
+    "#9AA3B0",
+    "#8FB4FF"
+  ],
+  "foreground": "#E8ECF1",
+  "foregroundNeutralSecondary": "#9AA3B0",
+  "background": "#1A2028",
+  "backgroundLight": "#11151B",
+  "backgroundNeutral": "#2E3642",
+  "tableAccent": "#6FA3FF",
+  "good": "#43B98E",
+  "neutral": "#E2B04B",
+  "bad": "#FF7B66",
+  "maximum": "#6FA3FF",
+  "center": "#5574AD",
+  "minimum": "#1A2028",
+  "hyperlink": "#6FA3FF",
+  "visitedHyperlink": "#6FA3FF",
+  "textClasses": {
+    "callout": {
+      "fontSize": 30.0,
+      "fontFace": "Segoe UI",
+      "color": "#E8ECF1"
+    },
+    "title": {
+      "fontSize": 10.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#E8ECF1"
+    },
+    "header": {
+      "fontSize": 10.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#E8ECF1"
+    },
+    "label": {
+      "fontSize": 10.0,
+      "fontFace": "Segoe UI",
+      "color": "#9AA3B0"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false,
+            "transparency": 100
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10.5,
+            "fontColor": {
+              "solid": {
+                "color": "#E8ECF1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "transparency": 100
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#11151B"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

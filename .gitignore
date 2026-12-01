@@ -37,3 +37,8 @@ docker-compose.override.yml
 Thumbs.db
 .DS_Store
 .vscode/
+
+# Chrome del reporte: el mockup HTML y CSS que emite el generador no se usa (el prototipo dibuja el suyo);
+# se versionan el SVG y zonas.json.
+reporte/diseno/chrome/*/chrome.css
+reporte/diseno/chrome/*/chrome.html
