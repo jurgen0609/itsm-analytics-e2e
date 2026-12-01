@@ -77,8 +77,9 @@ en visuales; la validación del reporte se suma al gate en T7.
   de freno) y `cfg.parametro` (solape, refresco, barrido).
 - `raw.evento_incidente`: las 36 columnas como texto, `HashNegocio` (sha256 de las 36), `IdLote`
   de llegada, `IdLotePublicacion` e índice único por hash.
-- `herramientas/desplegar_dw.py` aplica el DDL en orden y es reejecutable.
-- Verifica: dos despliegues seguidos sin error ni cambios; sqlfluff en verde.
+- `herramientas/desplegar_dw.py` aplica el DDL en orden y es reejecutable; compara la huella del
+  catálogo y de las semillas de `cfg` antes y después (`--exigir-sin-cambios`).
+- Verifica: dos despliegues seguidos sin error ni cambios; sqlfluff en verde. ADR 0009.
 
 ### T3. Ingesta (cierra la fila Ingesta)
 
@@ -190,6 +191,7 @@ tramo donde se toma la decisión.
 | 0006 | Publicación por lote: FRENA retiene lo pendiente y gold queda en el último lote bueno | T3 |
 | 0007 | Linters: config pública en el repo y linters propios en el gate local | T6 |
 | 0008 | SQL Server 2022 en contenedor para desarrollo y CI | T0 |
+| 0009 | Despliegue del DW con scripts reejecutables y huella del catálogo | T2 |
 
 ## 5. Prerrequisitos
 

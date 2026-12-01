@@ -19,8 +19,14 @@ ejecucion = [
     "starlette==1.10.0",
     "uvicorn==0.54.0",
 ]
+# Lo que necesitan el despliegue del almacén y la ingesta para hablar con SQL Server.
+pipeline = [
+    "pyodbc==5.5.0",
+    "python-dotenv==1.2.4",
+]
 desarrollo = [
     {include-group = "ejecucion"},
+    {include-group = "pipeline"},
     # httpx lo usa el TestClient de las pruebas de la API.
     "httpx==0.28.1",
     "pytest==9.2.0",
@@ -32,3 +38,4 @@ desarrollo = [
 testpaths = ["pruebas"]
 # Los módulos del repo se importan desde la raíz, sin instalar el proyecto.
 pythonpath = ["."]
+markers = ["dw: necesita el SQL Server del contenedor (docker compose up -d sqlserver)"]

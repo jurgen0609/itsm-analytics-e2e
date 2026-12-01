@@ -19,7 +19,8 @@ Learning Repository: an anonymized audit log of a ServiceNow instance.
 
 ## Development
 
-Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Python 3.13 and Git.
+Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Python 3.13, Git and
+the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`).
 
 1. Create `.env` from `.env.example` and set `DWH_PASSWORD` and `API_ITSM_KEY`. Git ignores
    `.env`. `DWH_PASSWORD` must meet the SQL Server password policy: at least 8 characters, from
@@ -55,7 +56,17 @@ Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Pyt
    docker compose exec sqlserver bash -c '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "SELECT @@VERSION"'
    ```
 
-6. Start the mock ITSM API on port 8000 and wait until it is `healthy`. It serves the source log
+6. Deploy the warehouse: it creates the `itsm_dw` database if missing and applies the numbered
+   DDL of `dw/` in order (schemas, `cfg` with the 16 data quality rules, `ctrl` audit tables and
+   the RAW layer). It can be rerun at any time; with `--exigir-sin-cambios` it exits with code 1
+   if the catalog or the `cfg` seeds changed, which proves a rerun is a no-op:
+
+   ```bash
+   .venv/Scripts/python -m herramientas.desplegar_dw
+   .venv/Scripts/python -m herramientas.desplegar_dw --exigir-sin-cambios
+   ```
+
+7. Start the mock ITSM API on port 8000 and wait until it is `healthy`. It serves the source log
    as an ITSM tool would, with its own clock (by default at the last event, so the full log is
    visible):
 
@@ -70,18 +81,23 @@ Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Pyt
    `PUT /admin/fallas` injects failures (outage, server error, rate limit, partial page, delayed
    visibility, schema change) to test the ingestion.
 
-7. Run the tests and lint with the repository configuration (`ruff.toml` and `.sqlfluff`). The
-   tests on the real source run only when the dataset was downloaded (step 3):
+8. Run the tests and lint with the repository configuration (`ruff.toml` and `.sqlfluff`). The
+   tests on the real source run only when the dataset was downloaded (step 3). The warehouse
+   tests (marker `dw`) deploy to a throwaway `itsm_dw_prueba` database and drop it at the end;
+   without the `sqlserver` service they are skipped with the reason:
 
    ```bash
    .venv/Scripts/python -m pytest
    .venv/Scripts/ruff check .
    .venv/Scripts/ruff format --check .
+   .venv/Scripts/sqlfluff lint dw herramientas/sql
    ```
 
 `docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
 data. The choice of a containerized SQL Server is recorded in
-[docs/adr/0008-sql-server-en-contenedor.md](docs/adr/0008-sql-server-en-contenedor.md); the mock
+[docs/adr/0008-sql-server-en-contenedor.md](docs/adr/0008-sql-server-en-contenedor.md); the
+warehouse deployment in
+[docs/adr/0009-despliegue-dw-reejecutable.md](docs/adr/0009-despliegue-dw-reejecutable.md); the mock
 API in [docs/adr/0003-api-simulada.md](docs/adr/0003-api-simulada.md) and
 [docs/adr/0005-api-oculta-el-futuro.md](docs/adr/0005-api-oculta-el-futuro.md).
 
