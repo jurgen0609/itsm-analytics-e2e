@@ -1,0 +1,23 @@
+# El proyecto no se instala como paquete: sus dependencias van en grupos (PEP 735) y se instalan
+# con `python -m pip install --group desarrollo` (pip 25.1 o posterior).
+# La configuración de ruff vive en ruff.toml y la de sqlfluff en .sqlfluff.
+
+[project]
+name = "itsm-analytics-e2e"
+version = "0.1.0"
+description = "IT service desk observatory, end to end: mock ITSM API, incremental ingestion, SQL Server warehouse and Power BI report."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+
+[dependency-groups]
+desarrollo = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "sqlfluff==4.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+# Los módulos del repo se importan desde la raíz, sin instalar el proyecto.
+pythonpath = ["."]

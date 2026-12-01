@@ -1,0 +1,39 @@
+# Configuración de ruff del proyecto: la usan el desarrollo local y el CI.
+
+# PEP 8 acepta hasta 99 caracteres cuando el equipo lo acuerda.
+line-length = 99
+# Igual a requires-python de pyproject.toml: ruff no la lee de ahí cuando la config es ruff.toml.
+target-version = "py313"
+
+[lint]
+select = [
+    "E", "W",    # pycodestyle (PEP 8)
+    "F",         # pyflakes: nombres sin usar o sin definir
+    "I",         # orden de imports
+    "N",         # nombres (PEP 8)
+    "D",         # docstrings (PEP 257)
+    "UP",        # sintaxis moderna
+    "B",         # errores probables
+    "SIM",       # simplificaciones
+    "ANN",       # type hints (PEP 484)
+    "BLE",       # except Exception sin tratar
+    "PTH",       # pathlib en vez de os.path
+    "ERA",       # código comentado
+    "C90",       # complejidad ciclomática
+    "S105", "S106",  # contraseñas en el código
+    "S110",      # try/except/pass
+    "S608",      # SQL armado con cadenas
+]
+# ANN401: Any es legítimo en los bordes (JSON crudo, callbacks genéricos).
+ignore = ["ANN401"]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+# Las pruebas se documentan con su nombre.
+"test_*.py" = ["D", "ANN"]
+"*_test.py" = ["D", "ANN"]

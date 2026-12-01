@@ -5,17 +5,31 @@ data/
 *.xlsx
 *.pbix
 
-# Power BI: cache y configuración local del PBIP
+# Power BI: cache y configuración local del PBIP; los respaldos manuales los reemplaza git
 **/.pbi/cache.abf
 **/.pbi/localSettings.json
+*.bak
 
 # Entorno y secretos
 .env
 .env.*
 !.env.example
+
+# Python: entorno virtual, caches y artefactos de empaquetado
 .venv/
 __pycache__/
+*.py[cod]
+*.egg-info/
 .ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker: ajustes locales de compose
+docker-compose.override.yml
+
+# Bitácoras de ejecución local
+*.log
 
 # Sistema
 Thumbs.db

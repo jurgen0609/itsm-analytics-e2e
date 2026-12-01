@@ -3,7 +3,7 @@
 IT service desk observatory, end to end: a mock ITSM API, incremental ingestion, a SQL Server
 warehouse with data quality controls, and a Power BI report.
 
-> Status: specification phase. See [docs/spec.md](docs/spec.md).
+> Status: in development. See [docs/spec.md](docs/spec.md) and [docs/plan.md](docs/plan.md).
 
 ## Data source
 
@@ -16,6 +16,56 @@ Learning Repository: an anonymized audit log of a ServiceNow instance.
 - The dataset is not stored in this repository. `herramientas/descargar_fuente.py` downloads it
   and checks its hash. The profile of the source is in
   [docs/fuente-uci-498.md](docs/fuente-uci-498.md).
+
+## Development
+
+Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Python 3.13 and Git.
+
+1. Create `.env` from `.env.example` and set `DWH_PASSWORD` and `API_ITSM_KEY`. Git ignores
+   `.env`. `DWH_PASSWORD` must meet the SQL Server password policy: at least 8 characters, from
+   three of uppercase, lowercase, digits and symbols.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Create the virtual environment and install the development tools (pip 25.1 or later):
+
+   ```bash
+   py -3.13 -m venv .venv                      # Linux or macOS: python3.13 -m venv .venv
+   .venv/Scripts/python -m pip install --group desarrollo   # Linux or macOS: .venv/bin/python
+   ```
+
+3. Download the source dataset and check its hash:
+
+   ```bash
+   .venv/Scripts/python herramientas/descargar_fuente.py --destino data/fuente
+   ```
+
+4. Start the warehouse, SQL Server 2022 on host port 14330, and wait until it is `healthy`:
+
+   ```bash
+   docker compose up -d sqlserver
+   docker compose ps
+   ```
+
+5. Check the connection from inside the container:
+
+   ```bash
+   docker compose exec sqlserver bash -c '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "SELECT @@VERSION"'
+   ```
+
+6. Lint with the repository configuration (`ruff.toml` and `.sqlfluff`):
+
+   ```bash
+   .venv/Scripts/ruff check .
+   .venv/Scripts/ruff format --check .
+   ```
+
+The `api` service of `docker-compose.yml` builds the mock ITSM API, which is not available yet.
+`docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
+data. The choice of a containerized SQL Server is recorded in
+[docs/adr/0008-sql-server-en-contenedor.md](docs/adr/0008-sql-server-en-contenedor.md).
 
 ## License
 

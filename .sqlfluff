@@ -1,0 +1,42 @@
+# Configuración de sqlfluff del proyecto para T-SQL: la usan el desarrollo local y el CI.
+
+[sqlfluff]
+dialect = tsql
+templater = raw
+max_line_length = 120
+# Por defecto se salta los archivos de más de 20 KB y aun así reporta «All Finished!»: un falso verde.
+large_file_skip_byte_limit = 0
+# CP02: la capitalización de identificadores la fija la nomenclatura del proyecto, no el linter.
+exclude_rules = CP02
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+# Coma al inicio de la línea, como en DAX.
+[sqlfluff:layout:type:comma]
+line_position = leading
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit
+
+[sqlfluff:rules:ambiguous.join]
+fully_qualify_join_types = inner
+
+[sqlfluff:rules:convention.terminator]
+require_final_semicolon = true
