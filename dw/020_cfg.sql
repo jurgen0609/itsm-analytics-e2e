@@ -1,7 +1,9 @@
 -- Propósito : crea la configuración declarativa del pipeline: las reglas de calidad de la sección 7
---             de la spec y los parámetros de la ingesta.
+--             de la spec, los dominios que usan las reglas y los parámetros de la ingesta.
 -- Entradas  : ninguna; los valores los carga dw/090_semilla_cfg.sql.
--- Salidas   : cfg.regla, una fila por regla de calidad; cfg.parametro, una fila por parámetro.
+-- Salidas   : cfg.regla, una fila por regla de calidad; cfg.estado, una fila por estado del
+--             dominio; cfg.matriz_prioridad, una fila por par de impacto y urgencia;
+--             cfg.parametro, una fila por parámetro.
 -- Ejecución : lo aplica herramientas/desplegar_dw.py; reejecutable, cada tabla tiene su guarda.
 
 -- Severidad es la máxima que la regla puede dar: FRENA si el valor supera UmbralFreno; si no,
@@ -40,8 +42,34 @@ IF OBJECT_ID(N'cfg.regla', N'U') IS NULL
         );
     END;
 
--- El linter no ve el terminador de un IF que cierra el archivo: el ; queda dentro del IF.
-IF OBJECT_ID(N'cfg.parametro', N'U') IS NULL  -- noqa: CV06
+-- Dominio de incident_state para la regla ES01; la clase agrupa los estados para el tiempo en
+-- cola, trabajo y espera (decisión D2 de la spec).
+IF OBJECT_ID(N'cfg.estado', N'U') IS NULL
+    BEGIN
+        CREATE TABLE cfg.estado (
+            NombreEstado NVARCHAR(100) NOT NULL
+            , ClaseEstado VARCHAR(10) NOT NULL
+            , Orden TINYINT NOT NULL
+            , CONSTRAINT PK_cfg_estado PRIMARY KEY CLUSTERED (NombreEstado)
+            , CONSTRAINT UQ_cfg_estado_Orden UNIQUE (Orden)
+            , CONSTRAINT CK_cfg_estado_ClaseEstado CHECK (
+                ClaseEstado IN ('cola', 'trabajo', 'espera', 'resuelto', 'cerrado')
+            )
+        );
+    END;
+
+-- Matriz de impact y urgency que fija priority, para la regla PR01.
+IF OBJECT_ID(N'cfg.matriz_prioridad', N'U') IS NULL
+    BEGIN
+        CREATE TABLE cfg.matriz_prioridad (
+            Impacto NVARCHAR(100) NOT NULL
+            , Urgencia NVARCHAR(100) NOT NULL
+            , Prioridad NVARCHAR(100) NOT NULL
+            , CONSTRAINT PK_cfg_matriz_prioridad PRIMARY KEY CLUSTERED (Impacto, Urgencia)
+        );
+    END;
+
+IF OBJECT_ID(N'cfg.parametro', N'U') IS NULL
     BEGIN
         CREATE TABLE cfg.parametro (
             CodigoParametro VARCHAR(60) NOT NULL
@@ -51,7 +79,30 @@ IF OBJECT_ID(N'cfg.parametro', N'U') IS NULL  -- noqa: CV06
             , CONSTRAINT PK_cfg_parametro PRIMARY KEY CLUSTERED (CodigoParametro)
             , CONSTRAINT CK_cfg_parametro_Valor CHECK (Valor >= 0)
             , CONSTRAINT CK_cfg_parametro_Unidad CHECK (
-                Unidad IN ('minutos', 'horas', 'dias', 'incidentes', 'lotes', 'corridas')
+                Unidad IN (
+                    'minutos', 'horas', 'dias', 'incidentes', 'lotes', 'corridas', 'eventos'
+                )
+            )
+        );
+    END;
+
+-- Una base desplegada antes de que existiera la unidad eventos recibe la restricción nueva, con la
+-- misma lista que el CREATE para que la huella del catálogo coincida.
+-- El linter no ve el terminador de un IF que cierra el archivo: el ; queda dentro del IF.
+IF  -- noqa: CV06
+    EXISTS (
+        SELECT 1
+        FROM sys.check_constraints AS chk
+        WHERE
+            chk.parent_object_id = OBJECT_ID(N'cfg.parametro')
+            AND chk.name = N'CK_cfg_parametro_Unidad'
+            AND chk.[definition] NOT LIKE N'%''eventos''%'
+    )
+    BEGIN
+        ALTER TABLE cfg.parametro DROP CONSTRAINT CK_cfg_parametro_Unidad;
+        ALTER TABLE cfg.parametro ADD CONSTRAINT CK_cfg_parametro_Unidad CHECK (
+            Unidad IN (
+                'minutos', 'horas', 'dias', 'incidentes', 'lotes', 'corridas', 'eventos'
             )
         );
     END;

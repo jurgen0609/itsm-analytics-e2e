@@ -3,7 +3,8 @@
 Estado: **aprobada** (2026-11-30). Las cifras citan su sección del perfil de la
 fuente, [fuente-uci-498.md](fuente-uci-498.md) (§n), generado por script sobre el archivo real.
 Las 5 decisiones de la sección 10 están cerradas (2026-11-30). Las enmiendas E1 a E4 de la
-sección 11 se aprobaron con el [plan](plan.md) (2026-11-30) y E5 con el plan de T1 (2026-11-30).
+sección 11 se aprobaron con el [plan](plan.md) (2026-11-30), E5 con el plan de T1 (2026-11-30) y E6
+con el plan de T4 (2026-12-01), que también calibró los umbrales de la sección 7.
 
 ## 1. Problema y alcance
 
@@ -120,19 +121,19 @@ guardan con su motivo y se cuentan.
 |---|---|---|---|---|---|
 | CS01 | Contrato de esquema: las 36 columnas con su nombre real | RAW | FRENA | cualquier diferencia | §1, H1 |
 | CS02 | Las 5 columnas de fecha parsean con `d/m/aaaa HH:MM` | silver | FRENA | 1 falla | §3: 0 fallas |
-| GR01 | Clave de evento (`number`, `sys_mod_count`) única; las sobrantes a cuarentena | silver | AVISA; FRENA si supera el umbral | 0,1 % de los eventos del lote | §4: 5 de 141.712 (0,004 %) |
-| ES01 | Estado dentro de los 8 del dominio; el resto a cuarentena | silver | AVISA; FRENA si supera el umbral | 0,1 % de los eventos del lote | §14: 5 eventos |
+| GR01 | Clave de evento (`number`, `sys_mod_count`) única; queda la versión de mayor `sys_updated_at` y las sobrantes van a cuarentena, aunque ya estén publicadas | silver | AVISA; FRENA si supera el umbral | AVISA desde 1 evento; FRENA sobre 10 en un lote (E6) | §4: 5 en el log; simulación diaria: hasta 2 por lote |
+| ES01 | Estado dentro de los 8 del dominio; el resto a cuarentena | silver | AVISA; FRENA si supera el umbral | AVISA desde 1 evento; FRENA sobre 10 en un lote (E6) | §14: 5 en el log; simulación diaria: hasta 2 por lote |
 | FE01 | Fecha de resolución >= `opened_at` y `closed_at` >= fecha de resolución | silver | FRENA | 1 incidente | §6: 0 casos |
-| FE02 | `sys_updated_at` no retrocede al avanzar `sys_mod_count`, y `opened_at` no es posterior al primer evento | silver | AVISA | informativo | §4: 5 incidentes; H12: 5 incidentes (E1) |
-| RE01 | Incidente sin fecha de resolución ni en fuente ni en log | gold | AVISA | informativo | §13: 13 |
+| FE02 | `sys_updated_at` no retrocede al avanzar `sys_mod_count`, y `opened_at` no es posterior al primer evento | silver | AVISA | informativo | §4: 5 incidentes; H12: 5 incidentes (E1). Medido en silver, después de la cuarentena: 2 (E6) |
+| RE01 | Incidente cerrado sin fecha de resolución ni en fuente ni en log | gold | AVISA | informativo | §13: 13 (E6) |
 | RE02 | Fecha de resolución tomada del log | gold | AVISA | informativo | §13: 1.543 |
 | PR01 | `priority` cumple la matriz de `impact` y `urgency` | silver | FRENA | 1 evento | §9: 0 desvíos |
 | SL01 | `made_sla` solo cambia de `true` a `false` | silver | AVISA | 1 incidente | §14: solo `true` a `false` |
-| RA01 | Reaperturas por `reopen_count` contra vueltas desde `Resolved` en el log | gold | AVISA | diferencia mayor que 5 % | §11: 275 contra 265 |
-| CA01 | Cada subcategoría pertenece a una sola categoría | silver | AVISA | informativo | a medir en la construcción |
+| RA01 | Reaperturas por `reopen_count` contra vueltas desde `Resolved` en el log | gold | AVISA | diferencia mayor que 5 % | §11: 275 contra 265 (3,6 %). En la simulación diaria avisa en 9 lotes de marzo de 2016, con 1 o 2 incidentes por cuenta |
+| CA01 | Cada subcategoría pertenece a una sola categoría | silver | AVISA | informativo | medido en T4: 48 de 254 subcategorías en más de una categoría (41 en el último evento); `dim_categoria` ya tiene grano de par |
 | CI01 | Cierre masivo: más de 500 incidentes cerrados en un día | gold | AVISA | 500 | §13: 3.114 el 24/3/2016 |
-| FR01 | Frescura: el último `sys_updated_at` cargado contra el reloj de la API | ctrl | AVISA a 24 h, FRENA a 72 h | 24 h y 72 h | corrida diaria prevista; se calibra en la construcción |
-| VO01 | Volumen: eventos del lote contra la mediana de las últimas 7 corridas | ctrl | AVISA | menos del 50 % | se calibra con la API simulada |
+| FR01 | Frescura: el último `sys_updated_at` cargado contra el reloj de la API | ctrl | AVISA a 24 h, FRENA a 72 h | 24 h y 72 h | simulación diaria (T4): 6 avisos y 0 frenos en 357 lotes, máximo 57,1 h |
+| VO01 | Volumen: eventos nuevos del lote contra la mediana de las últimas 7 corridas, solo si esa mediana llega a 100 eventos | ctrl | AVISA | caída mayor que 80 % (E6) | simulación diaria (T4): 9 avisos en 357 lotes (fines de semana de marzo de 2016, 21/4, 26/5 y 12 y 13/6) |
 | CC01 | Cuadre de la cifra de control: por lote, entre capas; con el log completo, la sección 8 | gold | FRENA | cualquier diferencia | sección 8 (E4) |
 
 ## 8. Cifra de control
@@ -181,8 +182,9 @@ sin cumplir su fila.
 
 ## 11. Enmiendas
 
-E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día.
-Salen de mediciones sobre el CSV; ninguna cambia las cifras de la sección 8.
+E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día; E6,
+con el plan de T4 el 2026-12-01. Salen de mediciones sobre el CSV y sobre la simulación diaria;
+ninguna cambia las cifras de la sección 8.
 
 | Id | Enmienda | Evidencia | Dónde aplica |
 |---|---|---|---|
@@ -191,3 +193,4 @@ Salen de mediciones sobre el CSV; ninguna cambia las cifras de la sección 8.
 | E3 | H2 se precisa: la API oculta las fechas según la fecha de cada evento, que implica la del reloj. El evento no cambia entre extracciones y su hash es estable | En el último evento, `resolved_at` y `closed_at` nunca son posteriores a su `sys_updated_at` (0 de 24.918) | H2 |
 | E4 | CC01 cuadra por lote entre capas (RAW publicado igual a `hecho_transicion` más cuarentena; incidentes de silver igual a `hecho_incidente`) y exige las cifras de la sección 8 cuando la API ya sirvió el log completo | La sección 8 describe la carga completa | CC01 |
 | E5 | `resolved_by` y `closed_code` también son foto final: la API los oculta mientras la resolución sea posterior al evento; si falta `resolved_at`, el límite es `closed_at`. ADR 0005 | Cambian en 0 incidentes y el primer evento `New` de unos 16.300 incidentes ya los trae | H2 |
+| E6 | Calibración con la operación diaria: GR01 y ES01 frenan sobre 10 eventos en un lote, no sobre 0,1 %; VO01 avisa con caída mayor que 80 % y solo si la mediana de referencia llega a 100 eventos; RE01 cuenta solo incidentes cerrados; FE02 se mide en silver, después de la cuarentena. ADR 0010 | Simulación diaria de 357 lotes: con 0,1 %, un solo evento sobrante frenaba 6 lotes de 65 a 767 eventos; VO01 al 50 % avisaba en 97 lotes; un incidente abierto no tiene resolución y no es un error; las filas que retira GR01 causaban 8 de los 10 casos de FE02 | GR01, ES01, VO01, RE01, FE02 |

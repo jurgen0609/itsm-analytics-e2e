@@ -117,6 +117,9 @@ en visuales; la validación del reporte se suma al gate en T7.
 - Verifica, con la carga completa: 10 filas en cuarentena (5 de GR01 y 5 de ES01); CS02, PR01 y
   FE01 en 0; RE01 en 13; RE02 en 1.543; RA01 contra la sección 11 del perfil. Cada regla tiene
   una prueba con un fixture sintético que la dispara.
+- Construido el 2026-12-01: `dw/080_silver.sql` (funciones en línea y vistas), `dw/085_ctrl_reglas.sql`
+  (`ctrl.EvaluarReglas`), dominios `cfg.estado` y `cfg.matriz_prioridad`, paso `calidad` en
+  `ingesta/lote.py`. Umbrales calibrados y enmienda E6 en la spec. ADR 0010.
 
 ### T5. Gold y cifra de control (cierra la fila Modelado en el DW)
 
@@ -192,6 +195,7 @@ tramo donde se toma la decisión.
 | 0007 | Linters: config pública en el repo y linters propios en el gate local | T6 |
 | 0008 | SQL Server 2022 en contenedor para desarrollo y CI | T0 |
 | 0009 | Despliegue del DW con scripts reejecutables y huella del catálogo | T2 |
+| 0010 | Reglas de calidad en SQL sobre el estado candidato, con silver en funciones en línea | T4 |
 
 ## 5. Prerrequisitos
 
@@ -205,9 +209,9 @@ tramo donde se toma la decisión.
 
 | Riesgo | Mitigación |
 |---|---|
-| FR01 contra el reloj: en el tramo disperso (H8) pasan días sin eventos y la regla frenaría sin que haya falla | Calibrar en T4; si ocurre, medir contra el último evento visible de la API o contra la última publicación, y anotarlo en la spec |
-| VO01 avisa en fines de semana y en el tramo disperso | Calibrar en T4, umbral en `cfg` |
+| FR01 contra el reloj: en el tramo disperso (H8) pasan días sin eventos y la regla frenaría sin que haya falla | Cerrado en T4: la simulación diaria da como máximo 57,1 h, por debajo del freno de 72 h; se mantiene contra el reloj |
+| VO01 avisa en fines de semana y en el tramo disperso | Cerrado en T4: caída sobre 80 % y piso de referencia de 100 eventos (E6) |
 | Reconstruir gold en unos 360 lotes diarios | Medir en T5; si es lento, reconstruir solo los incidentes tocados |
-| `TRY_CONVERT` estilo 103 con día o mes de un dígito y hora | CS02 sobre los 141.712 eventos en T4; si falla, parseo explícito |
+| `TRY_CONVERT` estilo 103 con día o mes de un dígito y hora | Cerrado en T4: CS02 da 0 fallas sobre los 141.712 eventos |
 | HTML Content y Deneb en Publish to Web | Probar en T7, paso 9; plan B con capturas |
 | Power BI Desktop reescribe los fines de línea del PBIP | `.gitattributes` y revisar `git diff` tras el primer guardado |

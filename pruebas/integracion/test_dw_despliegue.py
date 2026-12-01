@@ -72,11 +72,31 @@ def test_segundo_despliegue_no_cambia_nada(configuracion):
     assert not desplegar(configuracion, BASE_PRUEBA).hay_cambios
 
 
-def test_cfg_trae_las_16_reglas_de_la_spec_y_los_7_parametros(conexion):
+def test_cfg_trae_las_16_reglas_de_la_spec_y_los_8_parametros(conexion):
     reglas = {fila.IdRegla for fila in conexion.execute("SELECT IdRegla FROM cfg.regla;")}
     cantidad_parametros = conexion.execute("SELECT COUNT(*) FROM cfg.parametro;").fetchval()
     assert reglas == REGLAS_SPEC
-    assert cantidad_parametros == 7
+    assert cantidad_parametros == 8
+
+
+def test_cfg_trae_los_8_estados_y_las_8_combinaciones_de_prioridad(conexion):
+    clases = {
+        fila.NombreEstado: fila.ClaseEstado
+        for fila in conexion.execute("SELECT NombreEstado, ClaseEstado FROM cfg.estado;")
+    }
+    combinaciones = conexion.execute("SELECT COUNT(*) FROM cfg.matriz_prioridad;").fetchval()
+    assert len(clases) == 8
+    assert clases["New"] == "cola"
+    assert sum(clase == "espera" for clase in clases.values()) == 4
+    assert combinaciones == 8
+
+
+def test_una_semilla_de_dominio_alterada_se_detecta_y_se_restaura(configuracion):
+    with closing(conectar(configuracion, BASE_PRUEBA, autocommit=True)) as conexion:
+        conexion.execute("DELETE FROM cfg.estado WHERE NombreEstado = N'Awaiting Vendor';")
+    diferencia = desplegar(configuracion, BASE_PRUEBA)
+    assert diferencia.nuevos == ("semilla cfg.estado.Awaiting Vendor",)
+    assert not desplegar(configuracion, BASE_PRUEBA).hay_cambios
 
 
 def test_raw_tiene_las_36_columnas_de_la_fuente_en_su_orden(conexion):

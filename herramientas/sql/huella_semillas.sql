@@ -1,7 +1,9 @@
 -- Propósito : resume cada fila de configuración de cfg en un hash, para que el despliegue detecte
 --             una semilla que cambió.
--- Entradas  : cfg.regla y cfg.parametro; tienen que existir antes de correr la consulta.
--- Salidas   : una fila por regla y por parámetro, con Tipo, Objeto y Detalle (sha256 de la fila).
+-- Entradas  : cfg.regla, cfg.estado, cfg.matriz_prioridad y cfg.parametro; tienen que existir
+--             antes de correr la consulta.
+-- Salidas   : una fila por regla, estado, par de la matriz y parámetro, con Tipo, Objeto y
+--             Detalle (sha256 de la fila).
 -- Ejecución : la corre herramientas/desplegar_dw.py antes y después del DDL; solo lectura.
 
 -- INCLUDE_NULL_VALUES: un umbral que pasa a NULL cambia el hash.
@@ -31,6 +33,34 @@ SELECT
         , 2
     ) AS Detalle
 FROM cfg.regla AS reg
+
+UNION ALL
+
+SELECT
+    N'semilla' AS Tipo
+    , CONCAT(N'cfg.estado.', est.NombreEstado) AS Objeto
+    , CONVERT(
+        CHAR(64)
+        , HASHBYTES(
+            'SHA2_256'
+            , (
+                SELECT
+                    est.ClaseEstado
+                    , est.Orden
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES
+            )
+        )
+        , 2
+    ) AS Detalle
+FROM cfg.estado AS est
+
+UNION ALL
+
+SELECT
+    N'semilla' AS Tipo
+    , CONCAT(N'cfg.matriz_prioridad.', mat.Impacto, N'|', mat.Urgencia) AS Objeto
+    , CONVERT(CHAR(64), HASHBYTES('SHA2_256', mat.Prioridad), 2) AS Detalle
+FROM cfg.matriz_prioridad AS mat
 
 UNION ALL
 

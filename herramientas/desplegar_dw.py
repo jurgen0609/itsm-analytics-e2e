@@ -54,6 +54,8 @@ EXEC sys.sp_executesql @Sentencia;
 """
 SQL_EXISTEN_SEMILLAS = (
     "SELECT IIF(OBJECT_ID(N'cfg.regla', N'U') IS NOT NULL"
+    " AND OBJECT_ID(N'cfg.estado', N'U') IS NOT NULL"
+    " AND OBJECT_ID(N'cfg.matriz_prioridad', N'U') IS NOT NULL"
     " AND OBJECT_ID(N'cfg.parametro', N'U') IS NOT NULL, 1, 0);"
 )
 

@@ -1,8 +1,9 @@
 """Corre un lote de la ingesta: extrae en tres pasadas, carga a RAW lo nuevo y publica.
 
 Entradas  : una conexión al almacén, un ``ClienteApi`` y los parámetros de ``cfg.parametro``.
-Salidas   : el lote en ``ctrl.lote`` con sus 6 pasos en ``ctrl.paso``; si publica, las filas
-            nuevas de ``raw.evento_incidente`` y la marca de agua de ``ctrl.marca_agua``.
+Salidas   : el lote en ``ctrl.lote`` con sus 6 pasos en ``ctrl.paso``; el resultado de cada
+            regla en ``ctrl.resultado_regla`` y la cuarentena; si publica, las filas nuevas de
+            ``raw.evento_incidente`` y la marca de agua de ``ctrl.marca_agua``.
 Ejecución : lo llaman ``ingesta.ejecutar_lote`` y ``herramientas.simular_operacion``;
             reejecutable: releer una ventana no duplica, porque RAW se versiona por hash.
 """
@@ -38,12 +39,16 @@ RESULTADO_FRENA = "FRENA"
 ESTADO_PUBLICADO = "publicado"
 ESTADO_FRENADO = "frenado"
 ESTADO_FALLIDO = "fallido"
-MOTIVO_CALIDAD = "Sin evaluación de reglas de silver y gold en la ingesta"
 FORMATO_FECHA_MENSAJE = "%Y-%m-%d %H:%M"
 SQL_LISTAR_REFRESCO = (
     "EXEC raw.ListarIncidentesARefrescar @Reloj = ?, @HorasSinEventos = ?, @Tope = ?;"
 )
 SQL_PUBLICAR_LOTE = "EXEC ctrl.PublicarLote @IdLote = ?, @NombreFuente = ?;"
+SQL_EVALUAR_REGLAS = "EXEC ctrl.EvaluarReglas @IdLote = ?;"
+SQL_CONTAR_PENDIENTES = (
+    "SELECT COUNT(*) FROM raw.evento_incidente WHERE IdLotePublicacion IS NULL;"
+)
+RESULTADOS_REGLA = ("OK", "AVISA", RESULTADO_FRENA)
 # Fallas de la fuente o del almacén: dejan el lote fallido y la corrida sigue su curso.
 ERRORES_DE_CORRIDA = (
     ApiNoDisponibleError, ApiRespuestaError, httpx.HTTPError, pyodbc.Error, ValueError,
@@ -299,6 +304,46 @@ def cargar_raw(contexto: ContextoLote, eventos_por_origen: EventosPorOrigen) -> 
     return carga
 
 
+def resumir_resultados(resultados: dict[str, str]) -> str:
+    """Resume el resultado de las reglas de un lote para la auditoría.
+
+    Args:
+        resultados: resultado de cada regla, por su ``IdRegla``.
+
+    Returns:
+        Una línea con la cantidad por resultado y las reglas que no dieron OK.
+    """
+    partes = []
+    for resultado in RESULTADOS_REGLA:
+        reglas = sorted(regla for regla, valor in resultados.items() if valor == resultado)
+        detalle = f" ({', '.join(reglas)})" if reglas and resultado != "OK" else ""
+        partes.append(f"{len(reglas)} {resultado}{detalle}")
+    return ", ".join(partes)
+
+
+def evaluar_calidad(contexto: ContextoLote) -> None:
+    """Paso 5: evalúa las reglas de calidad sobre lo pendiente con ``ctrl.EvaluarReglas``.
+
+    Args:
+        contexto: lote en curso.
+
+    Raises:
+        LoteFrenadoError: si alguna regla FRENA; la cuarentena y los resultados quedan.
+    """
+    conexion = contexto.conexion
+    with registrar_paso(conexion, contexto.id_lote, "calidad") as registro:
+        pendientes = conexion.execute(SQL_CONTAR_PENDIENTES).fetchval()
+        filas = conexion.execute(SQL_EVALUAR_REGLAS, contexto.id_lote).fetchall()
+        conexion.commit()
+        resultados = {fila.IdRegla: fila.Resultado for fila in filas}
+        registro.filas_leidas = pendientes
+        registro.filas_escritas = sum(fila.FilasAfectadas or 0 for fila in filas)
+        registro.mensaje = resumir_resultados(resultados)
+        frenan = sorted(regla for regla, valor in resultados.items() if valor == RESULTADO_FRENA)
+        if frenan:
+            raise LoteFrenadoError(f"Calidad frena el lote: {', '.join(frenan)}")
+
+
 def publicar(contexto: ContextoLote) -> datetime | None:
     """Paso 6: publica lo pendiente y mueve la marca de agua con ``ctrl.PublicarLote``.
 
@@ -335,7 +380,7 @@ def correr_pasos(contexto: ContextoLote) -> ResultadoLote:
     if eventos_barrido is not None:
         eventos_por_origen["barrido"] = eventos_barrido
     carga = cargar_raw(contexto, eventos_por_origen)
-    omitir_paso(contexto.conexion, contexto.id_lote, "calidad", MOTIVO_CALIDAD)
+    evaluar_calidad(contexto)
     marca = publicar(contexto)
     return ResultadoLote(contexto.id_lote, ESTADO_PUBLICADO, carga.filas_nuevas, marca)
 

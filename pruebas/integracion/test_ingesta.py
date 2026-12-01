@@ -65,6 +65,17 @@ SELECT
 FROM raw.evento_incidente;
 """
 
+# Cifras de la sección 8 de la spec que silver ya puede dar antes de gold (T5).
+SQL_RESUMEN_INCIDENTES = """
+SELECT
+    COUNT(*) AS Incidentes,
+    SUM(IIF(FechaResolucion IS NOT NULL, 1, 0)) AS ConResolucion,
+    SUM(IIF(CumpleSla = 1, 1, 0)) AS EnSla,
+    SUM(IIF(CantidadReaperturas > 0, 1, 0)) AS Reabiertos,
+    SUM(CantidadReasignaciones) AS Reasignaciones
+FROM silver.incidente;
+"""
+
 type CrearCliente = Callable[..., ClienteApi]
 
 
@@ -93,14 +104,28 @@ def parametros_semilla(configuracion) -> dict[str, object]:
     return {fila.CodigoParametro: fila.Valor for fila in filas}
 
 
+@pytest.fixture(scope="module")
+def umbrales_semilla(configuracion) -> dict[str, tuple]:
+    with closing(conectar(configuracion, BASE_PRUEBA)) as conexion:
+        filas = conexion.execute("SELECT IdRegla, UmbralAviso, UmbralFreno FROM cfg.regla;")
+        return {fila.IdRegla: (fila.UmbralAviso, fila.UmbralFreno) for fila in filas}
+
+
 @pytest.fixture
-def conexion(configuracion, parametros_semilla) -> Iterator[pyodbc.Connection]:
-    """Conexión a una base sin lotes ni eventos y con los parámetros de la semilla."""
+def conexion(configuracion, parametros_semilla, umbrales_semilla) -> Iterator[pyodbc.Connection]:
+    """Conexión a una base sin lotes ni eventos y con los parámetros y umbrales de la semilla."""
     with closing(conectar(configuracion, BASE_PRUEBA)) as conexion:
         conexion.execute(SQL_VACIAR)
         for codigo, valor in parametros_semilla.items():
             conexion.execute(
                 "UPDATE cfg.parametro SET Valor = ? WHERE CodigoParametro = ?;", valor, codigo
+            )
+        for regla, (aviso, freno) in umbrales_semilla.items():
+            conexion.execute(
+                "UPDATE cfg.regla SET UmbralAviso = ?, UmbralFreno = ? WHERE IdRegla = ?;",
+                aviso,
+                freno,
+                regla,
             )
         conexion.commit()
         yield conexion
@@ -153,6 +178,14 @@ def leer_marca(conexion: pyodbc.Connection) -> datetime | None:
     return marca
 
 
+def leer_resultados(conexion: pyodbc.Connection, id_lote: int) -> dict[str, tuple[float, str]]:
+    filas = conexion.execute(
+        "SELECT IdRegla, Valor, Resultado FROM ctrl.resultado_regla WHERE IdLote = ?;", id_lote
+    ).fetchall()
+    conexion.commit()
+    return {fila.IdRegla: (fila.Valor, fila.Resultado) for fila in filas}
+
+
 def sumar_filas_escritas(conexion: pyodbc.Connection, nombre_paso: str) -> int:
     total = conexion.execute(
         "SELECT COALESCE(SUM(FilasEscritas), 0) FROM ctrl.paso WHERE NombrePaso = ?;",
@@ -173,8 +206,10 @@ def test_la_carga_completa_publica_los_23_eventos_con_sus_6_pasos(conexion, clie
     assert contar_raw(conexion) == (EVENTOS_FIXTURE, EVENTOS_FIXTURE, 0)
     assert list(pasos) == PASOS
     assert pasos["ventana"] == ("ok", EVENTOS_FIXTURE, EVENTOS_FIXTURE)
-    assert pasos["refresco"][0] == pasos["barrido"][0] == pasos["calidad"][0] == "omitido"
+    assert pasos["refresco"][0] == pasos["barrido"][0] == "omitido"
     assert pasos["carga_raw"] == ("ok", EVENTOS_FIXTURE, EVENTOS_FIXTURE)
+    # El fixture repite la clave de INC9000005: GR01 manda 1 evento a cuarentena y solo avisa.
+    assert pasos["calidad"] == ("ok", EVENTOS_FIXTURE, 1)
     assert pasos["publicacion"] == ("ok", EVENTOS_FIXTURE, EVENTOS_FIXTURE)
     assert leer_marca(conexion) == resultado.marca_agua == MARCA_FIXTURE
 
@@ -290,6 +325,36 @@ def test_el_retraso_de_visibilidad_lo_recuperan_el_barrido_y_el_refresco(conexio
     assert leer_marca(conexion) == MARCA_FIXTURE
 
 
+def test_un_freno_de_calidad_deja_el_lote_frenado_hasta_recalibrar(conexion, cliente):
+    conexion.execute(
+        "UPDATE cfg.regla SET UmbralAviso = NULL, UmbralFreno = 0 WHERE IdRegla = 'GR01';"
+    )
+    conexion.commit()
+    frenado = ejecutar_lote(conexion, cliente)
+    pasos = leer_pasos(conexion, frenado.id_lote)
+    assert frenado.estado == "frenado"
+    assert "GR01" in frenado.mensaje
+    assert pasos["calidad"][0] == "fallido"
+    assert pasos["publicacion"][0] == "omitido"
+    assert contar_raw(conexion) == (EVENTOS_FIXTURE, EVENTOS_FIXTURE, EVENTOS_FIXTURE)
+    assert leer_marca(conexion) is None
+
+    # La cuarentena del lote frenado se conserva y sigue contando: el freno persiste.
+    repetido = ejecutar_lote(conexion, cliente)
+    assert repetido.estado == "frenado"
+
+    conexion.execute(
+        "UPDATE cfg.regla SET UmbralAviso = 0, UmbralFreno = 10 WHERE IdRegla = 'GR01';"
+    )
+    conexion.commit()
+    publicado = ejecutar_lote(conexion, cliente)
+    cuarentena = conexion.execute("SELECT COUNT(*) FROM ctrl.cuarentena;").fetchval()
+    conexion.commit()
+    assert publicado.estado == "publicado"
+    assert contar_raw(conexion) == (EVENTOS_FIXTURE, EVENTOS_FIXTURE, 0)
+    assert cuarentena == 1
+
+
 # Publicación y lotes abandonados
 
 
@@ -348,3 +413,22 @@ def test_la_carga_completa_del_log_real_deja_141712_eventos_y_no_se_duplica(cone
     assert segundo.filas_nuevas == 0
     assert contar_raw(conexion) == (EVENTOS_REALES, EVENTOS_REALES, 0)
     assert primero.marca_agua == datetime(2017, 2, 18, 15, 0)
+
+    resultados = leer_resultados(conexion, primero.id_lote)
+    cuarentena = dict(
+        conexion.execute(
+            "SELECT IdRegla, COUNT(*) FROM ctrl.cuarentena GROUP BY IdRegla;"
+        ).fetchall()
+    )
+    eventos_silver = conexion.execute("SELECT COUNT(*) FROM silver.evento;").fetchval()
+    incidentes = conexion.execute(SQL_RESUMEN_INCIDENTES).fetchone()
+    conexion.commit()
+    assert cuarentena == {"ES01": 5, "GR01": 5}
+    assert resultados["GR01"] == resultados["ES01"] == (5, "AVISA")
+    assert resultados["CS02"] == resultados["PR01"] == resultados["FE01"] == (0, "OK")
+    assert resultados["RE01"] == (13, "AVISA")
+    assert resultados["RE02"] == (1543, "AVISA")
+    assert resultados["RA01"][1] == "OK"
+    assert resultados["CI01"] == (3114, "AVISA")
+    assert eventos_silver == EVENTOS_REALES - 10
+    assert tuple(incidentes) == (24_918, 24_905, 15_803, 275, 23_414)

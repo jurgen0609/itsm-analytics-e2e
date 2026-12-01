@@ -84,8 +84,11 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
 8. Run one ingestion batch. Each batch is audited in `ctrl.lote` and `ctrl.paso`: it reads the
    window since the watermark minus a 60 minute overlap, refreshes open incidents that went
    quiet, sweeps the last days every few batches, loads into RAW only the events whose business
-   hash is new and publishes. Rerunning it adds no rows. It exits with 0 if the batch is
-   published, 1 if a quality rule stops it and 2 if it fails:
+   hash is new, evaluates the quality rules of `cfg.regla` with `ctrl.EvaluarReglas` (results in
+   `ctrl.resultado_regla`, rejected events in `ctrl.cuarentena`) and publishes. The `silver.evento`
+   and `silver.incidente` views show only published events outside quarantine. Rerunning it adds
+   no rows. It exits with 0 if the batch is published, 1 if a quality rule stops it and 2 if it
+   fails:
 
    ```bash
    .venv/Scripts/python -m ingesta.ejecutar_lote
@@ -96,7 +99,8 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
 
 9. Simulate the daily operation: the tool moves the API clock and runs one batch per step. The
    API needs admin mode, which a shell variable turns on without editing `.env`. A daily run over
-   the whole log, 357 batches, takes about 4 minutes and leaves the 141,712 source events in RAW:
+   the whole log, 357 batches, takes about 12 minutes: all batches publish, RAW holds the 141,712
+   source events, 10 go to quarantine and `silver.evento` shows 141,702:
 
    ```bash
    API_ITSM_ADMIN=1 docker compose up -d --build api
@@ -125,7 +129,8 @@ API in [docs/adr/0003-api-simulada.md](docs/adr/0003-api-simulada.md) and
 [docs/adr/0005-api-oculta-el-futuro.md](docs/adr/0005-api-oculta-el-futuro.md); the ingestion in
 [docs/adr/0001-python-para-la-ingesta.md](docs/adr/0001-python-para-la-ingesta.md),
 [docs/adr/0002-incremental-marca-refresco-barrido.md](docs/adr/0002-incremental-marca-refresco-barrido.md)
-and [docs/adr/0006-publicacion-por-lote.md](docs/adr/0006-publicacion-por-lote.md).
+and [docs/adr/0006-publicacion-por-lote.md](docs/adr/0006-publicacion-por-lote.md); the quality
+rules in [docs/adr/0010-reglas-sobre-estado-candidato.md](docs/adr/0010-reglas-sobre-estado-candidato.md).
 
 ## License
 
