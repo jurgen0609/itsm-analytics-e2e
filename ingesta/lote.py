@@ -3,7 +3,7 @@
 Entradas  : una conexión al almacén, un ``ClienteApi`` y los parámetros de ``cfg.parametro``.
 Salidas   : el lote en ``ctrl.lote`` con sus 6 pasos en ``ctrl.paso``; el resultado de cada
             regla en ``ctrl.resultado_regla`` y la cuarentena; si publica, las filas nuevas de
-            ``raw.evento_incidente`` y la marca de agua de ``ctrl.marca_agua``.
+            ``raw.evento_incidente``, la marca de agua de ``ctrl.marca_agua`` y gold.
 Ejecución : lo llaman ``ingesta.ejecutar_lote`` y ``herramientas.simular_operacion``;
             reejecutable: releer una ventana no duplica, porque RAW se versiona por hash.
 """
@@ -35,6 +35,7 @@ from ingesta.parametros import ParametrosIngesta, leer_parametros
 
 NOMBRE_FUENTE = "api_itsm"
 REGLA_CONTRATO = "CS01"
+REGLA_CIFRA_CONTROL = "CC01"
 RESULTADO_FRENA = "FRENA"
 ESTADO_PUBLICADO = "publicado"
 ESTADO_FRENADO = "frenado"
@@ -345,19 +346,25 @@ def evaluar_calidad(contexto: ContextoLote) -> None:
 
 
 def publicar(contexto: ContextoLote) -> datetime | None:
-    """Paso 6: publica lo pendiente y mueve la marca de agua con ``ctrl.PublicarLote``.
+    """Paso 6: publica lo pendiente, reconstruye gold y mueve la marca con ``ctrl.PublicarLote``.
 
     Args:
         contexto: lote en curso.
 
     Returns:
         La marca de agua de la fuente después de publicar.
+
+    Raises:
+        LoteFrenadoError: si la cifra de control (CC01) no cuadra; el procedimiento ya revirtió
+            la publicación y dejó el resultado de la regla.
     """
     with registrar_paso(contexto.conexion, contexto.id_lote, "publicacion"):
         fila = contexto.conexion.execute(
             SQL_PUBLICAR_LOTE, contexto.id_lote, contexto.nombre_fuente
         ).fetchone()
         contexto.conexion.commit()
+        if fila.Estado == ESTADO_FRENADO:
+            raise LoteFrenadoError(f"{REGLA_CIFRA_CONTROL} frena el lote: {fila.DetalleCc01}")
     return fila.MarcaAgua
 
 

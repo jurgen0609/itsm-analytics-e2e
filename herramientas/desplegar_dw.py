@@ -56,7 +56,9 @@ SQL_EXISTEN_SEMILLAS = (
     "SELECT IIF(OBJECT_ID(N'cfg.regla', N'U') IS NOT NULL"
     " AND OBJECT_ID(N'cfg.estado', N'U') IS NOT NULL"
     " AND OBJECT_ID(N'cfg.matriz_prioridad', N'U') IS NOT NULL"
-    " AND OBJECT_ID(N'cfg.parametro', N'U') IS NOT NULL, 1, 0);"
+    " AND OBJECT_ID(N'cfg.parametro', N'U') IS NOT NULL"
+    " AND OBJECT_ID(N'cfg.cifra_control', N'U') IS NOT NULL"
+    " AND OBJECT_ID(N'cfg.periodo', N'U') IS NOT NULL, 1, 0);"
 )
 
 type Huella = dict[tuple[str, str], str]

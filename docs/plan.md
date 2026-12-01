@@ -135,6 +135,11 @@ en visuales; la validación del reporte se suma al gate en T7.
   sección 8.
 - Verifica: prueba de integración con las 9 cifras exactas y una corrida diaria completa sin
   FRENA.
+- Construido el 2026-12-01: `dw/086_gold_modelo.sql` (7 dimensiones y 2 hechos con FK),
+  `dw/087_gold_publicar.sql` (`gold.PublicarGold`), `dw/088_gold_calidad.sql` (3 vistas
+  `vw_calidad_*`), `dw/089_ctrl_publicacion.sql` (`ctrl.MedirCifraControl` y la compuerta CC01 en
+  `ctrl.PublicarLote`, que pasa de `070` a `089` para quedar después de gold), `cfg.cifra_control`
+  y `cfg.periodo`. Enmienda E7 en la spec. ADR 0011.
 
 ### T6. CI y gate QA (cierra la fila Ingeniería para el pipeline)
 
@@ -196,6 +201,7 @@ tramo donde se toma la decisión.
 | 0008 | SQL Server 2022 en contenedor para desarrollo y CI | T0 |
 | 0009 | Despliegue del DW con scripts reejecutables y huella del catálogo | T2 |
 | 0010 | Reglas de calidad en SQL sobre el estado candidato, con silver en funciones en línea | T4 |
+| 0011 | Gold reconstruido en la transacción de publicación, con CC01 como compuerta | T5 |
 
 ## 5. Prerrequisitos
 
@@ -211,7 +217,7 @@ tramo donde se toma la decisión.
 |---|---|
 | FR01 contra el reloj: en el tramo disperso (H8) pasan días sin eventos y la regla frenaría sin que haya falla | Cerrado en T4: la simulación diaria da como máximo 57,1 h, por debajo del freno de 72 h; se mantiene contra el reloj |
 | VO01 avisa en fines de semana y en el tramo disperso | Cerrado en T4: caída sobre 80 % y piso de referencia de 100 eventos (E6) |
-| Reconstruir gold en unos 360 lotes diarios | Medir en T5; si es lento, reconstruir solo los incidentes tocados |
+| Reconstruir gold en unos 360 lotes diarios | Medido en T5: publicación con p95 de 3,99 s y simulación diaria de 30,9 minutos. Se mantiene la reconstrucción completa; si el p95 pasa de 5 s, se reconstruyen solo los incidentes tocados (ADR 0011) |
 | `TRY_CONVERT` estilo 103 con día o mes de un dígito y hora | Cerrado en T4: CS02 da 0 fallas sobre los 141.712 eventos |
 | HTML Content y Deneb en Publish to Web | Probar en T7, paso 9; plan B con capturas |
 | Power BI Desktop reescribe los fines de línea del PBIP | `.gitattributes` y revisar `git diff` tras el primer guardado |

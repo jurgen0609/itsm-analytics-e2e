@@ -1,0 +1,436 @@
+-- Propósito : reconstruye la estrella de gold desde silver: mantiene las dimensiones con clave
+--             estable y vuelve a cargar los dos hechos con todo lo publicado.
+-- Entradas  : silver.LeerEventos y silver.LeerIncidentes, solo lo publicado; cfg.estado y
+--             cfg.periodo.
+-- Salidas   : las tablas de gold de dw/086_gold_modelo.sql; @FilasIncidente y @FilasTransicion,
+--             las filas cargadas en cada hecho.
+-- Ejecución : EXEC gold.PublicarGold @FilasIncidente OUTPUT, @FilasTransicion OUTPUT; solo dentro
+--             de la transacción de ctrl.PublicarLote (ADR 0011). Reejecutable: con el mismo silver
+--             deja el mismo gold y las mismas claves.
+CREATE OR ALTER PROCEDURE gold.PublicarGold
+    @FilasIncidente INT OUTPUT
+    , @FilasTransicion INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    -- Si falla un paso, la transacción del llamador se revierte entera.
+    SET XACT_ABORT ON;
+
+    DECLARE @SinGrupo NVARCHAR(100) = N'Sin grupo';
+    DECLARE @SinUbicacion NVARCHAR(100) = N'Sin ubicación';
+    DECLARE @SinCategoria NVARCHAR(100) = N'Sin categoría';
+    DECLARE @SinSubcategoria NVARCHAR(100) = N'Sin subcategoría';
+    DECLARE @SinPrioridad NVARCHAR(100) = N'Sin prioridad';
+    DECLARE @SinCanal NVARCHAR(100) = N'Sin canal';
+    DECLARE @CodigoPeriodoRepresentativo VARCHAR(40) = 'representativo';
+    DECLARE @MinutosPorHora DECIMAL(4, 1) = 60.0;
+    DECLARE @FechaMinima DATETIME2(0);
+    DECLARE @FechaMaxima DATETIME2(0);
+    DECLARE @PrimerDia DATE;
+    DECLARE @UltimoDia DATE;
+
+    -- Las tablas en memoria declaran la collation de la base: si no, toman la de tempdb.
+    DECLARE @ValorDimension TABLE (
+        Dimension VARCHAR(10) COLLATE DATABASE_DEFAULT NOT NULL
+        , Valor NVARCHAR(100) COLLATE DATABASE_DEFAULT NOT NULL
+        , Detalle NVARCHAR(100) COLLATE DATABASE_DEFAULT NOT NULL
+        , PRIMARY KEY (Dimension, Valor, Detalle)
+    );
+
+    -- Un gold a medias nunca debe quedar visible: la reconstrucción vive en la transacción que
+    -- publica el lote.
+    IF @@TRANCOUNT = 0
+        BEGIN
+            THROW 50003
+            , N'No se pudo publicar gold: corre solo dentro de la transacción de ctrl.PublicarLote'
+            , 1;
+        END;
+
+    -- Valores de las dimensiones de texto, más los miembros sin dato que el reporte muestra siempre.
+    INSERT INTO @ValorDimension (Dimension, Valor, Detalle)
+    SELECT
+        dim.Dimension
+        , dim.Valor
+        , dim.Detalle
+    FROM silver.LeerEventos(0) AS evt
+    CROSS APPLY (
+        VALUES
+        ('prioridad', COALESCE(evt.Prioridad, @SinPrioridad), N'')
+        , (
+            'categoria', COALESCE(evt.Categoria, @SinCategoria)
+            , COALESCE(evt.Subcategoria, @SinSubcategoria)
+        )
+        , ('grupo', COALESCE(evt.GrupoAsignacion, @SinGrupo), N'')
+        , ('ubicacion', COALESCE(evt.Ubicacion, @SinUbicacion), N'')
+        , ('canal', COALESCE(evt.Canal, @SinCanal), N'')
+    ) AS dim(Dimension, Valor, Detalle)
+    UNION
+    SELECT
+        fij.Dimension
+        , fij.Valor
+        , fij.Detalle
+    FROM (
+        VALUES
+        ('grupo', @SinGrupo, N'')
+        , ('ubicacion', @SinUbicacion, N'')
+        , ('categoria', @SinCategoria, @SinSubcategoria)
+    ) AS fij(Dimension, Valor, Detalle);
+
+    MERGE gold.dim_prioridad AS dst
+    USING (
+        SELECT
+            vdi.Valor AS NombrePrioridad
+            -- La prioridad trae su nivel como prefijo: 1 - Critical a 4 - Low.
+            , TRY_CONVERT(TINYINT, LEFT(vdi.Valor, CHARINDEX(N' ', vdi.Valor + N' ') - 1))
+                AS NivelPrioridad
+        FROM @ValorDimension AS vdi
+        WHERE vdi.Dimension = 'prioridad'
+    ) AS src
+        ON dst.NombrePrioridad = src.NombrePrioridad
+    WHEN MATCHED AND EXISTS (
+        SELECT src.NivelPrioridad
+        EXCEPT
+        SELECT dst.NivelPrioridad
+    )
+        THEN UPDATE SET dst.NivelPrioridad = src.NivelPrioridad
+    WHEN NOT MATCHED BY TARGET
+        THEN INSERT (NombrePrioridad, NivelPrioridad)
+        VALUES (src.NombrePrioridad, src.NivelPrioridad);
+
+    INSERT INTO gold.dim_categoria (NombreCategoria, NombreSubcategoria, EsSinDato)
+    SELECT
+        vdi.Valor
+        , vdi.Detalle
+        , IIF(vdi.Valor = @SinCategoria OR vdi.Detalle = @SinSubcategoria, 1, 0) AS EsSinDato
+    FROM @ValorDimension AS vdi
+    WHERE
+        vdi.Dimension = 'categoria'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM gold.dim_categoria AS cat
+            WHERE
+                cat.NombreCategoria = vdi.Valor
+                AND cat.NombreSubcategoria = vdi.Detalle
+        );
+
+    INSERT INTO gold.dim_grupo (NombreGrupo, EsSinDato)
+    SELECT
+        vdi.Valor
+        , IIF(vdi.Valor = @SinGrupo, 1, 0) AS EsSinDato
+    FROM @ValorDimension AS vdi
+    WHERE
+        vdi.Dimension = 'grupo'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM gold.dim_grupo AS gru
+            WHERE gru.NombreGrupo = vdi.Valor
+        );
+
+    INSERT INTO gold.dim_ubicacion (NombreUbicacion, EsSinDato)
+    SELECT
+        vdi.Valor
+        , IIF(vdi.Valor = @SinUbicacion, 1, 0) AS EsSinDato
+    FROM @ValorDimension AS vdi
+    WHERE
+        vdi.Dimension = 'ubicacion'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM gold.dim_ubicacion AS ubi
+            WHERE ubi.NombreUbicacion = vdi.Valor
+        );
+
+    INSERT INTO gold.dim_canal (NombreCanal)
+    SELECT vdi.Valor
+    FROM @ValorDimension AS vdi
+    WHERE
+        vdi.Dimension = 'canal'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM gold.dim_canal AS can
+            WHERE can.NombreCanal = vdi.Valor
+        );
+
+    -- Un estado que sale de cfg.estado no se borra: lo pueden referenciar transiciones viejas.
+    MERGE gold.dim_estado AS dst
+    USING cfg.estado AS src
+        ON dst.NombreEstado = src.NombreEstado
+    WHEN MATCHED AND EXISTS (
+        SELECT
+            src.ClaseEstado
+            , src.Orden
+        EXCEPT
+        SELECT
+            dst.ClaseEstado
+            , dst.Orden
+    )
+        THEN UPDATE
+            SET
+                dst.ClaseEstado = src.ClaseEstado
+                , dst.Orden = src.Orden
+    WHEN NOT MATCHED BY TARGET
+        THEN INSERT (NombreEstado, ClaseEstado, Orden)
+        VALUES (src.NombreEstado, src.ClaseEstado, src.Orden);
+
+    -- El calendario cubre años completos alrededor de todas las fechas del log.
+    SELECT
+        @FechaMinima = MIN(LEAST(evt.FechaApertura, evt.FechaActualizacion))
+        , @FechaMaxima = MAX(
+            GREATEST(evt.FechaActualizacion, evt.FechaResolucionFuente, evt.FechaCierre)
+        )
+    FROM silver.LeerEventos(0) AS evt;
+
+    IF @FechaMinima IS NOT NULL
+        BEGIN
+            SET @PrimerDia = DATEFROMPARTS(YEAR(@FechaMinima), 1, 1);
+            SET @UltimoDia = DATEFROMPARTS(YEAR(@FechaMaxima), 12, 31);
+
+            WITH Dias AS (
+                SELECT
+                    DATEADD(DAY, ser.value, @PrimerDia) AS Fecha
+                    -- El 1/1/1900 fue lunes: el día 1 es lunes sin depender de SET DATEFIRST.
+                    , DATEDIFF(DAY, '19000101', DATEADD(DAY, ser.value, @PrimerDia)) % 7 + 1
+                        AS DiaSemana
+                FROM GENERATE_SERIES(0, DATEDIFF(DAY, @PrimerDia, @UltimoDia)) AS ser
+            )
+
+            , Calendario AS (
+                SELECT
+                    dia.Fecha
+                    , dia.DiaSemana
+                    , CONVERT(INT, CONVERT(CHAR(8), dia.Fecha, 112)) AS IdFecha
+                    , YEAR(dia.Fecha) AS Anio
+                    , DATEPART(QUARTER, dia.Fecha) AS Trimestre
+                    , MONTH(dia.Fecha) AS Mes
+                    , CHOOSE(
+                        MONTH(dia.Fecha), N'Enero', N'Febrero', N'Marzo', N'Abril', N'Mayo'
+                        , N'Junio', N'Julio', N'Agosto', N'Septiembre', N'Octubre', N'Noviembre'
+                        , N'Diciembre'
+                    ) AS NombreMes
+                    , DATEFROMPARTS(YEAR(dia.Fecha), MONTH(dia.Fecha), 1) AS PrimerDiaMes
+                    , CONVERT(CHAR(7), dia.Fecha, 126) AS AnioMes
+                    , CHOOSE(
+                        dia.DiaSemana, N'Lunes', N'Martes', N'Miércoles', N'Jueves', N'Viernes'
+                        , N'Sábado', N'Domingo'
+                    ) AS NombreDia
+                    , IIF(dia.DiaSemana >= 6, 1, 0) AS EsFinDeSemana
+                    , CASE
+                        WHEN EXISTS (
+                            SELECT 1
+                            FROM cfg.periodo AS per
+                            WHERE
+                                per.CodigoPeriodo = @CodigoPeriodoRepresentativo
+                                AND dia.Fecha BETWEEN per.FechaDesde AND per.FechaHasta
+                        ) THEN 1
+                        ELSE 0
+                    END AS EsPeriodoRepresentativo
+                FROM Dias AS dia
+            )
+
+            MERGE gold.dim_fecha AS dst
+            USING Calendario AS src
+                ON dst.IdFecha = src.IdFecha
+            WHEN MATCHED AND dst.EsPeriodoRepresentativo <> src.EsPeriodoRepresentativo
+                THEN UPDATE SET dst.EsPeriodoRepresentativo = src.EsPeriodoRepresentativo
+            WHEN NOT MATCHED BY TARGET
+                THEN INSERT (
+                    IdFecha, Fecha, Anio, Trimestre, Mes, NombreMes, PrimerDiaMes, AnioMes
+                    , DiaSemana, NombreDia, EsFinDeSemana, EsPeriodoRepresentativo
+                )
+                VALUES (
+                    src.IdFecha, src.Fecha, src.Anio, src.Trimestre, src.Mes, src.NombreMes
+                    , src.PrimerDiaMes, src.AnioMes, src.DiaSemana, src.NombreDia
+                    , src.EsFinDeSemana, src.EsPeriodoRepresentativo
+                );
+        END;
+
+    -- Los hechos se recargan enteros: nada los referencia, así que TRUNCATE es válido aunque
+    -- tengan FK hacia las dimensiones.
+    TRUNCATE TABLE gold.hecho_transicion;
+    TRUNCATE TABLE gold.hecho_incidente;
+
+    -- El orden del log es el de silver.LeerIncidentes: fecha, sys_mod_count e IdEvento. Un
+    -- traspaso pide los dos grupos conocidos y distintos (K8).
+    WITH EventosOrdenados AS (
+        SELECT
+            evt.IdEvento
+            , evt.IdLotePublicacion
+            , evt.NumeroIncidente
+            , evt.NumeroModificacion
+            , evt.FechaActualizacion
+            , evt.NombreEstado
+            , evt.CumpleSla
+            , evt.GrupoAsignacion
+            , ROW_NUMBER() OVER (
+                PARTITION BY evt.NumeroIncidente
+                ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
+            ) AS OrdenEvento
+            , LAG(evt.NombreEstado) OVER (
+                PARTITION BY evt.NumeroIncidente
+                ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
+            ) AS EstadoAnterior
+            , LAG(evt.GrupoAsignacion) OVER (
+                PARTITION BY evt.NumeroIncidente
+                ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
+            ) AS GrupoAnterior
+            , LEAD(evt.FechaActualizacion) OVER (
+                PARTITION BY evt.NumeroIncidente
+                ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
+            ) AS FechaSiguiente
+        FROM silver.LeerEventos(0) AS evt
+    )
+
+    INSERT INTO gold.hecho_transicion (
+        IdEvento, NumeroIncidente, NumeroModificacion, OrdenEvento, FechaEvento, IdFechaEvento
+        , IdEstado, IdEstadoAnterior, IdGrupo, IdGrupoAnterior, CumpleSla, HorasHastaSiguiente
+        , EsCambioEstado, EsTraspasoGrupo, IdLotePublicacion
+    )
+    SELECT
+        evo.IdEvento
+        , evo.NumeroIncidente
+        , evo.NumeroModificacion
+        , evo.OrdenEvento
+        , evo.FechaActualizacion
+        , CONVERT(INT, CONVERT(CHAR(8), evo.FechaActualizacion, 112)) AS IdFechaEvento
+        , est.IdEstado
+        , esa.IdEstado AS IdEstadoAnterior
+        , gru.IdGrupo
+        , gra.IdGrupo AS IdGrupoAnterior
+        , evo.CumpleSla
+        , DATEDIFF(MINUTE, evo.FechaActualizacion, evo.FechaSiguiente) / @MinutosPorHora
+            AS HorasHastaSiguiente
+        , IIF(evo.NombreEstado <> evo.EstadoAnterior, 1, 0) AS EsCambioEstado
+        , IIF(evo.GrupoAsignacion <> evo.GrupoAnterior, 1, 0) AS EsTraspasoGrupo
+        , evo.IdLotePublicacion
+    FROM EventosOrdenados AS evo
+    INNER JOIN gold.dim_estado AS est
+        ON evo.NombreEstado = est.NombreEstado
+    LEFT JOIN gold.dim_estado AS esa
+        ON evo.EstadoAnterior = esa.NombreEstado
+    INNER JOIN gold.dim_grupo AS gru
+        ON COALESCE(evo.GrupoAsignacion, @SinGrupo) = gru.NombreGrupo
+    -- El primer evento no tiene grupo anterior; uno sin grupo después del primero es "Sin grupo".
+    LEFT JOIN gold.dim_grupo AS gra
+        ON
+            evo.OrdenEvento > 1
+            AND COALESCE(evo.GrupoAnterior, @SinGrupo) = gra.NombreGrupo;
+
+    SET @FilasTransicion = @@ROWCOUNT;
+
+    INSERT INTO gold.hecho_incidente (
+        NumeroIncidente, FechaApertura, IdFechaApertura, FechaResolucion, IdFechaResolucion
+        , FechaCierre, IdFechaCierre, OrigenResolucion, IdPrioridad, Impacto, Urgencia
+        , IdCategoria, IdGrupo, IdUbicacion, IdCanal, IdEstado, CumpleSla, CantidadReaperturas
+        , CantidadReasignaciones, CantidadEventos, HorasAResolucion
+    )
+    SELECT
+        inc.NumeroIncidente
+        , inc.FechaApertura
+        , CONVERT(INT, CONVERT(CHAR(8), inc.FechaApertura, 112)) AS IdFechaApertura
+        , inc.FechaResolucion
+        , CONVERT(INT, CONVERT(CHAR(8), inc.FechaResolucion, 112)) AS IdFechaResolucion
+        , inc.FechaCierre
+        , CONVERT(INT, CONVERT(CHAR(8), inc.FechaCierre, 112)) AS IdFechaCierre
+        , inc.OrigenResolucion
+        , pri.IdPrioridad
+        , inc.Impacto
+        , inc.Urgencia
+        , cat.IdCategoria
+        , gru.IdGrupo
+        , ubi.IdUbicacion
+        , can.IdCanal
+        , est.IdEstado
+        , inc.CumpleSla
+        , inc.CantidadReaperturas
+        , inc.CantidadReasignaciones
+        , inc.CantidadEventos
+        , DATEDIFF(MINUTE, inc.FechaApertura, inc.FechaResolucion) / @MinutosPorHora
+            AS HorasAResolucion
+    FROM silver.LeerIncidentes(0) AS inc
+    INNER JOIN gold.dim_prioridad AS pri
+        ON COALESCE(inc.Prioridad, @SinPrioridad) = pri.NombrePrioridad
+    INNER JOIN gold.dim_categoria AS cat
+        ON
+            COALESCE(inc.Categoria, @SinCategoria) = cat.NombreCategoria
+            AND COALESCE(inc.Subcategoria, @SinSubcategoria) = cat.NombreSubcategoria
+    INNER JOIN gold.dim_grupo AS gru
+        ON COALESCE(inc.GrupoAsignacion, @SinGrupo) = gru.NombreGrupo
+    INNER JOIN gold.dim_ubicacion AS ubi
+        ON COALESCE(inc.Ubicacion, @SinUbicacion) = ubi.NombreUbicacion
+    INNER JOIN gold.dim_canal AS can
+        ON COALESCE(inc.Canal, @SinCanal) = can.NombreCanal
+    INNER JOIN gold.dim_estado AS est
+        ON inc.NombreEstado = est.NombreEstado;
+
+    SET @FilasIncidente = @@ROWCOUNT;
+
+    -- K10: cada intervalo va de un evento al siguiente y se atribuye al estado del que lo abre; el
+    -- primero va de la apertura al primer evento, con el estado de ese evento. Todos se recortan a
+    -- la ventana de apertura a resolución (enmiendas E1 y E7), así las cuatro clases suman las
+    -- horas a resolución.
+    WITH Intervalos AS (
+        SELECT
+            tra.NumeroIncidente
+            , tra.IdEstado
+            , tra.FechaEvento AS Inicio
+            , LEAD(tra.FechaEvento) OVER (
+                PARTITION BY tra.NumeroIncidente
+                ORDER BY tra.OrdenEvento
+            ) AS Fin
+        FROM gold.hecho_transicion AS tra
+        UNION ALL
+        SELECT
+            tra.NumeroIncidente
+            , tra.IdEstado
+            , hin.FechaApertura AS Inicio
+            , tra.FechaEvento AS Fin
+        FROM gold.hecho_transicion AS tra
+        INNER JOIN gold.hecho_incidente AS hin
+            ON tra.NumeroIncidente = hin.NumeroIncidente
+        WHERE tra.OrdenEvento = 1
+    )
+
+    , IntervalosRecortados AS (
+        SELECT
+            itv.NumeroIncidente
+            , est.ClaseEstado
+            , GREATEST(
+                0
+                , DATEDIFF(
+                    MINUTE
+                    , GREATEST(itv.Inicio, hin.FechaApertura)
+                    , LEAST(COALESCE(itv.Fin, hin.FechaResolucion), hin.FechaResolucion)
+                )
+            ) AS Minutos
+        FROM Intervalos AS itv
+        INNER JOIN gold.hecho_incidente AS hin
+            ON itv.NumeroIncidente = hin.NumeroIncidente
+        INNER JOIN gold.dim_estado AS est
+            ON itv.IdEstado = est.IdEstado
+        WHERE
+            hin.FechaApertura IS NOT NULL
+            AND hin.FechaResolucion IS NOT NULL
+    )
+
+    , MinutosPorClase AS (
+        SELECT
+            itr.NumeroIncidente
+            , SUM(IIF(itr.ClaseEstado = 'cola', itr.Minutos, 0)) AS MinutosEnCola
+            , SUM(IIF(itr.ClaseEstado = 'trabajo', itr.Minutos, 0)) AS MinutosEnTrabajo
+            , SUM(IIF(itr.ClaseEstado = 'espera', itr.Minutos, 0)) AS MinutosEnEspera
+            -- Resolved o Closed antes de la resolución final: solo pasa con reaperturas.
+            , SUM(IIF(itr.ClaseEstado IN ('resuelto', 'cerrado'), itr.Minutos, 0))
+                AS MinutosEnResueltoPrevio
+        FROM IntervalosRecortados AS itr
+        GROUP BY itr.NumeroIncidente
+    )
+
+    UPDATE hin
+    SET
+        HorasEnCola = mpc.MinutosEnCola / @MinutosPorHora
+        , HorasEnTrabajo = mpc.MinutosEnTrabajo / @MinutosPorHora
+        , HorasEnEspera = mpc.MinutosEnEspera / @MinutosPorHora
+        , HorasEnResueltoPrevio = mpc.MinutosEnResueltoPrevio / @MinutosPorHora
+    FROM gold.hecho_incidente AS hin
+    INNER JOIN MinutosPorClase AS mpc
+        ON hin.NumeroIncidente = mpc.NumeroIncidente;
+END;

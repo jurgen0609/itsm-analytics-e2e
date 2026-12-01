@@ -1,9 +1,11 @@
 -- Propósito : crea la configuración declarativa del pipeline: las reglas de calidad de la sección 7
---             de la spec, los dominios que usan las reglas y los parámetros de la ingesta.
+--             de la spec, los dominios que usan las reglas, los parámetros de la ingesta, la cifra
+--             de control y los períodos con nombre.
 -- Entradas  : ninguna; los valores los carga dw/090_semilla_cfg.sql.
 -- Salidas   : cfg.regla, una fila por regla de calidad; cfg.estado, una fila por estado del
 --             dominio; cfg.matriz_prioridad, una fila por par de impacto y urgencia;
---             cfg.parametro, una fila por parámetro.
+--             cfg.parametro, una fila por parámetro; cfg.cifra_control, una fila por cifra de la
+--             sección 8 de la spec; cfg.periodo, una fila por período.
 -- Ejecución : lo aplica herramientas/desplegar_dw.py; reejecutable, cada tabla tiene su guarda.
 
 -- Severidad es la máxima que la regla puede dar: FRENA si el valor supera UmbralFreno; si no,
@@ -83,6 +85,33 @@ IF OBJECT_ID(N'cfg.parametro', N'U') IS NULL
                     'minutos', 'horas', 'dias', 'incidentes', 'lotes', 'corridas', 'eventos'
                 )
             )
+        );
+    END;
+
+-- Las cifras de la sección 8 describen la carga completa: la regla CC01 las exige solo desde que el
+-- reloj de la API alcanza RelojDesde, el final del log. Se comparan con 2 decimales.
+IF OBJECT_ID(N'cfg.cifra_control', N'U') IS NULL
+    BEGIN
+        CREATE TABLE cfg.cifra_control (
+            CodigoCifra VARCHAR(40) NOT NULL
+            , NombreCifra NVARCHAR(100) NOT NULL
+            , ValorEsperado DECIMAL(18, 2) NOT NULL
+            , RelojDesde DATETIME2(0) NOT NULL
+            , Origen NVARCHAR(200) NOT NULL
+            , CONSTRAINT PK_cfg_cifra_control PRIMARY KEY CLUSTERED (CodigoCifra)
+        );
+    END;
+
+-- Rangos de fechas con nombre que el modelo lee como dato, como el período representativo (D4).
+IF OBJECT_ID(N'cfg.periodo', N'U') IS NULL
+    BEGIN
+        CREATE TABLE cfg.periodo (
+            CodigoPeriodo VARCHAR(40) NOT NULL
+            , FechaDesde DATE NOT NULL
+            , FechaHasta DATE NOT NULL
+            , Descripcion NVARCHAR(300) NOT NULL
+            , CONSTRAINT PK_cfg_periodo PRIMARY KEY CLUSTERED (CodigoPeriodo)
+            , CONSTRAINT CK_cfg_periodo_Rango CHECK (FechaDesde <= FechaHasta)
         );
     END;
 

@@ -1,12 +1,13 @@
--- Propósito : carga las 16 reglas de calidad de la sección 7 de la spec, sus dominios y los
---             parámetros de la ingesta; el repo es la fuente de verdad y calibrar un umbral es un
---             commit.
+-- Propósito : carga las 16 reglas de calidad de la sección 7 de la spec, sus dominios, los
+--             parámetros de la ingesta, la cifra de control de la sección 8 y los períodos; el
+--             repo es la fuente de verdad y calibrar un umbral es un commit.
 -- Entradas  : los valores de este archivo.
 -- Salidas   : cfg.regla, una fila por regla; cfg.estado, una fila por estado; cfg.matriz_prioridad,
---             una fila por par de impacto y urgencia; cfg.parametro, una fila por parámetro.
+--             una fila por par de impacto y urgencia; cfg.parametro, una fila por parámetro;
+--             cfg.cifra_control, una fila por cifra; cfg.periodo, una fila por período.
 -- Ejecución : lo aplica herramientas/desplegar_dw.py; reejecutable: el MERGE solo inserta lo que
---             falta y solo actualiza las filas que difieren del archivo; en los dominios, además
---             borra lo que no está en él.
+--             falta y solo actualiza las filas que difieren del archivo; en los dominios, la cifra
+--             de control y los períodos, además borra lo que no está en él.
 
 -- Una regla que sale de este archivo no se borra: su historia en ctrl.resultado_regla la referencia.
 MERGE cfg.regla AS dst
@@ -278,3 +279,103 @@ WHEN MATCHED AND EXISTS (
 WHEN NOT MATCHED BY TARGET
     THEN INSERT (CodigoParametro, Valor, Unidad, Descripcion)
     VALUES (src.CodigoParametro, src.Valor, src.Unidad, src.Descripcion);
+
+-- Cifra de control de la sección 8 de la spec, sobre la carga completa del log: vale desde que el
+-- reloj de la API llega al último sys_updated_at de la fuente.
+MERGE cfg.cifra_control AS dst
+USING (
+    VALUES
+    (
+        'eventos_raw', N'Eventos en RAW', 141712, '2017-02-18T15:00:00'
+        , N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'eventos_transicion', N'Eventos en hecho_transicion', 141702, '2017-02-18T15:00:00'
+        , N'141.712 menos 5 sobrantes (GR01) y 5 fuera de dominio (ES01)'
+    )
+    , (
+        'incidentes', N'Incidentes en hecho_incidente', 24918, '2017-02-18T15:00:00'
+        , N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'incidentes_resueltos', N'Incidentes con fecha de resolución', 24905
+        , '2017-02-18T15:00:00', N'Perfil de la fuente, secciones 13 y 15'
+    )
+    , (
+        'incidentes_en_sla', N'Incidentes con made_sla true', 15803, '2017-02-18T15:00:00'
+        , N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'mediana_horas_resolucion', N'Mediana de horas a resolución', 16.08
+        , '2017-02-18T15:00:00', N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'promedio_horas_resolucion', N'Promedio de horas a resolución', 167.28
+        , '2017-02-18T15:00:00', N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'incidentes_reabiertos', N'Incidentes con reopen_count mayor que 0', 275
+        , '2017-02-18T15:00:00', N'Perfil de la fuente, sección 15'
+    )
+    , (
+        'suma_reasignaciones', N'Suma de reassignment_count', 23414, '2017-02-18T15:00:00'
+        , N'Perfil de la fuente, sección 15'
+    )
+) AS src(CodigoCifra, NombreCifra, ValorEsperado, RelojDesde, Origen)
+    ON dst.CodigoCifra = src.CodigoCifra
+WHEN MATCHED AND EXISTS (
+    SELECT
+        src.NombreCifra
+        , CAST(src.ValorEsperado AS DECIMAL(18, 2)) AS ValorEsperado
+        , CAST(src.RelojDesde AS DATETIME2(0)) AS RelojDesde
+        , src.Origen
+    EXCEPT
+    SELECT
+        dst.NombreCifra
+        , dst.ValorEsperado
+        , dst.RelojDesde
+        , dst.Origen
+)
+    THEN UPDATE
+        SET
+            dst.NombreCifra = src.NombreCifra
+            , dst.ValorEsperado = src.ValorEsperado
+            , dst.RelojDesde = src.RelojDesde
+            , dst.Origen = src.Origen
+WHEN NOT MATCHED BY TARGET
+    THEN INSERT (CodigoCifra, NombreCifra, ValorEsperado, RelojDesde, Origen)
+    VALUES (src.CodigoCifra, src.NombreCifra, src.ValorEsperado, src.RelojDesde, src.Origen)
+WHEN NOT MATCHED BY SOURCE
+    THEN DELETE;
+
+-- Período representativo de la evolución mensual: marzo a mayo de 2016 (decisión D4 de la spec).
+MERGE cfg.periodo AS dst
+USING (
+    VALUES
+    (
+        'representativo', '2016-03-01', '2016-05-31'
+        , N'Concentra el 98,1 % de las aperturas; fuera de él hay entre 5 y 94 por mes (D4)'
+    )
+) AS src(CodigoPeriodo, FechaDesde, FechaHasta, Descripcion)
+    ON dst.CodigoPeriodo = src.CodigoPeriodo
+WHEN MATCHED AND EXISTS (
+    SELECT
+        CAST(src.FechaDesde AS DATE) AS FechaDesde
+        , CAST(src.FechaHasta AS DATE) AS FechaHasta
+        , src.Descripcion
+    EXCEPT
+    SELECT
+        dst.FechaDesde
+        , dst.FechaHasta
+        , dst.Descripcion
+)
+    THEN UPDATE
+        SET
+            dst.FechaDesde = src.FechaDesde
+            , dst.FechaHasta = src.FechaHasta
+            , dst.Descripcion = src.Descripcion
+WHEN NOT MATCHED BY TARGET
+    THEN INSERT (CodigoPeriodo, FechaDesde, FechaHasta, Descripcion)
+    VALUES (src.CodigoPeriodo, src.FechaDesde, src.FechaHasta, src.Descripcion)
+WHEN NOT MATCHED BY SOURCE
+    THEN DELETE;

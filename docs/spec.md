@@ -3,8 +3,9 @@
 Estado: **aprobada** (2026-11-30). Las cifras citan su sección del perfil de la
 fuente, [fuente-uci-498.md](fuente-uci-498.md) (§n), generado por script sobre el archivo real.
 Las 5 decisiones de la sección 10 están cerradas (2026-11-30). Las enmiendas E1 a E4 de la
-sección 11 se aprobaron con el [plan](plan.md) (2026-11-30), E5 con el plan de T1 (2026-11-30) y E6
-con el plan de T4 (2026-12-01), que también calibró los umbrales de la sección 7.
+sección 11 se aprobaron con el [plan](plan.md) (2026-11-30), E5 con el plan de T1 (2026-11-30), E6
+con el plan de T4 (2026-12-01), que también calibró los umbrales de la sección 7, y E7 con el plan
+de T5 (2026-12-01).
 
 ## 1. Problema y alcance
 
@@ -70,23 +71,26 @@ Hallazgos que condicionan el diseño:
 **`hecho_incidente`**. Grano: **un incidente** (`number`), con su estado al último evento
 cargado. Columnas: fechas de apertura, resolución derivada y cierre; origen de la fecha de
 resolución (`fuente`, `log`, `ninguno`); claves de prioridad, categoría, grupo final, ubicación,
-canal; `CumpleSla`, `reopen_count`, `reassignment_count`; horas a resolución, horas en cola, en
-trabajo y en espera; cantidad de eventos. Atributos que cambian en la vida del ticket (categoría,
-prioridad, grupo) toman el valor del último evento: cambian en el 4,9 %, 1,5 % y 45,5 % de los
-incidentes (§5), y la historia queda en `hecho_transicion`.
+canal y estado final; impacto y urgencia como atributos del hecho (E7); `CumpleSla`,
+`reopen_count`, `reassignment_count`; horas a resolución, horas en cola, en trabajo, en espera y
+en `Resolved` o `Closed` antes de la resolución final (`HorasEnResueltoPrevio`, E7), que suman
+las horas a resolución; cantidad de eventos. Atributos que cambian en la vida del ticket
+(categoría, prioridad, grupo) toman el valor del último evento: cambian en el 4,9 %, 1,5 % y
+45,5 % de los incidentes (§5), y la historia queda en `hecho_transicion`.
 
 **`hecho_transicion`**. Grano: **un evento del log** (`number`, `sys_mod_count`), después de
-cuarentena. Columnas: fecha del evento (`sys_updated_at`), estado y estado anterior, grupo y
-grupo anterior, `made_sla` vigente en el evento, horas hasta el evento siguiente, marcas
-`EsCambioEstado` y `EsTraspasoGrupo`.
+cuarentena; un índice único sobre la clave lo hace cumplir. Columnas: fecha del evento
+(`sys_updated_at`), posición en el log del incidente, estado y estado anterior, grupo y grupo
+anterior (NULL en el primer evento, E7), `made_sla` vigente en el evento, horas hasta el evento
+siguiente, marcas `EsCambioEstado` y `EsTraspasoGrupo`, y el lote que publicó el evento.
 
 ## 5. Dimensiones
 
 | Dimensión | Grano | Origen | Nota |
 |---|---|---|---|
-| `dim_fecha` | un día | calendario generado | Roles: apertura, resolución, cierre, evento |
-| `dim_prioridad` | una prioridad | `priority`, con `impact` y `urgency` | 4 miembros (§9) |
-| `dim_categoria` | un par categoría y subcategoría | `category`, `subcategory` | Que cada subcategoría pertenezca a una sola categoría se mide en la construcción (regla CA01) |
+| `dim_fecha` | un día | calendario generado | Roles: apertura, resolución, cierre, evento. Años completos; `EsPeriodoRepresentativo` sale de `cfg.periodo` (D4, E7) |
+| `dim_prioridad` | una prioridad | `priority` | 4 miembros (§9) con su nivel; `impact` y `urgency` van al hecho, porque la prioridad no los determina (E7) |
+| `dim_categoria` | un par categoría y subcategoría | `category`, `subcategory` | Que cada subcategoría pertenezca a una sola categoría se mide en la construcción (regla CA01). Miembros "Sin categoría" y "Sin subcategoría" (E7) |
 | `dim_grupo` | un grupo de asignación | `assignment_group` | Miembro "Sin grupo" para `?` |
 | `dim_ubicacion` | una ubicación | `location` | Miembro "Sin ubicación" |
 | `dim_canal` | un canal | `contact_type` | 5 miembros (§2) |
@@ -108,7 +112,7 @@ calendario laboral). Fecha de resolución: la derivada de H4.
 | K7 | Reasignaciones promedio | suma de `reassignment_count` del último evento / incidentes | sin nulos (§2) |
 | K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1`: grupo anterior y grupo actual distintos y ambos conocidos; se muestra como matriz origen y destino | pares con "Sin grupo" se cuentan aparte |
 | K9 | Tasa de reapertura | incidentes con `reopen_count > 0` / incidentes con fecha de resolución | Decisión D3; la vuelta desde `Resolved` en el log se usa como control (regla RA01) |
-| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente (el primero, desde `opened_at`, recortado a 0 si `opened_at` es posterior al primer evento, H12) y se atribuye al estado del evento que lo abre; se corta en la fecha de resolución | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
+| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente y se atribuye al estado del evento que lo abre; el primero va desde `opened_at` y toma el estado del primer evento. Todos se recortan a la ventana de `opened_at` a la fecha de resolución, así que el primero queda en 0 si `opened_at` es posterior al primer evento (H12, E1 y E7) | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
 | K11 | Volumen | incidentes por mes de apertura, canal y categoría | ninguno |
 
 ## 7. Reglas de calidad
@@ -134,7 +138,7 @@ guardan con su motivo y se cuentan.
 | CI01 | Cierre masivo: más de 500 incidentes cerrados en un día | gold | AVISA | 500 | §13: 3.114 el 24/3/2016 |
 | FR01 | Frescura: el último `sys_updated_at` cargado contra el reloj de la API | ctrl | AVISA a 24 h, FRENA a 72 h | 24 h y 72 h | simulación diaria (T4): 6 avisos y 0 frenos en 357 lotes, máximo 57,1 h |
 | VO01 | Volumen: eventos nuevos del lote contra la mediana de las últimas 7 corridas, solo si esa mediana llega a 100 eventos | ctrl | AVISA | caída mayor que 80 % (E6) | simulación diaria (T4): 9 avisos en 357 lotes (fines de semana de marzo de 2016, 21/4, 26/5 y 12 y 13/6) |
-| CC01 | Cuadre de la cifra de control: por lote, entre capas; con el log completo, la sección 8 | gold | FRENA | cualquier diferencia | sección 8 (E4) |
+| CC01 | Cuadre de la cifra de control: por lote, entre capas; con el log completo, la sección 8 | gold | FRENA | cualquier diferencia | sección 8 (E4). Por lote, 3 cuadres entre capas; desde que el reloj de la API llega al final del log, también las 9 cifras de `cfg.cifra_control`, con 2 decimales. Un FRENA revierte la publicación entera (ADR 0011) |
 
 ## 8. Cifra de control
 
@@ -183,8 +187,8 @@ sin cumplir su fila.
 ## 11. Enmiendas
 
 E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día; E6,
-con el plan de T4 el 2026-12-01. Salen de mediciones sobre el CSV y sobre la simulación diaria;
-ninguna cambia las cifras de la sección 8.
+con el plan de T4 el 2026-12-01; E7, con el plan de T5 el mismo día. Salen de mediciones sobre el
+CSV y sobre la simulación diaria; ninguna cambia las cifras de la sección 8.
 
 | Id | Enmienda | Evidencia | Dónde aplica |
 |---|---|---|---|
@@ -194,3 +198,4 @@ ninguna cambia las cifras de la sección 8.
 | E4 | CC01 cuadra por lote entre capas (RAW publicado igual a `hecho_transicion` más cuarentena; incidentes de silver igual a `hecho_incidente`) y exige las cifras de la sección 8 cuando la API ya sirvió el log completo | La sección 8 describe la carga completa | CC01 |
 | E5 | `resolved_by` y `closed_code` también son foto final: la API los oculta mientras la resolución sea posterior al evento; si falta `resolved_at`, el límite es `closed_at`. ADR 0005 | Cambian en 0 incidentes y el primer evento `New` de unos 16.300 incidentes ya los trae | H2 |
 | E6 | Calibración con la operación diaria: GR01 y ES01 frenan sobre 10 eventos en un lote, no sobre 0,1 %; VO01 avisa con caída mayor que 80 % y solo si la mediana de referencia llega a 100 eventos; RE01 cuenta solo incidentes cerrados; FE02 se mide en silver, después de la cuarentena. ADR 0010 | Simulación diaria de 357 lotes: con 0,1 %, un solo evento sobrante frenaba 6 lotes de 65 a 767 eventos; VO01 al 50 % avisaba en 97 lotes; un incidente abierto no tiene resolución y no es un error; las filas que retira GR01 causaban 8 de los 10 casos de FE02 | GR01, ES01, VO01, RE01, FE02 |
+| E7 | Modelado de gold: los intervalos de K10 se recortan todos a la ventana de apertura a resolución y el primero toma el estado del primer evento; `hecho_incidente` suma `HorasEnResueltoPrevio`, para que las cuatro clases sumen las horas a resolución; impacto y urgencia pasan al hecho y `dim_prioridad` queda en 4 miembros; miembros "Sin categoría" y "Sin subcategoría"; el estado y el grupo anteriores del primer evento son NULL; el período de D4 va como dato en `cfg.periodo` | El primer intervalo suma 2.161 h en todo el log; con la carga completa, cola 26,1 %, trabajo 34,0 %, espera 38,6 % y resuelto previo 1,4 % de 4.166.110 h; `2 - High` sale de 2 combinaciones de la matriz y `4 - Low` de 3; 8 incidentes y 111 eventos sin categoría o subcategoría | H12, secciones 4 y 5, K10 |

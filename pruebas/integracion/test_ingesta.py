@@ -10,6 +10,7 @@ Ejecución : ``pytest -m dw``; sin servidor, las pruebas se saltan con el motivo
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pyodbc
@@ -56,6 +57,8 @@ DELETE FROM raw.evento_incidente;
 DELETE FROM ctrl.marca_agua;
 DELETE FROM ctrl.paso;
 DELETE FROM ctrl.lote;
+TRUNCATE TABLE gold.hecho_transicion;
+TRUNCATE TABLE gold.hecho_incidente;
 """
 SQL_CONTAR_RAW = """
 SELECT
@@ -65,7 +68,7 @@ SELECT
 FROM raw.evento_incidente;
 """
 
-# Cifras de la sección 8 de la spec que silver ya puede dar antes de gold (T5).
+# Cifras de incidentes de la sección 8 de la spec, en silver y en gold.
 SQL_RESUMEN_INCIDENTES = """
 SELECT
     COUNT(*) AS Incidentes,
@@ -73,7 +76,24 @@ SELECT
     SUM(IIF(CumpleSla = 1, 1, 0)) AS EnSla,
     SUM(IIF(CantidadReaperturas > 0, 1, 0)) AS Reabiertos,
     SUM(CantidadReasignaciones) AS Reasignaciones
-FROM silver.incidente;
+FROM {tabla};
+"""
+# Las horas a resolución de la sección 8, con la mediana como promedio de las posiciones centrales.
+SQL_HORAS_GOLD = """
+WITH HorasOrdenadas AS (
+    SELECT
+        HorasAResolucion,
+        ROW_NUMBER() OVER (ORDER BY HorasAResolucion) AS Posicion,
+        COUNT(*) OVER () AS Cantidad
+    FROM gold.hecho_incidente
+    WHERE HorasAResolucion IS NOT NULL
+)
+SELECT
+    ROUND(
+        AVG(IIF(Posicion IN ((Cantidad + 1) / 2, (Cantidad + 2) / 2), HorasAResolucion, NULL)), 2
+    ),
+    ROUND(AVG(HorasAResolucion), 2)
+FROM HorasOrdenadas;
 """
 
 type CrearCliente = Callable[..., ClienteApi]
@@ -112,10 +132,16 @@ def umbrales_semilla(configuracion) -> dict[str, tuple]:
 
 
 @pytest.fixture
-def conexion(configuracion, parametros_semilla, umbrales_semilla) -> Iterator[pyodbc.Connection]:
-    """Conexión a una base sin lotes ni eventos y con los parámetros y umbrales de la semilla."""
+def conexion(
+    configuracion, parametros_semilla, umbrales_semilla, relojes_cifra_semilla
+) -> Iterator[pyodbc.Connection]:
+    """Conexión a una base sin lotes, eventos ni hechos y con la configuración de la semilla."""
     with closing(conectar(configuracion, BASE_PRUEBA)) as conexion:
         conexion.execute(SQL_VACIAR)
+        for codigo, reloj in relojes_cifra_semilla.items():
+            conexion.execute(
+                "UPDATE cfg.cifra_control SET RelojDesde = ? WHERE CodigoCifra = ?;", reloj, codigo
+            )
         for codigo, valor in parametros_semilla.items():
             conexion.execute(
                 "UPDATE cfg.parametro SET Valor = ? WHERE CodigoParametro = ?;", valor, codigo
@@ -130,6 +156,13 @@ def conexion(configuracion, parametros_semilla, umbrales_semilla) -> Iterator[py
         conexion.commit()
         yield conexion
         conexion.rollback()
+
+
+@pytest.fixture(scope="module")
+def relojes_cifra_semilla(configuracion) -> dict[str, datetime]:
+    with closing(conectar(configuracion, BASE_PRUEBA)) as conexion:
+        filas = conexion.execute("SELECT CodigoCifra, RelojDesde FROM cfg.cifra_control;")
+        return {fila.CodigoCifra: fila.RelojDesde for fila in filas}
 
 
 @pytest.fixture
@@ -355,6 +388,30 @@ def test_un_freno_de_calidad_deja_el_lote_frenado_hasta_recalibrar(conexion, cli
     assert cuarentena == 1
 
 
+def test_una_cifra_de_control_que_no_cuadra_deja_el_lote_frenado_por_cc01(conexion, cliente):
+    # Con la cifra vigente desde antes del fixture, las 9 cifras del log completo no cuadran.
+    conexion.execute("UPDATE cfg.cifra_control SET RelojDesde = '2016-01-01';")
+    conexion.commit()
+    frenado = ejecutar_lote(conexion, cliente)
+    pasos = leer_pasos(conexion, frenado.id_lote)
+    incidentes_gold = conexion.execute("SELECT COUNT(*) FROM gold.hecho_incidente;").fetchval()
+    conexion.commit()
+    assert frenado.estado == "frenado"
+    assert frenado.mensaje.startswith("CC01 frena el lote: ")
+    assert pasos["publicacion"][0] == "fallido"
+    assert leer_resultados(conexion, frenado.id_lote)["CC01"] == (9, "FRENA")
+    assert contar_raw(conexion) == (EVENTOS_FIXTURE, EVENTOS_FIXTURE, EVENTOS_FIXTURE)
+    assert leer_marca(conexion) is None
+    assert incidentes_gold == 0
+
+    conexion.execute("UPDATE cfg.cifra_control SET RelojDesde = '2017-02-18T15:00:00';")
+    conexion.commit()
+    publicado = ejecutar_lote(conexion, cliente)
+    assert publicado.estado == "publicado"
+    assert leer_resultados(conexion, publicado.id_lote)["CC01"] == (0, "OK")
+    assert contar_raw(conexion) == (EVENTOS_FIXTURE, EVENTOS_FIXTURE, 0)
+
+
 # Publicación y lotes abandonados
 
 
@@ -363,6 +420,10 @@ def test_publicar_un_lote_incluye_lo_pendiente_de_un_lote_frenado(conexion):
     cargar_eventos(conexion, frenado, {"ventana": leer_oraculo()})
     cerrar_lote(conexion, frenado, "frenado", "prueba")
     siguiente = abrir_lote(conexion)
+    # Como en la ingesta, la calidad corre antes de publicar: GR01 aparta la clave repetida del
+    # fixture, que el grano de gold.hecho_transicion rechazaría.
+    conexion.execute("EXEC ctrl.EvaluarReglas @IdLote = ?;", siguiente).fetchall()
+    conexion.commit()
     with registrar_paso(conexion, siguiente, "publicacion"):
         fila = conexion.execute(
             "EXEC ctrl.PublicarLote @IdLote = ?, @NombreFuente = ?;", siguiente, NOMBRE_FUENTE
@@ -421,7 +482,14 @@ def test_la_carga_completa_del_log_real_deja_141712_eventos_y_no_se_duplica(cone
         ).fetchall()
     )
     eventos_silver = conexion.execute("SELECT COUNT(*) FROM silver.evento;").fetchval()
-    incidentes = conexion.execute(SQL_RESUMEN_INCIDENTES).fetchone()
+    eventos_gold = conexion.execute("SELECT COUNT(*) FROM gold.hecho_transicion;").fetchval()
+    incidentes = conexion.execute(
+        SQL_RESUMEN_INCIDENTES.format(tabla="silver.incidente")
+    ).fetchone()
+    incidentes_gold = conexion.execute(
+        SQL_RESUMEN_INCIDENTES.format(tabla="gold.hecho_incidente")
+    ).fetchone()
+    horas_gold = conexion.execute(SQL_HORAS_GOLD).fetchone()
     conexion.commit()
     assert cuarentena == {"ES01": 5, "GR01": 5}
     assert resultados["GR01"] == resultados["ES01"] == (5, "AVISA")
@@ -430,5 +498,8 @@ def test_la_carga_completa_del_log_real_deja_141712_eventos_y_no_se_duplica(cone
     assert resultados["RE02"] == (1543, "AVISA")
     assert resultados["RA01"][1] == "OK"
     assert resultados["CI01"] == (3114, "AVISA")
-    assert eventos_silver == EVENTOS_REALES - 10
-    assert tuple(incidentes) == (24_918, 24_905, 15_803, 275, 23_414)
+    assert eventos_silver == eventos_gold == EVENTOS_REALES - 10
+    assert tuple(incidentes) == tuple(incidentes_gold) == (24_918, 24_905, 15_803, 275, 23_414)
+    assert tuple(horas_gold) == (Decimal("16.08"), Decimal("167.28"))
+    # Con el reloj al final del log, CC01 exige además las 9 cifras de la sección 8.
+    assert resultados["CC01"] == (0, "OK")
