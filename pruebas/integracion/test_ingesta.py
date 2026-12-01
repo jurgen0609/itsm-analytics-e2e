@@ -27,6 +27,7 @@ from ingesta.auditoria import (
     cerrar_lote,
     cerrar_lote_abandonado,
     registrar_paso,
+    registrar_ventana,
 )
 from ingesta.carga_raw import cargar_eventos
 from ingesta.cliente_api import ClienteApi
@@ -420,6 +421,9 @@ def test_publicar_un_lote_incluye_lo_pendiente_de_un_lote_frenado(conexion):
     cargar_eventos(conexion, frenado, {"ventana": leer_oraculo()})
     cerrar_lote(conexion, frenado, "frenado", "prueba")
     siguiente = abrir_lote(conexion)
+    # Como en la ingesta, el lote registra su reloj antes de publicar: gold lo usa como
+    # FechaPublicacion.
+    registrar_ventana(conexion, siguiente, MARCA_FIXTURE, None, MARCA_FIXTURE)
     # Como en la ingesta, la calidad corre antes de publicar: GR01 aparta la clave repetida del
     # fixture, que el grano de gold.hecho_transicion rechazaría.
     conexion.execute("EXEC ctrl.EvaluarReglas @IdLote = ?;", siguiente).fetchall()

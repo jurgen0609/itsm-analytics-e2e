@@ -96,7 +96,7 @@ SELECT
     , gra.NombreGrupo AS GrupoAnterior
     , tra.EsCambioEstado
     , tra.EsTraspasoGrupo
-    , tra.HorasHastaSiguiente
+    , tra.HorasDesdeAnterior
 FROM gold.hecho_transicion AS tra
 INNER JOIN gold.dim_estado AS est ON tra.IdEstado = est.IdEstado
 LEFT JOIN gold.dim_estado AS esa ON tra.IdEstadoAnterior = esa.IdEstado
@@ -178,9 +178,11 @@ def preparar_lote(
     return id_lote
 
 
-def correr_lote(conexion: pyodbc.Connection, eventos: list[Evento]) -> pyodbc.Row:
+def correr_lote(
+    conexion: pyodbc.Connection, eventos: list[Evento], reloj: datetime = RELOJ_BASE
+) -> pyodbc.Row:
     """Carga, evalúa y publica un lote; devuelve la fila de ``ctrl.PublicarLote``."""
-    id_lote = preparar_lote(conexion, eventos)
+    id_lote = preparar_lote(conexion, eventos, reloj)
     conexion.execute(SQL_EVALUAR, id_lote).fetchall()
     conexion.commit()
     fila = conexion.execute(SQL_PUBLICAR, id_lote).fetchone()
@@ -321,14 +323,61 @@ def test_hecho_transicion_registra_anterior_cambio_traspaso_y_horas(conexion):
         "SELECT COUNT(*), COUNT(DISTINCT CONCAT(NumeroIncidente, '|', NumeroModificacion))"
         " FROM gold.hecho_transicion;",
     )
-    # Del Resolved del 1/3 12:00 al Closed del 6/3 12:00 pasan 120 h.
+    # De la apertura (07:55) al New de las 08:00 van 5 min; del Resolved del 1/3 12:00 al Closed
+    # del 6/3 12:00 pasan 120 h.
     assert transiciones == [
-        (1, "New", None, "Group 1", None, False, False, h("1.0000")),
-        (2, "Active", "New", "Group 2", "Group 1", True, True, h("3.0000")),
-        (3, "Resolved", "Active", "Group 2", "Group 2", True, False, h("120.0000")),
-        (4, "Closed", "Resolved", "Group 2", "Group 2", True, False, None),
+        (1, "New", None, "Group 1", None, False, False, h("0.0833")),
+        (2, "Active", "New", "Group 2", "Group 1", True, True, h("1.0000")),
+        (3, "Resolved", "Active", "Group 2", "Group 2", True, False, h("3.0000")),
+        (4, "Closed", "Resolved", "Group 2", "Group 2", True, False, h("120.0000")),
     ]
     assert claves == [(EVENTOS_BASE, EVENTOS_BASE)]
+
+
+def test_un_evento_posterior_no_reescribe_las_transiciones_publicadas(conexion):
+    """El hecho de transiciones es solo de inserción: base del refresco incremental (ADR 0012)."""
+    reloj_siguiente = datetime(2016, 3, 9, 12, 0)
+    eventos = leer_base()
+    ultimo = next(
+        evento
+        for evento in eventos
+        if evento["number"] == "INC8000003" and evento["sys_mod_count"] == "1"
+    )
+    consulta_transiciones = (
+        "SELECT NumeroIncidente, NumeroModificacion, HorasDesdeAnterior, FechaPublicacion"
+        " FROM gold.hecho_transicion ORDER BY NumeroIncidente, NumeroModificacion;"
+    )
+    consulta_incidentes = (
+        "SELECT NumeroIncidente, FechaPublicacion FROM gold.hecho_incidente"
+        " ORDER BY NumeroIncidente;"
+    )
+    correr_lote(conexion, [evento for evento in eventos if evento is not ultimo])
+    antes = consultar(conexion, consulta_transiciones)
+    correr_lote(conexion, [ultimo], reloj_siguiente)
+    despues = consultar(conexion, consulta_transiciones)
+    incidentes = consultar(conexion, consulta_incidentes)
+    # Del New de las 10:00 al Awaiting User Info de las 12:00 del 4/3 van 2 h.
+    assert despues == [*antes, ("INC8000003", 1, h("2.0000"), reloj_siguiente)]
+    assert {fila[3] for fila in antes} == {RELOJ_BASE}
+    assert incidentes == [
+        ("INC8000001", RELOJ_BASE),
+        ("INC8000002", RELOJ_BASE),
+        ("INC8000003", reloj_siguiente),
+    ]
+
+
+def test_un_lote_sin_reloj_no_se_publica(conexion):
+    id_lote = abrir_lote(conexion)
+    cargar_eventos(conexion, id_lote, {"ventana": leer_base()})
+    conexion.execute(SQL_EVALUAR, id_lote).fetchall()
+    conexion.commit()
+    with pytest.raises(pyodbc.Error, match="no tiene RelojApi"):
+        conexion.execute(SQL_PUBLICAR, id_lote).fetchall()
+    conexion.rollback()
+    pendientes = consultar(
+        conexion, "SELECT COUNT(*) FROM raw.evento_incidente WHERE IdLotePublicacion IS NULL;"
+    )
+    assert pendientes == [(EVENTOS_BASE,)]
 
 
 def test_un_evento_sin_grupo_usa_el_miembro_sin_grupo_y_no_es_traspaso(conexion):

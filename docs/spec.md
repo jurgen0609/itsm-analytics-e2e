@@ -74,15 +74,19 @@ resolución (`fuente`, `log`, `ninguno`); claves de prioridad, categoría, grupo
 canal y estado final; impacto y urgencia como atributos del hecho (E7); `CumpleSla`,
 `reopen_count`, `reassignment_count`; horas a resolución, horas en cola, en trabajo, en espera y
 en `Resolved` o `Closed` antes de la resolución final (`HorasEnResueltoPrevio`, E7), que suman
-las horas a resolución; cantidad de eventos. Atributos que cambian en la vida del ticket
+las horas a resolución; cantidad de eventos; `FechaPublicacion`, el reloj del último lote que
+publicó un evento del incidente (E8). Atributos que cambian en la vida del ticket
 (categoría, prioridad, grupo) toman el valor del último evento: cambian en el 4,9 %, 1,5 % y
 45,5 % de los incidentes (§5), y la historia queda en `hecho_transicion`.
 
 **`hecho_transicion`**. Grano: **un evento del log** (`number`, `sys_mod_count`), después de
 cuarentena; un índice único sobre la clave lo hace cumplir. Columnas: fecha del evento
 (`sys_updated_at`), posición en el log del incidente, estado y estado anterior, grupo y grupo
-anterior (NULL en el primer evento, E7), `made_sla` vigente en el evento, horas hasta el evento
-siguiente, marcas `EsCambioEstado` y `EsTraspasoGrupo`, y el lote que publicó el evento.
+anterior (NULL en el primer evento, E7), `made_sla` vigente en el evento, horas desde el evento
+anterior (`HorasDesdeAnterior`; en el primero, desde la apertura, E8), marcas `EsCambioEstado` y
+`EsTraspasoGrupo`, y el lote que publicó el evento con su reloj (`FechaPublicacion`, E8). Una
+fila no cambia cuando llegan eventos posteriores: el hecho es solo de inserción, salvo la versión
+que retira GR01.
 
 ## 5. Dimensiones
 
@@ -187,7 +191,8 @@ sin cumplir su fila.
 ## 11. Enmiendas
 
 E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día; E6,
-con el plan de T4 el 2026-12-01; E7, con el plan de T5 el mismo día. Salen de mediciones sobre el
+con el plan de T4 el 2026-12-01; E7, con el plan de T5 el mismo día; E8, con el ajuste de gold para
+el refresco incremental, también el 2026-12-01. Salen de mediciones sobre el
 CSV y sobre la simulación diaria; ninguna cambia las cifras de la sección 8.
 
 | Id | Enmienda | Evidencia | Dónde aplica |
@@ -199,3 +204,4 @@ CSV y sobre la simulación diaria; ninguna cambia las cifras de la sección 8.
 | E5 | `resolved_by` y `closed_code` también son foto final: la API los oculta mientras la resolución sea posterior al evento; si falta `resolved_at`, el límite es `closed_at`. ADR 0005 | Cambian en 0 incidentes y el primer evento `New` de unos 16.300 incidentes ya los trae | H2 |
 | E6 | Calibración con la operación diaria: GR01 y ES01 frenan sobre 10 eventos en un lote, no sobre 0,1 %; VO01 avisa con caída mayor que 80 % y solo si la mediana de referencia llega a 100 eventos; RE01 cuenta solo incidentes cerrados; FE02 se mide en silver, después de la cuarentena. ADR 0010 | Simulación diaria de 357 lotes: con 0,1 %, un solo evento sobrante frenaba 6 lotes de 65 a 767 eventos; VO01 al 50 % avisaba en 97 lotes; un incidente abierto no tiene resolución y no es un error; las filas que retira GR01 causaban 8 de los 10 casos de FE02 | GR01, ES01, VO01, RE01, FE02 |
 | E7 | Modelado de gold: los intervalos de K10 se recortan todos a la ventana de apertura a resolución y el primero toma el estado del primer evento; `hecho_incidente` suma `HorasEnResueltoPrevio`, para que las cuatro clases sumen las horas a resolución; impacto y urgencia pasan al hecho y `dim_prioridad` queda en 4 miembros; miembros "Sin categoría" y "Sin subcategoría"; el estado y el grupo anteriores del primer evento son NULL; el período de D4 va como dato en `cfg.periodo` | El primer intervalo suma 2.161 h en todo el log; con la carga completa, cola 26,1 %, trabajo 34,0 %, espera 38,6 % y resuelto previo 1,4 % de 4.166.110 h; `2 - High` sale de 2 combinaciones de la matriz y `4 - Low` de 3; 8 incidentes y 111 eventos sin categoría o subcategoría | H12, secciones 4 y 5, K10 |
+| E8 | Gold listo para el refresco incremental: `hecho_transicion` cambia las horas hasta el evento siguiente por `HorasDesdeAnterior`, el intervalo que se cierra en el evento (el primero, desde la apertura y recortado a 0, como K10), así una fila no cambia al llegar eventos posteriores; los dos hechos suman `FechaPublicacion`, el `RelojApi` del lote que publicó el evento o el último evento del incidente; índice sobre `FechaEvento`. ADR 0012 | Simulación diaria de 358 lotes: un evento llega con 1 día de atraso como máximo y un incidente cambia hasta 341 días después de abierto (p99 de 122 días); las 141.702 transiciones dan `HorasDesdeAnterior` igual a las horas hasta el siguiente del evento anterior, y CC01 queda en 0 | sección 4, K10 |

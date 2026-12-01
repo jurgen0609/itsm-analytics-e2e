@@ -163,8 +163,8 @@ GO
 --             una fila (Estado, FilasPublicadas, MarcaAgua, FilasIncidente, FilasTransicion,
 --             ResultadoCc01, DetalleCc01).
 -- Ejecución : EXEC ctrl.PublicarLote @IdLote, @NombreFuente; todo en una transacción (ADR 0006 y
---             0011). Falla si el lote no está en curso. Si CC01 FRENA, revierte todo y devuelve
---             Estado frenado: el lote queda en curso para que la ingesta lo cierre.
+--             0011). Falla si el lote no está en curso o no tiene RelojApi. Si CC01 FRENA, revierte
+--             todo y devuelve Estado frenado: el lote queda en curso para que la ingesta lo cierre.
 CREATE OR ALTER PROCEDURE ctrl.PublicarLote
     @IdLote INT
     , @NombreFuente VARCHAR(50)
@@ -178,6 +178,7 @@ BEGIN
     DECLARE @ResultadoFrena VARCHAR(5) = 'FRENA';
     DECLARE @Estado VARCHAR(10) = 'publicado';
     DECLARE @FilasPublicadas INT;
+    DECLARE @RelojApi DATETIME2(0);
     DECLARE @MarcaPublicada DATETIME2(0);
     DECLARE @FilasIncidente INT;
     DECLARE @FilasTransicion INT;
@@ -211,6 +212,16 @@ BEGIN
         IF @@ROWCOUNT = 0
             BEGIN
                 THROW 50001, N'No se pudo publicar el lote: no existe o no está en curso', 1;
+            END;
+
+        -- Gold fecha cada evento con el reloj del lote que lo publica (ADR 0012).
+        SELECT @RelojApi = lot.RelojApi
+        FROM ctrl.lote AS lot
+        WHERE lot.IdLote = @IdLote;
+
+        IF @RelojApi IS NULL
+            BEGIN
+                THROW 50004, N'No se pudo publicar el lote: no tiene RelojApi', 1;
             END;
 
         -- Lo pendiente incluye lo que dejó un lote frenado: se publica junto con lo nuevo.

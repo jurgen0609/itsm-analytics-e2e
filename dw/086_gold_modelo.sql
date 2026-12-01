@@ -103,6 +103,7 @@ IF OBJECT_ID(N'gold.dim_estado', N'U') IS NULL
 
 -- Grano: un incidente, con el estado de su último evento publicado. Las horas en cola, trabajo,
 -- espera y resuelto previo suman las horas a resolución (enmienda E7) y son NULL sin resolución.
+-- FechaPublicacion es el reloj del último lote que publicó un evento del incidente (ADR 0012).
 IF OBJECT_ID(N'gold.hecho_incidente', N'U') IS NULL
     BEGIN
         CREATE TABLE gold.hecho_incidente (
@@ -131,6 +132,7 @@ IF OBJECT_ID(N'gold.hecho_incidente', N'U') IS NULL
             , HorasEnTrabajo DECIMAL(12, 4) NULL
             , HorasEnEspera DECIMAL(12, 4) NULL
             , HorasEnResueltoPrevio DECIMAL(12, 4) NULL
+            , FechaPublicacion DATETIME2(0) NOT NULL
             , CONSTRAINT PK_gold_hecho_incidente PRIMARY KEY CLUSTERED (NumeroIncidente)
             , CONSTRAINT CK_gold_hecho_incidente_Origen CHECK (
                 OrigenResolucion IN ('fuente', 'log', 'ninguno')
@@ -158,8 +160,9 @@ IF OBJECT_ID(N'gold.hecho_incidente', N'U') IS NULL
 
 -- Grano: un evento del log después de la cuarentena; el índice único sobre la clave del evento
 -- hace cumplir el grano. El estado y el grupo anteriores son NULL en el primer evento.
--- El linter no ve el terminador de un IF que cierra el archivo: el ; queda dentro del IF.
-IF OBJECT_ID(N'gold.hecho_transicion', N'U') IS NULL  -- noqa: CV06
+-- La fila no cambia cuando llegan eventos posteriores: HorasDesdeAnterior es el intervalo que se
+-- cierra en este evento y FechaPublicacion el reloj del lote que lo publicó (enmienda E8).
+IF OBJECT_ID(N'gold.hecho_transicion', N'U') IS NULL
     BEGIN
         CREATE TABLE gold.hecho_transicion (
             IdEvento BIGINT NOT NULL
@@ -173,10 +176,11 @@ IF OBJECT_ID(N'gold.hecho_transicion', N'U') IS NULL  -- noqa: CV06
             , IdGrupo INT NOT NULL
             , IdGrupoAnterior INT NULL
             , CumpleSla BIT NULL
-            , HorasHastaSiguiente DECIMAL(12, 4) NULL
+            , HorasDesdeAnterior DECIMAL(12, 4) NULL
             , EsCambioEstado BIT NOT NULL
             , EsTraspasoGrupo BIT NOT NULL
             , IdLotePublicacion INT NOT NULL
+            , FechaPublicacion DATETIME2(0) NOT NULL
             , CONSTRAINT PK_gold_hecho_transicion PRIMARY KEY CLUSTERED (IdEvento)
             , CONSTRAINT UQ_gold_hecho_transicion_Clave UNIQUE (
                 NumeroIncidente, NumeroModificacion
@@ -192,4 +196,29 @@ IF OBJECT_ID(N'gold.hecho_transicion', N'U') IS NULL  -- noqa: CV06
             , CONSTRAINT FK_gold_hecho_transicion_grupo_anterior FOREIGN KEY (IdGrupoAnterior)
             REFERENCES gold.dim_grupo (IdGrupo)
         );
+    END;
+
+-- Un hecho con HorasHastaSiguiente tiene la forma previa a la enmienda E8. Los hechos se
+-- reconstruyen en cada publicación (ADR 0011): se vacían para sumar las columnas NOT NULL y la
+-- siguiente publicación los vuelve a llenar.
+IF COL_LENGTH(N'gold.hecho_transicion', N'HorasHastaSiguiente') IS NOT NULL
+    BEGIN
+        TRUNCATE TABLE gold.hecho_transicion;
+        TRUNCATE TABLE gold.hecho_incidente;
+        ALTER TABLE gold.hecho_transicion DROP COLUMN HorasHastaSiguiente;
+        ALTER TABLE gold.hecho_transicion ADD
+        HorasDesdeAnterior DECIMAL(12, 4) NULL
+        , FechaPublicacion DATETIME2(0) NOT NULL;
+        ALTER TABLE gold.hecho_incidente ADD FechaPublicacion DATETIME2(0) NOT NULL;
+    END;
+
+-- El refresco incremental del modelo semántico lee hecho_transicion por rangos de FechaEvento.
+-- El linter no ve el terminador de un IF que cierra el archivo: el ; queda dentro del IF.
+IF  -- noqa: CV06
+    INDEXPROPERTY(
+        OBJECT_ID(N'gold.hecho_transicion'), N'IX_gold_hecho_transicion_FechaEvento', 'IndexId'
+    ) IS NULL
+    BEGIN
+        CREATE NONCLUSTERED INDEX IX_gold_hecho_transicion_FechaEvento
+            ON gold.hecho_transicion (FechaEvento);
     END;

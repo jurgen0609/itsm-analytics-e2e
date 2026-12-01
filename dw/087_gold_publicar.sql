@@ -1,9 +1,9 @@
 -- Propósito : reconstruye la estrella de gold desde silver: mantiene las dimensiones con clave
 --             estable y vuelve a cargar los dos hechos con todo lo publicado.
--- Entradas  : silver.LeerEventos y silver.LeerIncidentes, solo lo publicado; cfg.estado y
+-- Entradas  : silver.LeerEventos y silver.LeerIncidentes, solo lo publicado; ctrl.lote, cfg.estado y
 --             cfg.periodo.
 -- Salidas   : las tablas de gold de dw/086_gold_modelo.sql; @FilasIncidente y @FilasTransicion,
---             las filas cargadas en cada hecho.
+--             las filas cargadas en cada hecho. FechaPublicacion sale de ctrl.lote.RelojApi.
 -- Ejecución : EXEC gold.PublicarGold @FilasIncidente OUTPUT, @FilasTransicion OUTPUT; solo dentro
 --             de la transacción de ctrl.PublicarLote (ADR 0011). Reejecutable: con el mismo silver
 --             deja el mismo gold y las mismas claves.
@@ -257,6 +257,7 @@ BEGIN
             , evt.NumeroIncidente
             , evt.NumeroModificacion
             , evt.FechaActualizacion
+            , evt.FechaApertura
             , evt.NombreEstado
             , evt.CumpleSla
             , evt.GrupoAsignacion
@@ -272,17 +273,21 @@ BEGIN
                 PARTITION BY evt.NumeroIncidente
                 ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
             ) AS GrupoAnterior
-            , LEAD(evt.FechaActualizacion) OVER (
+            , LAG(evt.FechaActualizacion) OVER (
                 PARTITION BY evt.NumeroIncidente
                 ORDER BY evt.FechaActualizacion, evt.NumeroModificacion, evt.IdEvento
-            ) AS FechaSiguiente
+            ) AS FechaAnterior
         FROM silver.LeerEventos(0) AS evt
     )
 
+    -- Cada fila mira solo hacia atrás, así un evento posterior no la reescribe (enmienda E8). El
+    -- primer intervalo va de la apertura al primer evento y se recorta a 0 si la apertura es
+    -- posterior, como en K10. La apertura no varía entre los eventos de un incidente.
+    -- FechaPublicacion nunca es NULL: ctrl.PublicarLote rechaza un lote sin RelojApi.
     INSERT INTO gold.hecho_transicion (
         IdEvento, NumeroIncidente, NumeroModificacion, OrdenEvento, FechaEvento, IdFechaEvento
-        , IdEstado, IdEstadoAnterior, IdGrupo, IdGrupoAnterior, CumpleSla, HorasHastaSiguiente
-        , EsCambioEstado, EsTraspasoGrupo, IdLotePublicacion
+        , IdEstado, IdEstadoAnterior, IdGrupo, IdGrupoAnterior, CumpleSla, HorasDesdeAnterior
+        , EsCambioEstado, EsTraspasoGrupo, IdLotePublicacion, FechaPublicacion
     )
     SELECT
         evo.IdEvento
@@ -296,12 +301,18 @@ BEGIN
         , gru.IdGrupo
         , gra.IdGrupo AS IdGrupoAnterior
         , evo.CumpleSla
-        , DATEDIFF(MINUTE, evo.FechaActualizacion, evo.FechaSiguiente) / @MinutosPorHora
-            AS HorasHastaSiguiente
+        , IIF(
+            evo.OrdenEvento = 1
+            , GREATEST(0, DATEDIFF(MINUTE, evo.FechaApertura, evo.FechaActualizacion))
+            , DATEDIFF(MINUTE, evo.FechaAnterior, evo.FechaActualizacion)
+        ) / @MinutosPorHora AS HorasDesdeAnterior
         , IIF(evo.NombreEstado <> evo.EstadoAnterior, 1, 0) AS EsCambioEstado
         , IIF(evo.GrupoAsignacion <> evo.GrupoAnterior, 1, 0) AS EsTraspasoGrupo
         , evo.IdLotePublicacion
+        , lot.RelojApi AS FechaPublicacion
     FROM EventosOrdenados AS evo
+    INNER JOIN ctrl.lote AS lot
+        ON evo.IdLotePublicacion = lot.IdLote
     INNER JOIN gold.dim_estado AS est
         ON evo.NombreEstado = est.NombreEstado
     LEFT JOIN gold.dim_estado AS esa
@@ -316,11 +327,21 @@ BEGIN
 
     SET @FilasTransicion = @@ROWCOUNT;
 
+    -- Un incidente cambia cada vez que se publica uno de sus eventos: su FechaPublicacion es la
+    -- mayor de sus transiciones.
+    WITH PublicacionPorIncidente AS (
+        SELECT
+            tra.NumeroIncidente
+            , MAX(tra.FechaPublicacion) AS FechaPublicacion
+        FROM gold.hecho_transicion AS tra
+        GROUP BY tra.NumeroIncidente
+    )
+
     INSERT INTO gold.hecho_incidente (
         NumeroIncidente, FechaApertura, IdFechaApertura, FechaResolucion, IdFechaResolucion
         , FechaCierre, IdFechaCierre, OrigenResolucion, IdPrioridad, Impacto, Urgencia
         , IdCategoria, IdGrupo, IdUbicacion, IdCanal, IdEstado, CumpleSla, CantidadReaperturas
-        , CantidadReasignaciones, CantidadEventos, HorasAResolucion
+        , CantidadReasignaciones, CantidadEventos, HorasAResolucion, FechaPublicacion
     )
     SELECT
         inc.NumeroIncidente
@@ -345,7 +366,10 @@ BEGIN
         , inc.CantidadEventos
         , DATEDIFF(MINUTE, inc.FechaApertura, inc.FechaResolucion) / @MinutosPorHora
             AS HorasAResolucion
+        , ppi.FechaPublicacion
     FROM silver.LeerIncidentes(0) AS inc
+    INNER JOIN PublicacionPorIncidente AS ppi
+        ON inc.NumeroIncidente = ppi.NumeroIncidente
     INNER JOIN gold.dim_prioridad AS pri
         ON COALESCE(inc.Prioridad, @SinPrioridad) = pri.NombrePrioridad
     INNER JOIN gold.dim_categoria AS cat

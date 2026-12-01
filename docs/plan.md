@@ -166,7 +166,10 @@ en visuales; la validación del reporte se suma al gate en T7.
 3. Prototipo HTML con el chrome y cifras reales de gold, validado antes de construir el PBIP.
 4. PBIP (PBIR y TMDL) en import, con parámetros `Servidor` y `Base`. Fechas por rol: apertura
    activa; resolución y cierre inactivas, con `USERELATIONSHIP`. Una copia de `dim_grupo` hace de
-   origen en la matriz de traspasos (K8).
+   origen en la matriz de traspasos (K8). Política de refresco del ADR 0012: `hecho_transicion`
+   incremental por `FechaEvento` (archivo de 12 años, refresco de 14 días, sin detectar cambios);
+   `hecho_incidente` y dimensiones, completo. Comprobar que el filtro de `RangeStart` y `RangeEnd`
+   se pliega a SQL (Ver consulta nativa).
 5. Medidas base reutilizadas y ordenadas por carpetas (K1 a K11), backlog a una fecha (K5 y K6)
    y títulos dinámicos.
 6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del
@@ -202,6 +205,7 @@ tramo donde se toma la decisión.
 | 0009 | Despliegue del DW con scripts reejecutables y huella del catálogo | T2 |
 | 0010 | Reglas de calidad en SQL sobre el estado candidato, con silver en funciones en línea | T4 |
 | 0011 | Gold reconstruido en la transacción de publicación, con CC01 como compuerta | T5 |
+| 0012 | Gold preparado para el refresco incremental de Power BI | ajuste a T5 |
 
 ## 5. Prerrequisitos
 
