@@ -33,6 +33,7 @@ docker-compose.override.yml
 # Bitácoras de ejecución local
 *.log
 
-# Sistema
+# Sistema y editor: la configuración del editor es de cada máquina
 Thumbs.db
 .DS_Store
+.vscode/

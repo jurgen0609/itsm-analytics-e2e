@@ -1,7 +1,7 @@
 """Habla con la API ITSM: reloj, eventos paginados por cursor y reloj de simulación.
 
 Entradas  : las variables ``API_ITSM_URL`` y ``API_ITSM_KEY`` (ver ``.env.example``), o un
-            ``httpx.Client`` ya armado (en pruebas, el ``TestClient`` de la API).
+            ``httpx2.Client`` ya armado (en pruebas, el ``TestClient`` de la API).
 Salidas   : la hora simulada de la API y sus eventos como diccionarios de columna a texto, una
             entrada por evento entregado.
 Ejecución : lo usan ``ingesta.lote`` y ``herramientas.simular_operacion``; cada pedido se reintenta
@@ -17,7 +17,7 @@ from datetime import datetime
 from types import TracebackType
 from typing import Any, Self
 
-import httpx
+import httpx2
 
 CODIGOS_REINTENTABLES = frozenset({429, 500, 502, 503, 504})
 CODIGO_LIMITE_TASA = 429
@@ -117,7 +117,7 @@ def leer_configuracion_api(entorno: Mapping[str, str] = os.environ) -> Configura
     return ConfiguracionApi(url=entorno["API_ITSM_URL"], clave=entorno["API_ITSM_KEY"])
 
 
-def crear_http(configuracion: ConfiguracionApi) -> httpx.Client:
+def crear_http(configuracion: ConfiguracionApi) -> httpx2.Client:
     """Abre el cliente HTTP con la clave y los tiempos límite de la API.
 
     Args:
@@ -126,10 +126,10 @@ def crear_http(configuracion: ConfiguracionApi) -> httpx.Client:
     Returns:
         El cliente; lo cierra quien lo creó.
     """
-    return httpx.Client(
+    return httpx2.Client(
         base_url=configuracion.url,
         headers={"X-Api-Key": configuracion.clave},
-        timeout=httpx.Timeout(TIEMPO_LIMITE_SEGUNDOS, connect=TIEMPO_LIMITE_CONEXION_SEGUNDOS),
+        timeout=httpx2.Timeout(TIEMPO_LIMITE_SEGUNDOS, connect=TIEMPO_LIMITE_CONEXION_SEGUNDOS),
     )
 
 
@@ -138,7 +138,7 @@ class ClienteApi:
 
     def __init__(
         self,
-        http: httpx.Client,
+        http: httpx2.Client,
         politica: PoliticaReintentos | None = None,
         dormir: Callable[[float], None] = time.sleep,
         limite_pagina: int = LIMITE_PAGINA,
@@ -169,14 +169,14 @@ class ClienteApi:
         """Cierra el cliente HTTP al salir del bloque ``with``."""
         self._http.close()
 
-    def pedir(self, metodo: str, ruta: str, descripcion: str, **opciones: Any) -> httpx.Response:
+    def pedir(self, metodo: str, ruta: str, descripcion: str, **opciones: Any) -> httpx2.Response:
         """Hace un pedido y lo reintenta ante 5xx, 429 o errores de conexión.
 
         Args:
             metodo: verbo HTTP.
             ruta: ruta relativa a la URL base.
             descripcion: qué se pide, para el log (``Página 3``).
-            **opciones: ``params`` o ``json`` de ``httpx``.
+            **opciones: ``params`` o ``json`` de ``httpx2``.
 
         Returns:
             La respuesta con código 2xx.
@@ -191,7 +191,7 @@ class ClienteApi:
             retry_after = None
             try:
                 respuesta = self._http.request(metodo, ruta, **opciones)
-            except httpx.TransportError as error:
+            except httpx2.TransportError as error:
                 causa = f"error de conexión {type(error).__name__}"
             else:
                 if respuesta.is_success:

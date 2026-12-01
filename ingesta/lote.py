@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-import httpx
+import httpx2
 import pyodbc
 
 from ingesta.auditoria import (
@@ -52,7 +52,7 @@ SQL_CONTAR_PENDIENTES = (
 RESULTADOS_REGLA = ("OK", "AVISA", RESULTADO_FRENA)
 # Fallas de la fuente o del almacén: dejan el lote fallido y la corrida sigue su curso.
 ERRORES_DE_CORRIDA = (
-    ApiNoDisponibleError, ApiRespuestaError, httpx.HTTPError, pyodbc.Error, ValueError,
+    ApiNoDisponibleError, ApiRespuestaError, httpx2.HTTPError, pyodbc.Error, ValueError,
 )  # fmt: skip
 
 logger = logging.getLogger(__name__)

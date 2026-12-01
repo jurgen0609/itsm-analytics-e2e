@@ -99,7 +99,7 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
 
 9. Simulate the daily operation: the tool moves the API clock and runs one batch per step. The
    API needs admin mode, which a shell variable turns on without editing `.env`. A daily run over
-   the whole log, 357 batches, takes about 12 minutes: all batches publish, RAW holds the 141,712
+   the whole log, 357 batches, takes about 31 minutes: all batches publish, RAW holds the 141,712
    source events, 10 go to quarantine and `silver.evento` shows 141,702:
 
    ```bash
@@ -119,6 +119,22 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
     .venv/Scripts/ruff format --check .
     .venv/Scripts/sqlfluff lint dw herramientas/sql
     ```
+
+11. Run the QA gate. It gives a GO or NO-GO verdict by layer: style, unit tests, integration
+    (two deployments in a row and the warehouse tests), a weekly simulation of the whole log with
+    no blocking rule, the control figures (rule CC01), the report (from T7), secrets (gitleaks),
+    and documentation. The simulation recreates its own `itsm_dw_gate` database, so it needs the
+    API in admin mode (step 9) and `gitleaks` on the `PATH`. `--modo ci` runs the same layers as
+    GitHub Actions (`.github/workflows/ci.yml`), where each job leaves its result and the `gate`
+    job writes the verdict to the run summary:
+
+    ```bash
+    .venv/Scripts/python -m herramientas.gate_qa --modo ci
+    ```
+
+    Without `--modo`, the author's local gate also runs linters that are not published and
+    writes [docs/qa/gate.md](docs/qa/gate.md). The split is recorded in
+    [docs/adr/0007-linters-publicos-y-propios.md](docs/adr/0007-linters-publicos-y-propios.md).
 
 `docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
 data. The choice of a containerized SQL Server is recorded in

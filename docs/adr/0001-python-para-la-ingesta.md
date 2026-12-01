@@ -14,11 +14,11 @@ fuente. Las dos opciones razonables eran Python y C# (.NET), que el autor tambi�
 
 ## Decisión
 
-- La ingesta es un paquete Python (`ingesta/`) con `httpx` para la API y `pyodbc` para SQL Server,
+- La ingesta es un paquete Python (`ingesta/`) con `httpx2` para la API y `pyodbc` para SQL Server,
   las mismas dependencias fijadas del grupo `pipeline` que ya usa el despliegue.
 - La carga masiva usa `fast_executemany` sobre una tabla de entrada y un procedimiento que inserta
   solo los hashes nuevos: el trabajo de conjunto queda en SQL, donde se lee y se prueba.
-- Las pruebas de integración usan la API en proceso (`TestClient` de FastAPI es un `httpx.Client`)
+- Las pruebas de integración usan la API en proceso (`TestClient` de FastAPI es un `httpx2.Client`)
   contra el SQL Server real, sin levantar el contenedor de la API.
 
 ## Alternativas

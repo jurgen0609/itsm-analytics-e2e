@@ -156,6 +156,13 @@ en visuales; la validación del reporte se suma al gate en T7.
   resumen del job. En local suma los linters propios del autor (verificar.py y pbir-lint, que no
   se publican) y deja el resultado en `docs/qa/`.
 - Verifica: CI en verde y gate GO. ADR 0007.
+- Construido el 2026-12-01: `herramientas/gate_qa.py` (9 capas, `--capa` y `--modo ci` por job,
+  `--consolidar` en el job `gate`; las capas con almacén recrean `itsm_dw_gate`) y sus consultas
+  `herramientas/sql/gate_*.sql`; `.github/workflows/ci.yml` con 5 jobs y la acción compuesta
+  `.github/actions/preparar-entorno`. Ajustes al plan: SQL Server y la API por
+  `docker compose up --wait` (misma definición que en local, en vez de `docker run`); gitleaks
+  como binario fijado por sha256; `httpx2` reemplaza a `httpx` en todo el proyecto, porque el
+  `TestClient` de starlette 1.10 hereda de `httpx2.Client` cuando está instalado. ADR 0007.
 
 ### T7. Modelo semántico y reporte (cierra la fila Dashboard UI/UX)
 

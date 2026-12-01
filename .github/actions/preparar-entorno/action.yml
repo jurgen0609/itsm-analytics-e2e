@@ -1,0 +1,35 @@
+# Propósito : prepara un job del CI: Python 3.13, el driver ODBC 18 y el grupo desarrollo.
+# Entradas  : pyproject.toml del repo; el repositorio de paquetes de Microsoft si falta el driver.
+# Salidas   : el intérprete con las dependencias fijadas, listo para correr herramientas.gate_qa.
+# Ejecución : la usan todos los jobs de .github/workflows/ci.yml después del checkout.
+
+name: Preparar entorno
+description: Python 3.13 con el grupo desarrollo y el driver ODBC 18 que usa pyodbc.
+
+runs:
+  using: composite
+  steps:
+    - name: Python 3.13
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: "3.13"
+        cache: pip
+        cache-dependency-path: pyproject.toml
+
+    # pyodbc necesita unixODBC al importarse, aunque el job no use la base: se instala solo si falta.
+    - name: Driver ODBC 18
+      shell: bash
+      run: |
+        if odbcinst -q -d -n "ODBC Driver 18 for SQL Server" > /dev/null 2>&1; then
+          echo "ODBC Driver 18 ya instalado"
+        else
+          curl -sSfL -o "$RUNNER_TEMP/packages-microsoft-prod.deb" \
+            "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
+          sudo dpkg -i "$RUNNER_TEMP/packages-microsoft-prod.deb"
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc
+        fi
+
+    - name: Dependencias del grupo desarrollo
+      shell: bash
+      run: python -m pip install --group desarrollo
