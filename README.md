@@ -81,17 +81,40 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
    `PUT /admin/fallas` injects failures (outage, server error, rate limit, partial page, delayed
    visibility, schema change) to test the ingestion.
 
-8. Run the tests and lint with the repository configuration (`ruff.toml` and `.sqlfluff`). The
-   tests on the real source run only when the dataset was downloaded (step 3). The warehouse
-   tests (marker `dw`) deploy to a throwaway `itsm_dw_prueba` database and drop it at the end;
-   without the `sqlserver` service they are skipped with the reason:
+8. Run one ingestion batch. Each batch is audited in `ctrl.lote` and `ctrl.paso`: it reads the
+   window since the watermark minus a 60 minute overlap, refreshes open incidents that went
+   quiet, sweeps the last days every few batches, loads into RAW only the events whose business
+   hash is new and publishes. Rerunning it adds no rows. It exits with 0 if the batch is
+   published, 1 if a quality rule stops it and 2 if it fails:
 
    ```bash
-   .venv/Scripts/python -m pytest
-   .venv/Scripts/ruff check .
-   .venv/Scripts/ruff format --check .
-   .venv/Scripts/sqlfluff lint dw herramientas/sql
+   .venv/Scripts/python -m ingesta.ejecutar_lote
    ```
+
+   If a batch process dies, the batch stays in progress and blocks the next one; close it with
+   `--cerrar-lote-abandonado`.
+
+9. Simulate the daily operation: the tool moves the API clock and runs one batch per step. The
+   API needs admin mode, which a shell variable turns on without editing `.env`. A daily run over
+   the whole log, 357 batches, takes about 4 minutes and leaves the 141,712 source events in RAW:
+
+   ```bash
+   API_ITSM_ADMIN=1 docker compose up -d --build api
+   .venv/Scripts/python -m herramientas.simular_operacion --desde 2016-02-29 --hasta 2017-02-19 --paso 1d
+   ```
+
+10. Run the tests and lint with the repository configuration (`ruff.toml` and `.sqlfluff`). The
+    tests on the real source run only when the dataset was downloaded (step 3). The warehouse
+    tests (marker `dw`) deploy to throwaway `itsm_dw_prueba*` databases and drop them at the end;
+    the ingestion tests run the API in process. Without the `sqlserver` service they are skipped
+    with the reason:
+
+    ```bash
+    .venv/Scripts/python -m pytest
+    .venv/Scripts/ruff check .
+    .venv/Scripts/ruff format --check .
+    .venv/Scripts/sqlfluff lint dw herramientas/sql
+    ```
 
 `docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
 data. The choice of a containerized SQL Server is recorded in
@@ -99,7 +122,10 @@ data. The choice of a containerized SQL Server is recorded in
 warehouse deployment in
 [docs/adr/0009-despliegue-dw-reejecutable.md](docs/adr/0009-despliegue-dw-reejecutable.md); the mock
 API in [docs/adr/0003-api-simulada.md](docs/adr/0003-api-simulada.md) and
-[docs/adr/0005-api-oculta-el-futuro.md](docs/adr/0005-api-oculta-el-futuro.md).
+[docs/adr/0005-api-oculta-el-futuro.md](docs/adr/0005-api-oculta-el-futuro.md); the ingestion in
+[docs/adr/0001-python-para-la-ingesta.md](docs/adr/0001-python-para-la-ingesta.md),
+[docs/adr/0002-incremental-marca-refresco-barrido.md](docs/adr/0002-incremental-marca-refresco-barrido.md)
+and [docs/adr/0006-publicacion-por-lote.md](docs/adr/0006-publicacion-por-lote.md).
 
 ## License
 

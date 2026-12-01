@@ -19,16 +19,15 @@ ejecucion = [
     "starlette==1.10.0",
     "uvicorn==0.54.0",
 ]
-# Lo que necesitan el despliegue del almacén y la ingesta para hablar con SQL Server.
+# Lo que necesitan el despliegue del almacén y la ingesta para hablar con SQL Server y con la API.
 pipeline = [
+    "httpx==0.28.1",
     "pyodbc==5.5.0",
     "python-dotenv==1.2.4",
 ]
 desarrollo = [
     {include-group = "ejecucion"},
     {include-group = "pipeline"},
-    # httpx lo usa el TestClient de las pruebas de la API.
-    "httpx==0.28.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
     "sqlfluff==4.5.0",
