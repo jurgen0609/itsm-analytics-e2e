@@ -846,7 +846,8 @@ def publicar_reporte(reporte: str, ruta: Path | None) -> None:
     if ruta is None:
         sys.stdout.write(reporte)
         return
-    with ruta.open("a", encoding="utf-8") as archivo:
+    # newline vacío no traduce los saltos: el reporte queda en LF también en Windows.
+    with ruta.open("a", encoding="utf-8", newline="") as archivo:
         archivo.write(reporte)
 
 
@@ -874,7 +875,7 @@ def main(argumentos: list[str] | None = None) -> int:
         reporte = armar_reporte(resultados, opciones.modo, describir_version())
         if opciones.modo == MODO_LOCAL and opciones.capa is None:
             RUTA_REPORTE_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-            RUTA_REPORTE_LOCAL.write_text(reporte, encoding="utf-8")
+            RUTA_REPORTE_LOCAL.write_text(reporte, encoding="utf-8", newline="")
             logger.info("Reporte en %s", RUTA_REPORTE_RELATIVA)
         elif opciones.resumen is not None:
             publicar_reporte(reporte, opciones.resumen)
