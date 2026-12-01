@@ -1,0 +1,208 @@
+# Plan P1: Observatorio de servicio TI
+
+Estado: **aprobado** (2026-11-30). Construye lo que define [spec.md](spec.md) por tramos; cada
+tramo cierra con su fila de la sección 9 de la spec y no se avanza sin cumplirla. Todo el código
+se escribe desde cero para este repo.
+
+## 1. Arquitectura
+
+Flujo: CSV UCI 498, API ITSM simulada con reloj propio, ingesta en Python (lote, tres pasadas,
+RAW versionada por hash), SQL Server 2022 (`raw`, `silver` en vistas, `gold` en estrella, más
+`ctrl` y `cfg`), modelo semántico en import y reporte PBIP de 6 páginas. CI en GitHub Actions.
+
+```
+api_itsm/       API simulada (FastAPI) y su Dockerfile
+ingesta/        cliente de la API, hash de negocio, lote, carga a RAW, CLI
+dw/             DDL numerado por esquema (base, esquemas, ctrl, cfg, raw, silver, gold) y semillas
+herramientas/   descargar_fuente, perfilar_fuente, desplegar_dw, simular_operacion, gate_qa
+pruebas/        unitarias/, integracion/, datos/ (fixtures sintéticos hechos a mano)
+reporte/        diseno/ (wireframe, tokens, tema.json, chrome SVG, prototipo HTML) y el PBIP
+docs/           spec, plan, fuente, arquitectura, diccionario-datos, adr/, qa/
+raíz            .github/workflows/ci.yml, docker-compose.yml, .env.example, .gitattributes,
+                pyproject.toml, ruff.toml, .sqlfluff
+```
+
+## 2. Convenciones
+
+- SQL: esquemas `raw`, `silver`, `gold`, `ctrl` y `cfg`. Tablas con los nombres de la spec
+  (`gold.hecho_incidente`, `gold.dim_fecha`, `ctrl.lote`), columnas en PascalCase en español
+  (`FechaApertura`, `CumpleSla`) y procedimientos `esquema.VerboObjeto`. RAW conserva los 36
+  nombres de la fuente (regla CS01). La base `itsm_dw` declara su collation, igual a la del
+  contenedor; no se usan tablas `#temporales` (o llevan `COLLATE DATABASE_DEFAULT`).
+- Python 3.13, dependencias fijadas en `pyproject.toml` y configuración por `.env`
+  (`API_ITSM_*`, `DWH_*`); solo se versiona `.env.example`. El driver ODBC se elige por `.env`.
+- SQL Server 2022 corre en contenedor, publicado en el puerto 14330 del host para no chocar con
+  una instancia local en el 1433.
+- `.gitattributes` fija LF (`* text=auto eol=lf`) y marca los binarios.
+- Cada tramo con código cierra con los linters en verde sobre lo tocado y un commit.
+
+## 3. Tramos
+
+Orden: T0 a T8. El CI (T6) va antes del reporte (T7) para proteger el pipeline antes de invertir
+en visuales; la validación del reporte se suma al gate en T7.
+
+### T0. Base del repo y entorno
+
+- Entrega: `.gitattributes`, `.gitignore` ampliado, `pyproject.toml`, `ruff.toml`, `.sqlfluff`,
+  `.env.example`, entorno virtual, `docker-compose.yml` (servicios `sqlserver` y `api`) y la
+  sección de desarrollo del README. ADR 0008.
+- Verifica: `git ls-files --eol` muestra todo en `i/lf`; ruff y sqlfluff leen la config del
+  repo; `docker compose up -d sqlserver` responde `SELECT @@VERSION` por el puerto 14330.
+
+### T1. API ITSM simulada
+
+- `GET /api/v1/reloj`: hora simulada y último evento visible.
+- `GET /api/v1/eventos?actualizado_desde=&numeros=&limite=&cursor=`: paginación por cursor sobre
+  (`sys_updated_at`, `number`, `sys_mod_count`, posición en el log). `numeros` sirve al
+  refresco de incidentes.
+- Clave en el header `X-Api-Key` (401 sin ella). Administración (`PUT /admin/reloj`,
+  `PUT /admin/fallas`) solo con `API_ITSM_ADMIN=1`, para pruebas y simulación.
+- Reloj: un evento existe solo si `sys_updated_at <= reloj`. H2: `resolved_at` y `closed_at`
+  salen como `?` si son posteriores al `sys_updated_at` del evento. Los valores conservan el
+  formato de la fuente.
+- Fallas inyectables: caída (503), error en la página n (500), límite de tasa (429 con
+  `Retry-After`), página parcial, retraso de visibilidad de un subconjunto determinista y cambio
+  de esquema.
+- Verifica: pytest con `TestClient` sobre fixtures sintéticos (reloj, H2, paginación sin huecos
+  ni repetidos, cada falla) y una prueba sobre el CSV real: con el reloj al final, 141.712
+  eventos y ninguna fecha posterior a su evento. ADR 0003 y 0005.
+
+### T2. DW base
+
+- `ctrl.lote`, `ctrl.paso`, `ctrl.marca_agua`, `ctrl.resultado_regla` y `ctrl.cuarentena`.
+- `cfg.regla` con las 16 reglas de la sección 7 de la spec (capa, severidad, umbral de aviso y
+  de freno) y `cfg.parametro` (solape, refresco, barrido).
+- `raw.evento_incidente`: las 36 columnas como texto, `HashNegocio` (sha256 de las 36), `IdLote`
+  de llegada, `IdLotePublicacion` e índice único por hash.
+- `herramientas/desplegar_dw.py` aplica el DDL en orden y es reejecutable.
+- Verifica: dos despliegues seguidos sin error ni cambios; sqlfluff en verde.
+
+### T3. Ingesta (cierra la fila Ingesta)
+
+- Cada lote abre `ctrl.lote` y audita cada paso en `ctrl.paso`:
+  1. ventana: desde la marca de agua menos el solape (inicial: 60 minutos);
+  2. refresco de no terminales: incidentes cuyo último estado cargado no es `Closed` y que
+     llevan más de N horas sin eventos, por grupos de `numeros` y con tope por corrida;
+  3. barrido de respaldo cada K lotes sobre los últimos D días;
+  4. carga RAW: contrato de esquema (CS01) e `INSERT` solo de hashes nuevos;
+  5. calidad (T4);
+  6. publicación: sin regla FRENA, gold se reconstruye, los lotes pendientes quedan publicados y
+     la marca de agua avanza al mayor `sys_updated_at` publicado.
+- Reintentos con espera exponencial ante 5xx y 429. Si se agotan, el lote queda `fallido` y la
+  marca de agua no avanza.
+- Publicación por lote: RAW es solo de agregado y silver lee solo filas publicadas. Un lote con
+  FRENA deja sus filas pendientes; el siguiente las reevalúa junto con las nuevas, y gold sigue
+  en el último lote bueno.
+- `herramientas/simular_operacion.py --desde --hasta --paso` mueve el reloj y corre un lote por
+  paso: diario en local, semanal en el CI.
+- Verifica: API caída a mitad de lote (lote fallido, marca intacta, reintento sin duplicados);
+  reproceso de una ventana ya publicada (0 filas nuevas en RAW, silver y gold); retraso de
+  visibilidad (lo recupera el refresco o el barrido); cambio de esquema (CS01 frena).
+  ADR 0001, 0002 y 0006.
+
+### T4. Silver y calidad (cierra la fila Calidad, salvo la página, que llega en T7)
+
+- `silver.evento`: tipado (`?` a NULL, fechas con `TRY_CONVERT` estilo 103, a confirmar con
+  CS02; booleanos) y sin filas en cuarentena. `silver.incidente`: último evento y fecha de
+  resolución derivada (H4 con la enmienda E2 de la spec).
+- `ctrl.EvaluarReglas @IdLote` evalúa `cfg.regla` sobre lo pendiente. GR01 conserva la fila de
+  mayor `sys_updated_at` (empate por hash) y manda las sobrantes a cuarentena; ES01 manda los
+  estados fuera de dominio.
+- CA01 se mide aquí; FR01 y VO01 se calibran con la simulación diaria. Los resultados se anotan
+  en la spec.
+- Verifica, con la carga completa: 10 filas en cuarentena (5 de GR01 y 5 de ES01); CS02, PR01 y
+  FE01 en 0; RE01 en 13; RE02 en 1.543; RA01 contra la sección 11 del perfil. Cada regla tiene
+  una prueba con un fixture sintético que la dispara.
+
+### T5. Gold y cifra de control (cierra la fila Modelado en el DW)
+
+- Dimensiones de la sección 5 de la spec, con los miembros "Sin grupo" y "Sin ubicación";
+  `dim_fecha` marca el período representativo (D4) y `dim_estado` trae su clase.
+- `gold.hecho_incidente` y `gold.hecho_transicion` con el grano de la sección 4. Las horas en
+  cola, trabajo y espera salen de los intervalos entre eventos, cortados en la fecha de
+  resolución y con el primer intervalo recortado a 0 (enmienda E1).
+- Vistas `gold.vw_calidad_*` sobre `ctrl` para la página de Calidad.
+- `gold.PublicarGold` reconstruye todo en una transacción. Camino de crecimiento: reconstruir
+  solo los incidentes tocados.
+- CC01 (enmienda E4): por lote, cuadre entre capas; con el log completo, las 9 cifras de la
+  sección 8.
+- Verifica: prueba de integración con las 9 cifras exactas y una corrida diaria completa sin
+  FRENA.
+
+### T6. CI y gate QA (cierra la fila Ingeniería para el pipeline)
+
+- `.github/workflows/ci.yml` con `permissions: contents: read` y acciones fijadas:
+  - estilo: ruff (check y format), sqlfluff con la config del repo y, desde T7, el JSON del PBIR
+    contra sus `$schema` públicos;
+  - unitarias: pytest sin base de datos;
+  - integración: SQL Server 2022 por `docker run` con contraseña aleatoria enmascarada, la API
+    por docker compose, la fuente con caché por sha256, despliegue del DW, simulación semanal,
+    pruebas de integración y cifra de control;
+  - secretos: gitleaks.
+- `herramientas/gate_qa.py` da un veredicto GO o NO-GO por capas: estilo, unitarias,
+  integración, reglas FRENA, cifra de control, reporte, seguridad y documentación. En el CI va al
+  resumen del job. En local suma los linters propios del autor (verificar.py y pbir-lint, que no
+  se publican) y deja el resultado en `docs/qa/`.
+- Verifica: CI en verde y gate GO. ADR 0007.
+
+### T7. Modelo semántico y reporte (cierra la fila Dashboard UI/UX)
+
+1. Wireframe de las 6 páginas a partir de la sección 3: Resumen; SLA y resolución; Backlog;
+   Flujo; Tiempo en espera; Calidad de datos.
+2. Design system propio: tokens, `tema.json`, chrome SVG (cabecera, filtros y pie) y grilla de
+   12 px en 1920x1080, con identidad neutra.
+3. Prototipo HTML con el chrome y cifras reales de gold, validado antes de construir el PBIP.
+4. PBIP (PBIR y TMDL) en import, con parámetros `Servidor` y `Base`. Fechas por rol: apertura
+   activa; resolución y cierre inactivas, con `USERELATIONSHIP`. Una copia de `dim_grupo` hace de
+   origen en la matriz de traspasos (K8).
+5. Medidas base reutilizadas y ordenadas por carpetas (K1 a K11), backlog a una fecha (K5 y K6)
+   y títulos dinámicos.
+6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del
+   período representativo y advertencia de D1 (la meta de SLA de la fuente no es pública).
+7. Cuadre: consultas DAX sobre el modelo contra la sección 8.
+8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
+9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
+   ADR 0004.
+
+### T8. Documentación (cierra la fila Documentación)
+
+- README como caso de negocio (inglés principal, resumen en español), con la atribución CC BY 4.0
+  y un quickstart con docker compose.
+- `docs/arquitectura.md` con diagrama Mermaid y `docs/diccionario-datos.md` (fuente y gold).
+- ADR completos.
+- Checklist de publicación segura antes de abrir el repo.
+
+## 4. ADR previstos
+
+En `docs/adr/`, con contexto, decisión, alternativas y consecuencias. Cada uno se escribe en el
+tramo donde se toma la decisión.
+
+| # | Decisión | Tramo |
+|---|---|---|
+| 0001 | Python y no C# para la ingesta | T3 |
+| 0002 | Incremental: marca de agua con solape, refresco de no terminales y barrido | T3 |
+| 0003 | API simulada en vez de leer el CSV directo | T1 |
+| 0004 | Snapshot en import para Publish to Web | T7 |
+| 0005 | La API oculta fechas futuras según la fecha del evento (H2) | T1 |
+| 0006 | Publicación por lote: FRENA retiene lo pendiente y gold queda en el último lote bueno | T3 |
+| 0007 | Linters: config pública en el repo y linters propios en el gate local | T6 |
+| 0008 | SQL Server 2022 en contenedor para desarrollo y CI | T0 |
+
+## 5. Prerrequisitos
+
+| Prerrequisito | Lo necesita | Sin él se puede avanzar |
+|---|---|---|
+| Docker Desktop | T0 en adelante (base de datos) | T1 completo; en T3, cliente, hash y marca de agua con pruebas unitarias; el DDL de T2 escrito y lintado, sin desplegar |
+| gitleaks | primer push | todo el trabajo local |
+| Publish to Web habilitado en el tenant | T7, paso 9 | todo el reporte |
+
+## 6. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| FR01 contra el reloj: en el tramo disperso (H8) pasan días sin eventos y la regla frenaría sin que haya falla | Calibrar en T4; si ocurre, medir contra el último evento visible de la API o contra la última publicación, y anotarlo en la spec |
+| VO01 avisa en fines de semana y en el tramo disperso | Calibrar en T4, umbral en `cfg` |
+| Reconstruir gold en unos 360 lotes diarios | Medir en T5; si es lento, reconstruir solo los incidentes tocados |
+| `TRY_CONVERT` estilo 103 con día o mes de un dígito y hora | CS02 sobre los 141.712 eventos en T4; si falla, parseo explícito |
+| HTML Content y Deneb en Publish to Web | Probar en T7, paso 9; plan B con capturas |
+| Power BI Desktop reescribe los fines de línea del PBIP | `.gitattributes` y revisar `git diff` tras el primer guardado |

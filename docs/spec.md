@@ -1,8 +1,9 @@
 # Spec P1: Observatorio de servicio TI
 
-Estado: **borrador para aprobación** (2026-11-30). Las cifras citan su sección del perfil de la
+Estado: **aprobada** (2026-11-30). Las cifras citan su sección del perfil de la
 fuente, [fuente-uci-498.md](fuente-uci-498.md) (§n), generado por script sobre el archivo real.
-Las 5 decisiones de la sección 10 están cerradas (2026-11-30).
+Las 5 decisiones de la sección 10 están cerradas (2026-11-30). Las enmiendas E1 a E4 de la
+sección 11 se aprobaron con el [plan](plan.md) (2026-11-30).
 
 ## 1. Problema y alcance
 
@@ -40,9 +41,9 @@ Hallazgos que condicionan el diseño:
 | # | Hallazgo | Evidencia | Consecuencia |
 |---|---|---|---|
 | H1 | La columna de cierre se llama `closed_code`, no `close_code` como dice la ficha | §1 | El contrato de esquema usa el nombre real |
-| H2 | `opened_at`, `resolved_at` y `closed_at` son la foto final, repetida igual en todos los eventos del incidente | §5: cambian en 0 incidentes | La API simulada oculta `resolved_at` y `closed_at` hasta que su reloj las alcanza; si no, el dato "del pasado" conoce el futuro |
+| H2 | `opened_at`, `resolved_at` y `closed_at` son la foto final, repetida igual en todos los eventos del incidente | §5: cambian en 0 incidentes | La API simulada oculta `resolved_at` y `closed_at` en cada evento mientras sean posteriores a su `sys_updated_at`; como un evento solo existe cuando el reloj de la API lo alcanza, también quedan ocultas hasta que el reloj las alcanza. Si no, el dato "del pasado" conoce el futuro (E3) |
 | H3 | Todos los incidentes terminan en `Closed` | §7: 24.918 de 24.918 | El backlog se reconstruye a una fecha (as-of), no se lee de un estado actual |
-| H4 | `resolved_at` falta en 1.556 incidentes, pero 1.543 tienen un evento `Resolved` en el log, que coincide al minuto con `resolved_at` en el 100 % de los casos comparables | §6, §13 | Fecha de resolución derivada: `resolved_at`, y si falta, el último evento `Resolved`. Quedan 13 sin resolución |
+| H4 | `resolved_at` falta en 1.556 incidentes, pero 1.543 tienen un evento `Resolved` en el log, que coincide al minuto con `resolved_at` en el 100 % de los casos comparables | §6, §13 | Fecha de resolución derivada: `resolved_at`, y si falta, el último evento `Resolved`. Quedan 13 sin resolución. Durante la carga, el evento `Resolved` solo cuenta si el último estado cargado es `Resolved` o `Closed` (E2) |
 | H5 | 3.114 incidentes se cierran el 24/3/2016; el cierre ocurre en mediana 5,02 días después de la resolución | §13 | `closed_at` no mide trabajo: los tiempos se calculan contra la resolución |
 | H6 | `made_sla` cambia en 9.114 incidentes, siempre de `true` a `false`; con `false` la mediana de horas a resolución es mucho mayor (p. ej. Moderate: 212,9 h contra 1,1 h) | §10, §14 | `made_sla=true` significa SLA cumplido; el valor del último evento es el definitivo |
 | H7 | 37,2 % de los incidentes tiene huecos en `sys_mod_count` | §4: 15.659 sin huecos de 24.918 | El log no trae todas las actualizaciones: las duraciones por estado son entre eventos observados |
@@ -50,6 +51,7 @@ Hallazgos que condicionan el diseño:
 | H9 | 5 filas sobrantes por clave repetida (5 incidentes) y 5 eventos con estado `-100` (2 incidentes) | §4, §14 | Cuarentena por regla de calidad, sin frenar el lote |
 | H10 | `priority` cumple siempre la matriz de `impact` y `urgency` | §9 | Regla FRENA: si un lote la rompe, la fuente cambió |
 | H11 | `contact_type` es `Phone` en el 99,1 % de los eventos; `assignment_group` falta en el 10,0 % | §2 | El volumen por canal se muestra pero no lidera; "Sin grupo" es un miembro explícito |
+| H12 | 5 incidentes tienen `opened_at` posterior a su primer evento, entre 18 y 147 minutos, todos del 29/2/2016 (INC0000130, INC0000131, INC0000134, INC0000135, INC0000164); 4 también están en GR01 y FE02 | Medición del 2026-11-30 sobre el CSV | K10 recorta a 0 el primer intervalo y FE02 los cuenta (E1) |
 
 ## 3. Preguntas de negocio
 
@@ -105,7 +107,7 @@ calendario laboral). Fecha de resolución: la derivada de H4.
 | K7 | Reasignaciones promedio | suma de `reassignment_count` del último evento / incidentes | sin nulos (§2) |
 | K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1`: grupo anterior y grupo actual distintos y ambos conocidos; se muestra como matriz origen y destino | pares con "Sin grupo" se cuentan aparte |
 | K9 | Tasa de reapertura | incidentes con `reopen_count > 0` / incidentes con fecha de resolución | Decisión D3; la vuelta desde `Resolved` en el log se usa como control (regla RA01) |
-| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente (el primero, desde `opened_at`) y se atribuye al estado del evento que lo abre; se corta en la fecha de resolución | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
+| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente (el primero, desde `opened_at`, recortado a 0 si `opened_at` es posterior al primer evento, H12) y se atribuye al estado del evento que lo abre; se corta en la fecha de resolución | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
 | K11 | Volumen | incidentes por mes de apertura, canal y categoría | ninguno |
 
 ## 7. Reglas de calidad
@@ -121,7 +123,7 @@ guardan con su motivo y se cuentan.
 | GR01 | Clave de evento (`number`, `sys_mod_count`) única; las sobrantes a cuarentena | silver | AVISA; FRENA si supera el umbral | 0,1 % de los eventos del lote | §4: 5 de 141.712 (0,004 %) |
 | ES01 | Estado dentro de los 8 del dominio; el resto a cuarentena | silver | AVISA; FRENA si supera el umbral | 0,1 % de los eventos del lote | §14: 5 eventos |
 | FE01 | Fecha de resolución >= `opened_at` y `closed_at` >= fecha de resolución | silver | FRENA | 1 incidente | §6: 0 casos |
-| FE02 | `sys_updated_at` no retrocede al avanzar `sys_mod_count` | silver | AVISA | informativo | §4: 5 incidentes |
+| FE02 | `sys_updated_at` no retrocede al avanzar `sys_mod_count`, y `opened_at` no es posterior al primer evento | silver | AVISA | informativo | §4: 5 incidentes; H12: 5 incidentes (E1) |
 | RE01 | Incidente sin fecha de resolución ni en fuente ni en log | gold | AVISA | informativo | §13: 13 |
 | RE02 | Fecha de resolución tomada del log | gold | AVISA | informativo | §13: 1.543 |
 | PR01 | `priority` cumple la matriz de `impact` y `urgency` | silver | FRENA | 1 evento | §9: 0 desvíos |
@@ -131,7 +133,7 @@ guardan con su motivo y se cuentan.
 | CI01 | Cierre masivo: más de 500 incidentes cerrados en un día | gold | AVISA | 500 | §13: 3.114 el 24/3/2016 |
 | FR01 | Frescura: el último `sys_updated_at` cargado contra el reloj de la API | ctrl | AVISA a 24 h, FRENA a 72 h | 24 h y 72 h | corrida diaria prevista; se calibra en la construcción |
 | VO01 | Volumen: eventos del lote contra la mediana de las últimas 7 corridas | ctrl | AVISA | menos del 50 % | se calibra con la API simulada |
-| CC01 | Cuadre de la cifra de control (sección 8) | gold | FRENA | cualquier diferencia | sección 8 |
+| CC01 | Cuadre de la cifra de control: por lote, entre capas; con el log completo, la sección 8 | gold | FRENA | cualquier diferencia | sección 8 (E4) |
 
 ## 8. Cifra de control
 
@@ -176,3 +178,15 @@ sin cumplir su fila.
 | D3 | Qué es reapertura | a) `reopen_count > 0`; b) vuelta desde `Resolved` en el log | a), con b) como control RA01 | decidida: a) (2026-11-30) |
 | D4 | Período de la evolución mensual | a) todo el rango; b) marzo a mayo de 2016 por defecto, el resto visible con aviso | b): fuera de ese tramo hay entre 5 y 94 incidentes por mes (§12) | decidida: b) (2026-11-30) |
 | D5 | Cifra principal de tiempo de resolución | a) mediana con p90; b) promedio (MTTR) | a) como cifra principal y MTTR como secundaria: la distribución es bimodal y el promedio (167,28 h) es 10 veces la mediana (16,08 h) | decidida: a) (2026-11-30) |
+
+## 11. Enmiendas
+
+Aprobadas con el [plan](plan.md) el 2026-11-30. Salen de mediciones sobre el CSV hechas al
+planificar; ninguna cambia las cifras de la sección 8.
+
+| Id | Enmienda | Evidencia | Dónde aplica |
+|---|---|---|---|
+| E1 | Nuevo hallazgo H12: `opened_at` posterior al primer evento en 5 incidentes. K10 recorta a 0 ese primer intervalo y FE02 los cuenta | 5 incidentes, de 18 a 147 minutos | H12, K10, FE02 |
+| E2 | La fecha de resolución tomada del log solo vale si el último estado cargado es `Resolved` o `Closed`: un incidente reabierto tiene un `Resolved` en el log y sigue abierto | 729 eventos `Resolved` con `resolved_at` posterior al evento | H4 |
+| E3 | H2 se precisa: la API oculta las fechas según la fecha de cada evento, que implica la del reloj. El evento no cambia entre extracciones y su hash es estable | En el último evento, `resolved_at` y `closed_at` nunca son posteriores a su `sys_updated_at` (0 de 24.918) | H2 |
+| E4 | CC01 cuadra por lote entre capas (RAW publicado igual a `hecho_transicion` más cuarentena; incidentes de silver igual a `hecho_incidente`) y exige las cifras de la sección 8 cuando la API ya sirvió el log completo | La sección 8 describe la carga completa | CC01 |
