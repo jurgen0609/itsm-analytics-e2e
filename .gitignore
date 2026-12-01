@@ -1,0 +1,22 @@
+# Datos de la fuente: se descargan con herramientas/descargar_fuente.py, no se versionan
+data/
+*.zip
+*.csv
+*.xlsx
+*.pbix
+
+# Power BI: cache y configuración local del PBIP
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.ruff_cache/
+
+# Sistema
+Thumbs.db
+.DS_Store
