@@ -72,6 +72,13 @@ def test_segundo_despliegue_no_cambia_nada(configuracion):
     assert not desplegar(configuracion, BASE_PRUEBA).hay_cambios
 
 
+def test_una_conexion_nueva_no_hereda_la_transaccion_de_la_anterior(configuracion):
+    with closing(conectar(configuracion, BASE_PRUEBA)) as conexion:
+        conexion.execute("SELECT COUNT(*) FROM cfg.regla;").fetchval()
+    with closing(conectar(configuracion, BASE_PRUEBA, autocommit=True)) as conexion:
+        assert conexion.execute("SELECT @@TRANCOUNT;").fetchval() == 0
+
+
 def test_cfg_trae_las_16_reglas_de_la_spec_y_los_8_parametros(conexion):
     reglas = {fila.IdRegla for fila in conexion.execute("SELECT IdRegla FROM cfg.regla;")}
     cantidad_parametros = conexion.execute("SELECT COUNT(*) FROM cfg.parametro;").fetchval()

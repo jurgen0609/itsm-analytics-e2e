@@ -21,6 +21,10 @@ CLAVES_OBLIGATORIAS = (
 VALOR_BANDERA_ACTIVA = "1"
 TIEMPO_LIMITE_CONEXION_SEGUNDOS = 15
 
+# El pool de unixODBC entrega la conexión con la transacción de su uso anterior abierta
+# (@@TRANCOUNT 1 aun en autocommit, con el driver 18 en Linux): cada conexión se abre nueva.
+pyodbc.pooling = False
+
 
 @dataclass(frozen=True)
 class ConfiguracionDw:

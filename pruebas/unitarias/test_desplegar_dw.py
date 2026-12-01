@@ -6,6 +6,7 @@ Salidas   : una prueba por regla de partición, orden, validación y comparació
 
 from pathlib import Path
 
+import pyodbc
 import pytest
 
 from herramientas.desplegar_dw import (
@@ -144,3 +145,7 @@ def test_cadena_de_conexion_escapa_punto_y_coma_y_llaves():
     assert "PWD={Contrasena;De}}Prueba1}" in cadena
     assert "SERVER={localhost,14330}" in cadena
     assert cadena.endswith("Encrypt=yes;TrustServerCertificate=yes")
+
+
+def test_las_conexiones_no_usan_el_pool_de_odbc():
+    assert pyodbc.pooling is False
