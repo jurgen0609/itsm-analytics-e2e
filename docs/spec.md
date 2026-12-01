@@ -3,7 +3,7 @@
 Estado: **aprobada** (2026-11-30). Las cifras citan su sección del perfil de la
 fuente, [fuente-uci-498.md](fuente-uci-498.md) (§n), generado por script sobre el archivo real.
 Las 5 decisiones de la sección 10 están cerradas (2026-11-30). Las enmiendas E1 a E4 de la
-sección 11 se aprobaron con el [plan](plan.md) (2026-11-30).
+sección 11 se aprobaron con el [plan](plan.md) (2026-11-30) y E5 con el plan de T1 (2026-11-30).
 
 ## 1. Problema y alcance
 
@@ -41,7 +41,7 @@ Hallazgos que condicionan el diseño:
 | # | Hallazgo | Evidencia | Consecuencia |
 |---|---|---|---|
 | H1 | La columna de cierre se llama `closed_code`, no `close_code` como dice la ficha | §1 | El contrato de esquema usa el nombre real |
-| H2 | `opened_at`, `resolved_at` y `closed_at` son la foto final, repetida igual en todos los eventos del incidente | §5: cambian en 0 incidentes | La API simulada oculta `resolved_at` y `closed_at` en cada evento mientras sean posteriores a su `sys_updated_at`; como un evento solo existe cuando el reloj de la API lo alcanza, también quedan ocultas hasta que el reloj las alcanza. Si no, el dato "del pasado" conoce el futuro (E3) |
+| H2 | `opened_at`, `resolved_at` y `closed_at` son la foto final, repetida igual en todos los eventos del incidente; `resolved_by` y `closed_code` también (E5) | §5: cambian en 0 incidentes | La API simulada oculta `resolved_at` y `closed_at` en cada evento mientras sean posteriores a su `sys_updated_at`, y `resolved_by` y `closed_code` mientras lo sea la resolución (E5); como un evento solo existe cuando el reloj de la API lo alcanza, también quedan ocultas hasta que el reloj las alcanza. Si no, el dato "del pasado" conoce el futuro (E3) |
 | H3 | Todos los incidentes terminan en `Closed` | §7: 24.918 de 24.918 | El backlog se reconstruye a una fecha (as-of), no se lee de un estado actual |
 | H4 | `resolved_at` falta en 1.556 incidentes, pero 1.543 tienen un evento `Resolved` en el log, que coincide al minuto con `resolved_at` en el 100 % de los casos comparables | §6, §13 | Fecha de resolución derivada: `resolved_at`, y si falta, el último evento `Resolved`. Quedan 13 sin resolución. Durante la carga, el evento `Resolved` solo cuenta si el último estado cargado es `Resolved` o `Closed` (E2) |
 | H5 | 3.114 incidentes se cierran el 24/3/2016; el cierre ocurre en mediana 5,02 días después de la resolución | §13 | `closed_at` no mide trabajo: los tiempos se calculan contra la resolución |
@@ -181,8 +181,8 @@ sin cumplir su fila.
 
 ## 11. Enmiendas
 
-Aprobadas con el [plan](plan.md) el 2026-11-30. Salen de mediciones sobre el CSV hechas al
-planificar; ninguna cambia las cifras de la sección 8.
+E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día.
+Salen de mediciones sobre el CSV; ninguna cambia las cifras de la sección 8.
 
 | Id | Enmienda | Evidencia | Dónde aplica |
 |---|---|---|---|
@@ -190,3 +190,4 @@ planificar; ninguna cambia las cifras de la sección 8.
 | E2 | La fecha de resolución tomada del log solo vale si el último estado cargado es `Resolved` o `Closed`: un incidente reabierto tiene un `Resolved` en el log y sigue abierto | 729 eventos `Resolved` con `resolved_at` posterior al evento | H4 |
 | E3 | H2 se precisa: la API oculta las fechas según la fecha de cada evento, que implica la del reloj. El evento no cambia entre extracciones y su hash es estable | En el último evento, `resolved_at` y `closed_at` nunca son posteriores a su `sys_updated_at` (0 de 24.918) | H2 |
 | E4 | CC01 cuadra por lote entre capas (RAW publicado igual a `hecho_transicion` más cuarentena; incidentes de silver igual a `hecho_incidente`) y exige las cifras de la sección 8 cuando la API ya sirvió el log completo | La sección 8 describe la carga completa | CC01 |
+| E5 | `resolved_by` y `closed_code` también son foto final: la API los oculta mientras la resolución sea posterior al evento; si falta `resolved_at`, el límite es `closed_at`. ADR 0005 | Cambian en 0 incidentes y el primer evento `New` de unos 16.300 incidentes ya los trae | H2 |

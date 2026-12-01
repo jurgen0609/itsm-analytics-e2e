@@ -30,10 +30,15 @@ services:
       start_period: 20s
 
   api:
-    build: ./api_itsm
+    # El contexto es la raíz: la imagen instala el grupo ejecucion de pyproject.toml.
+    build:
+      context: .
+      dockerfile: api_itsm/Dockerfile
     environment:
       API_ITSM_KEY: ${API_ITSM_KEY:?falta API_ITSM_KEY en .env (ver .env.example)}
       API_ITSM_ADMIN: ${API_ITSM_ADMIN:-0}
+      API_ITSM_FUENTE: /datos/fuente/incident_event_log.csv
+      API_ITSM_RELOJ_INICIAL: ${API_ITSM_RELOJ_INICIAL:-}
     ports:
       - "8000:8000"
     volumes:

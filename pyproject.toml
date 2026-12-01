@@ -1,5 +1,6 @@
 # El proyecto no se instala como paquete: sus dependencias van en grupos (PEP 735) y se instalan
-# con `python -m pip install --group desarrollo` (pip 25.1 o posterior).
+# con `python -m pip install --group desarrollo` (pip 25.1 o posterior). Las versiones fijadas
+# tienen al menos dos semanas publicadas en PyPI.
 # La configuración de ruff vive en ruff.toml y la de sqlfluff en .sqlfluff.
 
 [project]
@@ -11,7 +12,17 @@ license = "MIT"
 requires-python = ">=3.13,<3.14"
 
 [dependency-groups]
+# Lo que necesita la API simulada para correr; lo instala también su imagen de Docker.
+ejecucion = [
+    "fastapi==0.163.1",
+    # Transitiva de fastapi, fijada: su TestClient deja de admitir httpx en una versión futura.
+    "starlette==1.10.0",
+    "uvicorn==0.54.0",
+]
 desarrollo = [
+    {include-group = "ejecucion"},
+    # httpx lo usa el TestClient de las pruebas de la API.
+    "httpx==0.28.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
     "sqlfluff==4.5.0",

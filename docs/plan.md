@@ -58,8 +58,11 @@ en visuales; la validación del reporte se suma al gate en T7.
 - Clave en el header `X-Api-Key` (401 sin ella). Administración (`PUT /admin/reloj`,
   `PUT /admin/fallas`) solo con `API_ITSM_ADMIN=1`, para pruebas y simulación.
 - Reloj: un evento existe solo si `sys_updated_at <= reloj`. H2: `resolved_at` y `closed_at`
-  salen como `?` si son posteriores al `sys_updated_at` del evento. Los valores conservan el
-  formato de la fuente.
+  salen como `?` si son posteriores al `sys_updated_at` del evento; `resolved_by` y
+  `closed_code`, mientras lo sea la resolución (E5). Los valores conservan el formato de la
+  fuente. `GET /salud` sin clave para el healthcheck.
+- Dependencias del grupo `ejecucion` fijadas con al menos dos semanas en PyPI (fastapi 0.163.1,
+  starlette 1.10.0, uvicorn 0.54.0); la imagen parte de `python:3.13.18-slim-trixie`.
 - Fallas inyectables: caída (503), error en la página n (500), límite de tasa (429 con
   `Retry-After`), página parcial, retraso de visibilidad de un subconjunto determinista y cambio
   de esquema.

@@ -4,6 +4,8 @@ data/
 *.csv
 *.xlsx
 *.pbix
+# Los fixtures de prueba son sintéticos, hechos a mano: se versionan.
+!pruebas/datos/*.csv
 
 # Power BI: cache y configuración local del PBIP; los respaldos manuales los reemplaza git
 **/.pbi/cache.abf

@@ -55,17 +55,35 @@ Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Pyt
    docker compose exec sqlserver bash -c '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "SELECT @@VERSION"'
    ```
 
-6. Lint with the repository configuration (`ruff.toml` and `.sqlfluff`):
+6. Start the mock ITSM API on port 8000 and wait until it is `healthy`. It serves the source log
+   as an ITSM tool would, with its own clock (by default at the last event, so the full log is
+   visible):
 
    ```bash
+   docker compose up -d --build api
+   docker compose ps
+   curl -H "X-Api-Key: <your API_ITSM_KEY>" "http://localhost:8000/api/v1/eventos?limite=2"
+   ```
+
+   `GET /salud` needs no key. The interactive contract is at `http://localhost:8000/docs`. With
+   `API_ITSM_ADMIN=1` in `.env`, `PUT /admin/reloj` moves the simulated clock and
+   `PUT /admin/fallas` injects failures (outage, server error, rate limit, partial page, delayed
+   visibility, schema change) to test the ingestion.
+
+7. Run the tests and lint with the repository configuration (`ruff.toml` and `.sqlfluff`). The
+   tests on the real source run only when the dataset was downloaded (step 3):
+
+   ```bash
+   .venv/Scripts/python -m pytest
    .venv/Scripts/ruff check .
    .venv/Scripts/ruff format --check .
    ```
 
-The `api` service of `docker-compose.yml` builds the mock ITSM API, which is not available yet.
 `docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
 data. The choice of a containerized SQL Server is recorded in
-[docs/adr/0008-sql-server-en-contenedor.md](docs/adr/0008-sql-server-en-contenedor.md).
+[docs/adr/0008-sql-server-en-contenedor.md](docs/adr/0008-sql-server-en-contenedor.md); the mock
+API in [docs/adr/0003-api-simulada.md](docs/adr/0003-api-simulada.md) and
+[docs/adr/0005-api-oculta-el-futuro.md](docs/adr/0005-api-oculta-el-futuro.md).
 
 ## License
 
