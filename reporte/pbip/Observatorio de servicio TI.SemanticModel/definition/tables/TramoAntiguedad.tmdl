@@ -1,0 +1,61 @@
+table TramoAntiguedad
+	lineageTag: 0b6a3f0e-5d1c-5a8e-9b7d-3c2f1e0a9d41
+
+	column Tramo
+		dataType: string
+		lineageTag: 5e2b8c71-0a4d-5f39-8e16-7d9c3b2a1f50
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tramo]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasDesde
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c4d2e83-1b5f-5a60-9f27-8e0d4c3b2a61
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DiasDesde]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasHasta
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a7e5f94-3c6a-5b71-a038-9f1e5d4c3b72
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DiasHasta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f8a1b05-4d7b-5c82-b149-0a2f6e5d4c83
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TramoAntiguedad = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    {
+				        ( "0 a 1 días", 0, 1, 1 )
+				        , ( "2 a 7 días", 2, 7, 2 )
+				        , ( "8 a 30 días", 8, 30, 3 )
+				        , ( "Más de 30 días", 31, BLANK(), 4 )
+				    }
+				    , "Tramo", [Value1]
+				    , "DiasDesde", [Value2]
+				    , "DiasHasta", [Value3]
+				    , "Orden", [Value4]
+				)
+
+	annotation PBI_Id = 3d9f6b2c8e1a4f5b9c7d0e2a6b4f8c1d
+

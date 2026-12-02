@@ -191,6 +191,20 @@ en visuales; la validación del reporte se suma al gate en T7.
    `panel`, borde `bordePanel` y radio de 12 px. Medidas de la carpeta Diseño. ADR 0013.
 5. Medidas base reutilizadas y ordenadas por carpetas (K1 a K11), backlog a una fecha (K5 y K6)
    y títulos dinámicos.
+   **Medidas hechas (2026-12-02)**, con el pitch aprobado (https://claude.ai/artifact/HqEoS9NyfiSSRx8RBC1ox1):
+   65 medidas en `Medidas.tmdl`, en las carpetas `Parámetros`, `Base\<tema>` (Periodo, Volumen, SLA,
+   Tiempos, Backlog, Flujo, Espera, Calidad) y `Titular <Página>`, y la tabla calculada
+   `TramoAntiguedad` (K6). Cada medida base aplica D4 por su fecha de rol: apertura (volumen, K7),
+   resolución con `USERELATIONSHIP` (SLA, tiempos, K9, K10) o evento (K8, RA01). El backlog (K5) se
+   reconstruye a la fecha D: el día del eje en una serie diaria, o la fecha de corte. Los 6 titulares y
+   sus contextos reproducen el texto del prototipo firmado. `LA Cuadre Cifras De Control` compara las
+   7 cifras del reporte con `cfg.cifra_control` (CC01), y el paso 7 la reutiliza. Verificado por ADOMD
+   contra Desktop: todas las cifras de `prototipo/datos.json` cuadran en D4 y en todo el registro (las
+   de la sección 8, exactas), y también el backlog al 15/3, 30/4 y 31/5, la antigüedad, el pico (1.901
+   el 16/03/2016) y el SLA por mes. Los textos usan `FORMAT` con `"es-ES"`. En la PC del autor salen
+   con los separadores invertidos por su región personalizada de Windows (pbi-toolkit#19); en el
+   servicio, estándar. `pbir-lint` con 0 errores y gate GO en las capas estilo, reporte, propios y
+   documentación. Los títulos de cada gráfico van al paso 6, con su visual.
 6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del
    período representativo y advertencia de D1 (la meta de SLA de la fuente no es pública).
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.

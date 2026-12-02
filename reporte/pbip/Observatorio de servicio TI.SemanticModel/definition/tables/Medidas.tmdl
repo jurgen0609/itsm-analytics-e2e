@@ -112,6 +112,1216 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
 
+	/// Propósito : locale de los textos: punto de miles y coma decimal, como el prototipo.
+	measure 'PA Locale' =
+			"es-ES"
+		displayFolder: Parámetros
+		lineageTag: f8b80b24-e696-508b-816f-b10f812ed987
+
+	/// Propósito : formato de un entero con separador de miles.
+	measure 'PA Formato Entero' =
+			"#,0"
+		displayFolder: Parámetros
+		lineageTag: fd1adc3a-ba8b-53e9-98e1-3663d55d2317
+
+	/// Propósito : formato de un número con un decimal.
+	measure 'PA Formato Un Decimal' =
+			"#,0.0"
+		displayFolder: Parámetros
+		lineageTag: c2111f27-34ab-5e4f-93d8-5ae1e6834038
+
+	/// Propósito : formato de un número con dos decimales.
+	measure 'PA Formato Dos Decimales' =
+			"#,0.00"
+		displayFolder: Parámetros
+		lineageTag: 0bef33a5-8ab6-5212-b59f-7888cc8ce404
+
+	/// Propósito : formato de una fecha en los textos.
+	measure 'PA Formato Fecha' =
+			"dd/MM/yyyy"
+		displayFolder: Parámetros
+		lineageTag: dff70974-d3a2-54ef-9ef6-ff509ad8c89f
+
+	/// Propósito : percentil alto del tiempo de resolución (K3).
+	measure 'PA Percentil Alto' =
+			0.9
+		formatString: 0.0
+		displayFolder: Parámetros
+		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
+
+	/// Propósito : decimales con que se cuadra la cifra de control (CC01).
+	measure 'PA Decimales Cuadre' =
+			2
+		formatString: 0
+		displayFolder: Parámetros
+		lineageTag: eeb44977-1ed7-52ff-9480-1221c47cc04b
+
+	/// Propósito : nombre del estado resuelto en la fuente.
+	measure 'PA Estado Resuelto' =
+			"Resolved"
+		displayFolder: Parámetros
+		lineageTag: 7e3465b7-5677-509a-ae96-e29355bf5340
+
+	/// Propósito : nivel más bajo que cuenta como prioridad alta.
+	measure 'PA Nivel Prioridad Alta Maximo' =
+			2
+		formatString: 0
+		displayFolder: Parámetros
+		lineageTag: b80092d4-9660-5360-8d4e-9187d7534466
+
+	/// Propósito : nivel de la prioridad contra la que se comparan las altas.
+	measure 'PA Nivel Prioridad Referencia' =
+			3
+		formatString: 0
+		displayFolder: Parámetros
+		lineageTag: a7122f79-d539-55aa-b81c-2a99a66eeaed
+
+	/// Propósito : nombre del período con todo el registro.
+	measure 'PA Periodo Todo' =
+			"Todo el registro"
+		displayFolder: Parámetros
+		lineageTag: 7dce5f23-9bd9-51bb-a1a7-a7d5d26119ea
+
+	/// Propósito : período elegido, el por defecto si la página no lo filtra.
+	measure 'LA Periodo' =
+			VAR _Periodo =
+			    SELECTEDVALUE( Periodo[NombrePeriodo], [PA Periodo Por Defecto] )
+			
+			RETURN _Periodo
+		displayFolder: Base\Periodo
+		lineageTag: 0489104d-4e52-568d-8a56-bf8cb91aa23d
+
+	/// Propósito : verdadero si el período elegido es el representativo (D4).
+	measure 'PA Es Periodo Representativo' =
+			VAR _Periodo =
+			    [LA Periodo]
+			
+			VAR _EsRepresentativo =
+			    _Periodo = [PA Periodo Por Defecto]
+			
+			RETURN _EsRepresentativo
+		displayFolder: Base\Periodo
+		lineageTag: e0adba62-c701-57a9-a729-6fe8aafa3128
+
+	/// Propósito : incidentes abiertos en el período (K11).
+	measure Incidentes =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// El volumen y las reasignaciones van por fecha de apertura, la relación activa con Fecha.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Incidente )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Volumen
+		lineageTag: dc7f0f84-68bd-5b78-af76-cfeae0bc83bf
+
+	/// Propósito : incidentes abiertos con made_sla verdadero, con o sin resolución (cifra de control).
+	measure 'Incidentes Con Made Sla' =
+			VAR _Cantidad =
+			    CALCULATE( [Incidentes], KEEPFILTERS( Incidente[CumpleSla] = TRUE() ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Volumen
+		lineageTag: a1d8b10b-c14d-5169-845b-4262743bc5be
+
+	/// Propósito : incidentes resueltos en el período.
+	measure 'Incidentes Resueltos' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Incidente )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\SLA
+		lineageTag: fb5db8ba-8ecd-59ad-939f-2d07d0560512
+
+	/// Propósito : incidentes resueltos en el período que cumplen el SLA (numerador de K1).
+	measure 'Incidentes En Sla' =
+			VAR _Cantidad =
+			    CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CumpleSla] = TRUE() ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\SLA
+		lineageTag: cdd8c996-f825-52b6-a556-66e430a9dc15
+
+	/// Propósito : porcentaje de resueltos que cumplen el SLA (K1).
+	measure '% En Sla' =
+			VAR _Porcentaje =
+			    DIVIDE( [Incidentes En Sla], [Incidentes Resueltos] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\SLA
+		lineageTag: 956ddf5e-7f82-5b89-a4b2-c739b9a04ab0
+
+	/// Propósito : incidentes resueltos en el período que no cumplen el SLA (K2).
+	measure 'Incidentes Fuera De Sla' =
+			VAR _Cantidad =
+			    CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CumpleSla] = FALSE() ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\SLA
+		lineageTag: c1de242a-c7f4-58b6-a63b-aabe4464cef2
+
+	/// Propósito : horas de la apertura a la resolución de los resueltos del período.
+	measure 'Horas A Resolucion' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Incidente[HorasAResolucion] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Tiempos
+		lineageTag: 00780cf4-83bc-55b4-8508-d87e0c98255a
+
+	/// Propósito : mediana de las horas a resolución (K3, cifra principal por D5).
+	measure 'Mediana Horas A Resolucion' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Mediana =
+			    CALCULATE(
+			        MEDIAN( Incidente[HorasAResolucion] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Mediana
+		formatString: #,0.00
+		displayFolder: Base\Tiempos
+		lineageTag: 5406ba64-0425-5be7-ad0a-c34d7eff1538
+
+	/// Propósito : percentil 90 de las horas a resolución (K3).
+	measure 'P90 Horas A Resolucion' =
+			VAR _Percentil =
+			    [PA Percentil Alto]
+			
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Valor =
+			    CALCULATE(
+			        PERCENTILE.INC( Incidente[HorasAResolucion], _Percentil )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Valor
+		formatString: #,0.00
+		displayFolder: Base\Tiempos
+		lineageTag: e4c46d5f-6726-5a7b-8481-922325c6d365
+
+	/// Propósito : promedio de las horas a resolución (K4).
+	measure 'MTTR Horas' =
+			VAR _Promedio =
+			    DIVIDE( [Horas A Resolucion], [Incidentes Resueltos] )
+			
+			RETURN _Promedio
+		formatString: #,0.00
+		displayFolder: Base\Tiempos
+		lineageTag: fd7a660a-08fd-53e9-bb21-7b3e01257ef2
+
+	/// Propósito : horas en cola de los resueltos del período.
+	measure 'Horas En Cola' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Incidente[HorasEnCola] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: b6ff61db-a267-536f-9f7e-e5010bd59a49
+
+	/// Propósito : horas en trabajo de los resueltos del período.
+	measure 'Horas En Trabajo' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Incidente[HorasEnTrabajo] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: a6fd7fa7-676f-533d-be75-7084b37d6409
+
+	/// Propósito : horas en estados de espera de los resueltos del período.
+	measure 'Horas En Espera' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Incidente[HorasEnEspera] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: 36bc29df-a3fa-5306-b461-84de77b10ca4
+
+	/// Propósito : horas en Resolved o Closed antes de la resolución final, de los resueltos del período.
+	measure 'Horas En Resuelto Previo' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Incidente[HorasEnResueltoPrevio] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: fa6a5cc6-9768-5822-a2ef-ce9404f1e118
+
+	/// Propósito : porcentaje de las horas a resolución en cola.
+	measure '% Tiempo En Cola' =
+			VAR _Porcentaje =
+			    DIVIDE( [Horas En Cola], [Horas A Resolucion] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\Espera
+		lineageTag: 0044d3ec-9145-5874-b863-e0920213473e
+
+	/// Propósito : porcentaje de las horas a resolución en trabajo.
+	measure '% Tiempo En Trabajo' =
+			VAR _Porcentaje =
+			    DIVIDE( [Horas En Trabajo], [Horas A Resolucion] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\Espera
+		lineageTag: 9e5b8971-ed1a-5246-9d73-6134e756b47b
+
+	/// Propósito : porcentaje de las horas a resolución en espera (K10).
+	measure '% Tiempo En Espera' =
+			VAR _Porcentaje =
+			    DIVIDE( [Horas En Espera], [Horas A Resolucion] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\Espera
+		lineageTag: 8f75897c-5616-50cf-b08d-0d118f5b7560
+
+	/// Propósito : porcentaje de las horas a resolución en Resolved o Closed antes de la resolución final.
+	measure '% Tiempo En Resuelto Previo' =
+			VAR _Porcentaje =
+			    DIVIDE( [Horas En Resuelto Previo], [Horas A Resolucion] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\Espera
+		lineageTag: d7aa9080-4255-5664-8c38-75de305ca413
+
+	/// Propósito : mediana de las horas en espera por incidente resuelto.
+	measure 'Mediana Horas En Espera' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
+			VAR _Mediana =
+			    CALCULATE(
+			        MEDIAN( Incidente[HorasEnEspera] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Mediana
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: c9f54f04-78c1-5137-861a-b0f7a073d08e
+
+	/// Propósito : reasignaciones de los incidentes abiertos en el período.
+	measure 'Suma Reasignaciones' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// El volumen y las reasignaciones van por fecha de apertura, la relación activa con Fecha.
+			VAR _Suma =
+			    CALCULATE(
+			        SUM( Incidente[CantidadReasignaciones] )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Suma
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: 28f23cde-f9d0-5979-bf03-294c99d67038
+
+	/// Propósito : reasignaciones por incidente abierto en el período (K7).
+	measure 'Reasignaciones Promedio' =
+			VAR _Promedio =
+			    DIVIDE( [Suma Reasignaciones], [Incidentes] )
+			
+			RETURN _Promedio
+		formatString: #,0.00
+		displayFolder: Base\Flujo
+		lineageTag: f1ba0ec7-d420-51e4-bf27-2d9f2b08886b
+
+	/// Propósito : traspasos entre grupos conocidos en el período, por fecha del evento (K8).
+	measure Traspasos =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// Un traspaso es un evento con grupo anterior y actual distintos y conocidos; va por fecha del evento.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Transicion )
+			        , KEEPFILTERS( Transicion[EsTraspasoGrupo] = TRUE() )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: f90b4b07-7a55-5019-9f49-08321b50763b
+
+	/// Propósito : incidentes resueltos en el período con alguna reapertura.
+	measure 'Incidentes Reabiertos' =
+			VAR _Cantidad =
+			    CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CantidadReaperturas] > 0 ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: 2e53e2ae-5590-54a9-a746-cb0aaff08d7e
+
+	/// Propósito : porcentaje de resueltos con alguna reapertura (K9).
+	measure 'Tasa Reapertura' =
+			VAR _Porcentaje =
+			    DIVIDE( [Incidentes Reabiertos], [Incidentes Resueltos] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\Flujo
+		lineageTag: 229824ed-a348-58a5-bc85-49de7a261587
+
+	/// Propósito : incidentes que vuelven a trabajo desde Resolved en el log (control RA01).
+	measure 'Incidentes Con Vuelta Desde Resuelto' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			// El estado anterior se lee por su id: activar la relación inactiva choca con la activa sobre Estado.
+			VAR _IdEstadoResuelto =
+			    CALCULATE(
+			        LOOKUPVALUE( Estado[IdEstado], Estado[NombreEstado], [PA Estado Resuelto] )
+			        , REMOVEFILTERS( Estado )
+			    )
+			
+			// Volver es pasar de Resolved a un estado que no es resuelto ni cerrado (clases de dim_estado).
+			VAR _ClasesTerminales =
+			    { "resuelto", "cerrado" }
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        DISTINCTCOUNT( Transicion[NumeroIncidente] )
+			        , KEEPFILTERS( Transicion[IdEstadoAnterior] = _IdEstadoResuelto )
+			        , KEEPFILTERS( NOT Estado[ClaseEstado] IN _ClasesTerminales )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: 4c443197-8f00-56aa-bb17-c92a424e7851
+
+	/// Propósito : fecha D del backlog: el día del eje, o la fecha de corte fuera de una serie diaria.
+	measure 'PA Fecha Backlog' =
+			VAR _FechaCorte =
+			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
+			
+			VAR _Fecha =
+			    SELECTEDVALUE( Fecha[Fecha], _FechaCorte )
+			
+			RETURN _Fecha
+		formatString: Short Date
+		displayFolder: Base\Backlog
+		lineageTag: 1b0c39eb-105f-5e6a-8553-c936d7fa3d93
+
+	/// Propósito : incidentes abiertos y sin resolver al cierre de la fecha D (K5).
+	measure Backlog =
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _DiaSiguiente =
+			    _Fecha + 1
+			
+			// Todos los incidentes terminan cerrados (H3): el fin es la resolución y, sin ella, el cierre.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Incidente )
+			        , REMOVEFILTERS( Fecha )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			            )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _DiaSiguiente
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                    )
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: c0b610da-ed07-5273-88a3-e33453036040
+
+	/// Propósito : backlog a la fecha D en los tramos de antigüedad en contexto (K6).
+	measure 'Backlog Por Antiguedad' =
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _Tramos =
+			    SUMMARIZE( TramoAntiguedad, TramoAntiguedad[DiasDesde], TramoAntiguedad[DiasHasta] )
+			
+			// La antigüedad son los días desde el día de apertura hasta D; el tramo abierto no tiene tope.
+			VAR _Cantidad =
+			    CALCULATE(
+			        [Backlog]
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , VAR _Dias = INT( _Fecha ) - INT( Incidente[FechaApertura] )
+			                RETURN
+			                    NOT ISEMPTY(
+			                        FILTER(
+			                            _Tramos
+			                            , TramoAntiguedad[DiasDesde] <= _Dias
+			                                && (
+			                                    ISBLANK( TramoAntiguedad[DiasHasta] )
+			                                    || _Dias <= TramoAntiguedad[DiasHasta]
+			                                )
+			                        )
+			                    )
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 4967bf04-26a7-5d55-a872-f362af20bd69
+
+	/// Propósito : backlog a la fecha D en el tramo abierto de antigüedad.
+	measure 'Backlog Mas De 30 Dias' =
+			VAR _Cantidad =
+			    CALCULATE(
+			        [Backlog Por Antiguedad]
+			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 9e63c7e4-3181-5dda-89ce-11f118adad98
+
+	/// Propósito : backlog más alto de todo el registro, día por día.
+	measure 'Pico Backlog' =
+			VAR _Serie =
+			    ADDCOLUMNS( ALL( Fecha[Fecha] ), "@Backlog", [Backlog] )
+			
+			VAR _Pico =
+			    MAXX( _Serie, [@Backlog] )
+			
+			RETURN _Pico
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 4c3bad28-ce86-5cc8-8c2c-a2ba4ff4a0ba
+
+	/// Propósito : primer día en que el backlog llega a su pico.
+	measure 'Fecha Pico Backlog' =
+			VAR _Pico =
+			    [Pico Backlog]
+			
+			VAR _Fecha =
+			    MINX( FILTER( ALL( Fecha[Fecha] ), [Backlog] = _Pico ), Fecha[Fecha] )
+			
+			RETURN _Fecha
+		formatString: Short Date
+		displayFolder: Base\Backlog
+		lineageTag: f981bf8f-5309-5b1c-ba39-47cacb35b554
+
+	/// Propósito : reloj de la API del último lote.
+	measure 'Reloj Ultimo Lote' =
+			VAR _Reloj =
+			    CALCULATE( MAX( CalidadLote[RelojApi] ), REMOVEFILTERS( CalidadLote ) )
+			
+			RETURN _Reloj
+		formatString: General Date
+		displayFolder: Base\Calidad
+		lineageTag: b88dde58-68ae-591e-a3a7-095f284cecda
+
+	/// Propósito : id del último lote por reloj de la API.
+	measure 'Ultimo Lote' =
+			VAR _Reloj =
+			    [Reloj Ultimo Lote]
+			
+			VAR _IdLote =
+			    CALCULATE( MAX( CalidadLote[IdLote] ), REMOVEFILTERS( CalidadLote ), CalidadLote[RelojApi] = _Reloj )
+			
+			RETURN _IdLote
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 6391e7ec-b19f-57b5-8d15-8dbcd4c32cf8
+
+	/// Propósito : estado del último lote.
+	measure 'LA Estado Ultimo Lote' =
+			VAR _IdLote =
+			    [Ultimo Lote]
+			
+			VAR _Estado =
+			    CALCULATE(
+			        SELECTEDVALUE( CalidadLote[Estado] )
+			        , REMOVEFILTERS( CalidadLote )
+			        , CalidadLote[IdLote] = _IdLote
+			    )
+			
+			RETURN _Estado
+		displayFolder: Base\Calidad
+		lineageTag: 9d143562-32a2-52ee-af9e-51c44f4daadb
+
+	/// Propósito : reglas en freno del último lote.
+	measure 'Reglas Frena Ultimo Lote' =
+			VAR _IdLote =
+			    [Ultimo Lote]
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        MAX( CalidadLote[ReglasFrena] )
+			        , REMOVEFILTERS( CalidadLote )
+			        , CalidadLote[IdLote] = _IdLote
+			    )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 63078f0d-76f8-5adc-92c1-2d322a0e07c0
+
+	/// Propósito : reglas en aviso del último lote.
+	measure 'Reglas Avisa Ultimo Lote' =
+			VAR _IdLote =
+			    [Ultimo Lote]
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        MAX( CalidadLote[ReglasAvisa] )
+			        , REMOVEFILTERS( CalidadLote )
+			        , CalidadLote[IdLote] = _IdLote
+			    )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 2b30cf84-cd68-59dc-8d6e-a786f2c3111c
+
+	/// Propósito : cifras de control del reporte que cuadran con cfg.cifra_control, como «7 de 7» (CC01).
+	measure 'LA Cuadre Cifras De Control' =
+			VAR _PeriodoTodo =
+			    [PA Periodo Todo]
+			
+			VAR _Decimales =
+			    [PA Decimales Cuadre]
+			
+			// CC01 se mide con todo el registro y sin los filtros de la página, igual que cfg.cifra_control.
+			VAR _Obtenidas =
+			    SELECTCOLUMNS(
+			        CALCULATETABLE(
+			            {
+			                ( "incidentes", [Incidentes] )
+			                , ( "incidentes_resueltos", [Incidentes Resueltos] )
+			                , ( "incidentes_en_sla", [Incidentes Con Made Sla] )
+			                , ( "mediana_horas_resolucion", [Mediana Horas A Resolucion] )
+			                , ( "promedio_horas_resolucion", [MTTR Horas] )
+			                , ( "incidentes_reabiertos", [Incidentes Reabiertos] )
+			                , ( "suma_reasignaciones", [Suma Reasignaciones] )
+			            }
+			            , REMOVEFILTERS()
+			            , Periodo[NombrePeriodo] = _PeriodoTodo
+			        )
+			        , "@Codigo", [Value1]
+			        , "@Obtenido", [Value2]
+			    )
+			
+			VAR _Comparadas =
+			    ADDCOLUMNS(
+			        _Obtenidas
+			        , "@Esperado"
+			        , VAR _Codigo = [@Codigo]
+			        RETURN
+			            CALCULATE(
+			                LOOKUPVALUE( CifraControl[ValorEsperado], CifraControl[CodigoCifra], _Codigo )
+			                , REMOVEFILTERS( CifraControl )
+			            )
+			    )
+			
+			VAR _Total =
+			    COUNTROWS( FILTER( _Comparadas, NOT ISBLANK( [@Esperado] ) ) )
+			
+			VAR _Cuadran =
+			    COUNTROWS(
+			        FILTER(
+			            _Comparadas
+			            , NOT ISBLANK( [@Esperado] )
+			                && ROUND( [@Obtenido], _Decimales ) = ROUND( [@Esperado], _Decimales )
+			        )
+			    )
+			
+			VAR _Texto =
+			    FORMAT( _Cuadran, "0" ) & " de " & FORMAT( _Total, "0" )
+			
+			RETURN _Texto
+		displayFolder: Base\Calidad
+		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
+
+	/// Propósito : primer día del último mes del período representativo (D4).
+	measure 'PA Ultimo Mes D4' =
+			VAR _Mes =
+			    CALCULATE( MAX( Fecha[PrimerDiaMes] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			
+			RETURN _Mes
+		formatString: Short Date
+		displayFolder: Titular Resumen
+		lineageTag: 1fa89f77-6733-514f-90fc-7d2a7fcfecc6
+
+	/// Propósito : porcentaje en SLA del último mes de D4, por mes de resolución.
+	measure '% En Sla Ultimo Mes D4' =
+			VAR _Mes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _Porcentaje =
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _Mes )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Titular Resumen
+		lineageTag: 135d25f9-70bf-5fd7-b911-060f5274fdb7
+
+	/// Propósito : porcentaje en SLA del mes anterior al último de D4, por mes de resolución.
+	measure '% En Sla Mes Anterior D4' =
+			VAR _Mes =
+			    EDATE( [PA Ultimo Mes D4], -1 )
+			
+			VAR _Porcentaje =
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _Mes )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Titular Resumen
+		lineageTag: a208b4e9-af41-5436-a56c-ea5531b4dcb4
+
+	/// Propósito : titular de Resumen: % en SLA del período y el último mes de D4 contra el anterior.
+	measure 'LA Titular Resumen' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _UltimoPorcentaje =
+			    [% En Sla Ultimo Mes D4]
+			
+			VAR _Variacion =
+			    ( _UltimoPorcentaje - [% En Sla Mes Anterior D4] ) * 100
+			
+			// La variación lleva signo siempre: + si sube y el signo menos tipográfico si baja, como el prototipo.
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _Texto =
+			    FORMAT( [% En Sla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de los incidentes resueltos cumplió el SLA; "
+			        & FORMAT( _UltimoMes, "MMMM", _Locale )
+			        & " cerró en "
+			        & FORMAT( _UltimoPorcentaje * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & ", "
+			        & FORMAT( _Variacion, _FormatoVariacion, _Locale )
+			        & " puntos sobre "
+			        & FORMAT( EDATE( _UltimoMes, -1 ), "MMMM", _Locale )
+			
+			RETURN _Texto
+		displayFolder: Titular Resumen
+		lineageTag: 7e7897b7-3770-58a2-ae58-a463c7daaa15
+
+	/// Propósito : contexto del titular de Resumen: resueltos y abiertos del período.
+	measure 'LA Contexto Resumen' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Texto =
+			    [LA Periodo]
+			        & ": "
+			        & FORMAT( [Incidentes Resueltos], _FormatoEntero, _Locale )
+			        & " resueltos de "
+			        & FORMAT( [Incidentes], _FormatoEntero, _Locale )
+			        & " abiertos"
+			
+			RETURN _Texto
+		displayFolder: Titular Resumen
+		lineageTag: 8d145485-afdc-5a11-8eda-87895e1ba318
+
+	/// Propósito : titular de SLA y resolución: % en SLA de las prioridades altas contra la de referencia.
+	measure 'LA Titular Sla' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _NivelAltoMaximo =
+			    [PA Nivel Prioridad Alta Maximo]
+			
+			VAR _NivelReferencia =
+			    [PA Nivel Prioridad Referencia]
+			
+			// Todas las prioridades aunque la página filtre alguna: cada fila toma la suya por transición de contexto.
+			VAR _Prioridades =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(
+			            SUMMARIZE( Prioridad, Prioridad[NivelPrioridad], Prioridad[NombrePrioridad] )
+			            , REMOVEFILTERS( Prioridad )
+			        )
+			        , "@Nombre", MID( Prioridad[NombrePrioridad], SEARCH( " - ", Prioridad[NombrePrioridad] ) + 3, 100 )
+			        , "@PorcentajeSla", [% En Sla]
+			    )
+			
+			VAR _Altas =
+			    CONCATENATEX(
+			        FILTER( _Prioridades, Prioridad[NivelPrioridad] <= _NivelAltoMaximo )
+			        , [@Nombre] & " " & FORMAT( [@PorcentajeSla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        , " y "
+			        , Prioridad[NivelPrioridad], ASC
+			    )
+			
+			VAR _Referencia =
+			    FILTER( _Prioridades, Prioridad[NivelPrioridad] = _NivelReferencia )
+			
+			VAR _PorcentajeReferencia =
+			    MAXX( _Referencia, [@PorcentajeSla] )
+			
+			VAR _Texto =
+			    "Las prioridades altas casi no cumplen el SLA: "
+			        & _Altas
+			        & ", contra "
+			        & FORMAT( _PorcentajeReferencia * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de "
+			        & MAXX( _Referencia, [@Nombre] )
+			
+			RETURN _Texto
+		displayFolder: Titular SLA y resolución
+		lineageTag: 9df09f83-6ab7-5cca-a0d4-3cfe45d04307
+
+	/// Propósito : contexto del titular de SLA y resolución: resueltos, mediana y p90 del período.
+	measure 'LA Contexto Sla' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Texto =
+			    [LA Periodo]
+			        & ": "
+			        & FORMAT( [Incidentes Resueltos], _FormatoEntero, _Locale )
+			        & " resueltos; mediana de "
+			        & FORMAT( [Mediana Horas A Resolucion], _FormatoDecimal, _Locale )
+			        & " h y p90 de "
+			        & FORMAT( [P90 Horas A Resolucion], _FormatoDecimal, _Locale )
+			        & " h"
+			
+			RETURN _Texto
+		displayFolder: Titular SLA y resolución
+		lineageTag: 6f9483fc-9419-5947-8a26-16c6f68e1ba3
+
+	/// Propósito : titular de Backlog: backlog a la fecha de corte y cuántos superan el tramo más alto.
+	measure 'LA Titular Backlog' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _TramoAbierto =
+			    CALCULATE(
+			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
+			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
+			    )
+			
+			VAR _Texto =
+			    "Al "
+			        & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
+			        & " quedan "
+			        & FORMAT( [Backlog], _FormatoEntero, _Locale )
+			        & " incidentes abiertos; "
+			        & FORMAT( [Backlog Mas De 30 Dias], _FormatoEntero, _Locale )
+			        & " llevan "
+			        & LOWER( _TramoAbierto )
+			
+			RETURN _Texto
+		displayFolder: Titular Backlog
+		lineageTag: 8fa07bd8-ad96-5d3a-87de-450b2855f17c
+
+	/// Propósito : contexto del titular de Backlog: fecha de corte y pico del registro.
+	measure 'LA Contexto Backlog' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _Texto =
+			    "Fecha de corte "
+			        & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
+			        & "; pico del registro de "
+			        & FORMAT( [Pico Backlog], _FormatoEntero, _Locale )
+			        & " abiertos el "
+			        & FORMAT( [Fecha Pico Backlog], _FormatoFecha, _Locale )
+			
+			RETURN _Texto
+		displayFolder: Titular Backlog
+		lineageTag: b4728753-f8ee-5a32-bc1a-c965b0c6c047
+
+	/// Propósito : titular de Flujo: traspasos del período y el grupo que más recibe.
+	measure 'LA Titular Flujo' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Total =
+			    [Traspasos]
+			
+			// El grupo destino del traspaso es el grupo del evento; un empate se resuelve por nombre.
+			VAR _Mayor =
+			    TOPN(
+			        1
+			        , ADDCOLUMNS( VALUES( Grupo[NombreGrupo] ), "@Recibidos", [Traspasos] )
+			        , [@Recibidos], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _ParteMayor =
+			    DIVIDE( MAXX( _Mayor, [@Recibidos] ), _Total )
+			
+			VAR _Texto =
+			    FORMAT( _Total, _FormatoEntero, _Locale )
+			        & " traspasos entre grupos; "
+			        & MAXX( _Mayor, Grupo[NombreGrupo] )
+			        & " recibe "
+			        & FORMAT( _ParteMayor * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			RETURN _Texto
+		displayFolder: Titular Flujo
+		lineageTag: 88681229-fa87-5a8a-b963-02ee3c0225b5
+
+	/// Propósito : contexto del titular de Flujo: reasignaciones y reaperturas del período.
+	measure 'LA Contexto Flujo' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Texto =
+			    [LA Periodo]
+			        & ": "
+			        & FORMAT( [Reasignaciones Promedio], [PA Formato Dos Decimales], _Locale )
+			        & " reasignaciones por incidente; "
+			        & FORMAT( [Incidentes Reabiertos], _FormatoEntero, _Locale )
+			        & " reabiertos ("
+			        & FORMAT( [Tasa Reapertura] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & ")"
+			
+			RETURN _Texto
+		displayFolder: Titular Flujo
+		lineageTag: 8b1a37cd-af38-5185-b306-c95be75b7b47
+
+	/// Propósito : titular de Tiempo en espera: cola y espera contra trabajo en las horas a resolución.
+	measure 'LA Titular Espera' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColaYEspera =
+			    [% Tiempo En Cola] + [% Tiempo En Espera]
+			
+			VAR _Texto =
+			    "Cola y espera suman "
+			        & FORMAT( _ColaYEspera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de las horas a resolución; el trabajo, "
+			        & FORMAT( [% Tiempo En Trabajo] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			RETURN _Texto
+		displayFolder: Titular Tiempo en espera
+		lineageTag: d035915b-2278-575d-b33e-1f8424a46799
+
+	/// Propósito : contexto del titular de Tiempo en espera: MTTR y mediana de espera del período.
+	measure 'LA Contexto Espera' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Texto =
+			    [LA Periodo]
+			        & ": "
+			        & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
+			        & " h promedio por incidente resuelto; la mediana de espera es "
+			        & FORMAT( [Mediana Horas En Espera], _FormatoDecimal, _Locale )
+			        & " h"
+			
+			RETURN _Texto
+		displayFolder: Titular Tiempo en espera
+		lineageTag: c9c07673-f356-57d4-a09a-03845de37659
+
+	/// Propósito : titular de Calidad de datos: último lote, reglas en freno y cuadre de CC01.
+	measure 'LA Titular Calidad' =
+			VAR _Frena =
+			    [Reglas Frena Ultimo Lote]
+			
+			VAR _Apertura =
+			    IF(
+			        _Frena = 0
+			        , "El dato pasó todas las compuertas: lote "
+			        , "El último lote no pasó las compuertas: lote "
+			    )
+			
+			VAR _Texto =
+			    _Apertura
+			        & FORMAT( [Ultimo Lote], "0" )
+			        & " "
+			        & [LA Estado Ultimo Lote]
+			        & ", "
+			        & FORMAT( _Frena, "0" )
+			        & " reglas en freno y "
+			        & [LA Cuadre Cifras De Control]
+			        & " cifras de control cuadran"
+			
+			RETURN _Texto
+		displayFolder: Titular Calidad de datos
+		lineageTag: 786bc133-f6e7-5805-99ef-7ee6c4bd1f80
+
+	/// Propósito : contexto del titular de Calidad de datos: reloj de la API y reglas en aviso.
+	measure 'LA Contexto Calidad' =
+			VAR _Frena =
+			    [Reglas Frena Ultimo Lote]
+			
+			VAR _Cierre =
+			    IF( _Frena = 0, "ninguna frena la publicación", FORMAT( _Frena, "0" ) & " frenan la publicación" )
+			
+			VAR _Texto =
+			    "Reloj de la API "
+			        & FORMAT( [Reloj Ultimo Lote], [PA Formato Fecha], [PA Locale] )
+			        & "; "
+			        & FORMAT( [Reglas Avisa Ultimo Lote], "0" )
+			        & " reglas en aviso, "
+			        & _Cierre
+			
+			RETURN _Texto
+		displayFolder: Titular Calidad de datos
+		lineageTag: e52266c2-a0e5-58e1-8b75-5c4d3c9a8b8c
+
 	column Columna1
 		dataType: string
 		isHidden
