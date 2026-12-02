@@ -10,6 +10,7 @@ Ejecución : ``.venv/Scripts/python -m herramientas.medir_contraste``; solo lee 
 import argparse
 import json
 import logging
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +22,12 @@ MODOS = ("claro", "oscuro")
 # WCAG 2.2: 4,5 para texto normal (1.4.3) y 3 para objetos gráficos y bordes de controles (1.4.11).
 MINIMO_TEXTO = 4.5
 MINIMO_GRAFICO = 3.0
-# Pares que el reporte usa: texto o marca, fondo sobre el que se dibuja, mínimo y dónde aparece.
+# Un color es #RRGGBB, o #RRGGBBAA si es un tenue translúcido.
+PATRON_COLOR = re.compile(r"#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?")
+LARGO_OPACO = 7
+CANAL_MAXIMO = 255
+# Pares que el reporte usa: texto o marca, fondo sobre el que se dibuja, mínimo y dónde aparece. Un
+# fondo translúcido va como (tenue, base): se mide compuesto sobre la superficie que tiene debajo.
 PARES = (
     ("tinta", "lienzo", MINIMO_TEXTO, "texto sobre el lienzo"),
     ("tinta", "panel", MINIMO_TEXTO, "texto de visuales y tablas"),
@@ -39,6 +45,17 @@ PARES = (
     ("falla", "panel", MINIMO_GRAFICO, "semáforo: FRENA y fuera de SLA"),
     ("filtroBorde", "panel", MINIMO_GRAFICO, "borde de los chips de filtro y series en gris"),
     ("filtroBorde", "lienzo", MINIMO_GRAFICO, "borde de los chips de filtro sobre el lienzo"),
+    ("tintaSuave", "chip", MINIMO_TEXTO, "leyendas en chip y notas del panel de ayuda"),
+    ("tinta", "panelAlto", MINIMO_TEXTO, "cifras del tooltip y del panel de ayuda"),
+    ("tintaSuave", "panelAlto", MINIMO_TEXTO, "textos del tooltip y del panel de ayuda"),
+    ("sobrePrincipal", "principal", MINIMO_TEXTO, "botón de ayuda, contador y marcadores"),
+    ("tinta", ("principalTenue", "lienzo"), MINIMO_TEXTO, "valor del chip de filtro activo"),
+    ("tintaSuave", ("principalTenue", "lienzo"), MINIMO_TEXTO, "etiqueta del chip activo"),
+    ("principal", "lienzo", MINIMO_TEXTO, "botón Limpiar sobre el lienzo"),
+    ("principal", ("principalTenue", "panel"), MINIMO_GRAFICO, "ícono de las tarjetas-historia"),
+    ("aviso", "panel", MINIMO_TEXTO, "insignias D1 y D4, que son texto"),
+    ("bien", "panel", MINIMO_TEXTO, "variación de una tarjeta que mejora"),
+    ("falla", "panel", MINIMO_TEXTO, "variación de una tarjeta que empeora"),
 )
 # Luminancia relativa de sRGB: umbral y divisores de la conversión a lineal (WCAG 2.2).
 UMBRAL_LINEAL = 0.04045
@@ -81,7 +98,7 @@ def leer_colores(ruta_tokens: Path) -> dict[str, dict[str, str]]:
 
     Raises:
         KeyError: si falta un modo en ``color``.
-        ValueError: si un color no es un hex de 6 dígitos.
+        ValueError: si un color no es un hex de 6 u 8 dígitos.
     """
     tokens = json.loads(ruta_tokens.read_text(encoding="utf-8"))
     colores = {}
@@ -92,10 +109,54 @@ def leer_colores(ruta_tokens: Path) -> dict[str, dict[str, str]]:
             if not rol.startswith("$")
         }
         for rol, valor in roles.items():
-            if not (isinstance(valor, str) and len(valor) == 7 and valor.startswith("#")):
+            if not (isinstance(valor, str) and PATRON_COLOR.fullmatch(valor)):
                 raise ValueError(f"Color inválido en color.{modo}.{rol}: {valor}")
         colores[modo] = roles
     return colores
+
+
+def componer_sobre(color_tenue: str, color_base: str) -> str:
+    """Compone un color translúcido sobre un fondo opaco, como lo pinta el navegador.
+
+    Args:
+        color_tenue: color como ``#RRGGBBAA``.
+        color_base: fondo opaco como ``#RRGGBB``.
+
+    Returns:
+        El color resultante como ``#RRGGBB``.
+    """
+    alfa = int(color_tenue[7:9], 16) / CANAL_MAXIMO
+    canales = [
+        round(
+            alfa * int(color_tenue[indice : indice + 2], 16)
+            + (1 - alfa) * int(color_base[indice : indice + 2], 16)
+        )
+        for indice in (1, 3, 5)
+    ]
+    return "#" + "".join(f"{canal:02X}" for canal in canales)
+
+
+def resolver_fondo(colores_modo: dict[str, str], fondo: str | tuple[str, str]) -> tuple[str, str]:
+    """Devuelve el nombre y el color opaco del fondo de un par.
+
+    Args:
+        colores_modo: el hex de cada rol de un modo.
+        fondo: un rol opaco, o un par (tenue, base) que se compone antes de medir.
+
+    Returns:
+        El nombre para el reporte y el color como ``#RRGGBB``.
+
+    Raises:
+        ValueError: si un fondo translúcido no declara su base, o si la base no es opaca.
+    """
+    if isinstance(fondo, tuple):
+        tenue, base = fondo
+        if len(colores_modo[base]) != LARGO_OPACO:
+            raise ValueError(f"Fondo inválido en el par: la base {base} no es opaca")
+        return f"{tenue} sobre {base}", componer_sobre(colores_modo[tenue], colores_modo[base])
+    if len(colores_modo[fondo]) != LARGO_OPACO:
+        raise ValueError(f"Fondo inválido en el par: {fondo} es translúcido y no declara su base")
+    return fondo, colores_modo[fondo]
 
 
 def calcular_luminancia(color_hex: str) -> float:
@@ -144,12 +205,13 @@ def evaluar_pares(colores: dict[str, dict[str, str]]) -> list[ResultadoPar]:
 
     Raises:
         KeyError: si un par nombra un rol que el modo no declara.
+        ValueError: si un fondo translúcido no declara una base opaca.
     """
     resultados = []
     for modo in MODOS:
-        for rol_frente, rol_fondo, minimo, uso in PARES:
+        for rol_frente, fondo_par, minimo, uso in PARES:
             frente = colores[modo][rol_frente]
-            fondo = colores[modo][rol_fondo]
+            rol_fondo, fondo = resolver_fondo(colores[modo], fondo_par)
             resultados.append(
                 ResultadoPar(
                     modo=modo,

@@ -14,8 +14,10 @@ from herramientas.medir_contraste import (
     PARES,
     armar_reporte,
     calcular_razon_contraste,
+    componer_sobre,
     evaluar_pares,
     leer_colores,
+    resolver_fondo,
 )
 
 # Contraste
@@ -67,6 +69,39 @@ def test_un_color_mal_escrito_se_rechaza(tmp_path):
     ruta.write_text(json.dumps(tokens), encoding="utf-8")
     with pytest.raises(ValueError, match=r"color\.oscuro\.tinta"):
         leer_colores(ruta)
+
+
+@pytest.mark.parametrize("valor", ["#GGHHII", "#2952B81", "#2952B8XY"])
+def test_un_hex_con_digitos_invalidos_se_rechaza(tmp_path, valor):
+    tokens = json.loads(RUTA_TOKENS.read_text(encoding="utf-8"))
+    tokens["color"]["claro"]["chip"]["$value"] = valor
+    ruta = tmp_path / "tokens.json"
+    ruta.write_text(json.dumps(tokens), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"color\.claro\.chip"):
+        leer_colores(ruta)
+
+
+@pytest.mark.parametrize(
+    ("tenue", "base", "esperado"),
+    [
+        ("#00000080", "#FFFFFF", "#7F7F7F"),
+        ("#2952B800", "#F3F4F6", "#F3F4F6"),
+        ("#2952B8FF", "#FFFFFF", "#2952B8"),
+    ],
+)
+def test_un_tenue_se_compone_sobre_su_base(tenue, base, esperado):
+    assert componer_sobre(tenue, base) == esperado
+
+
+def test_un_fondo_tenue_se_mide_compuesto_y_sin_base_se_rechaza():
+    colores = {"lienzo": "#F3F4F6", "principalTenue": "#2952B81A"}
+    nombre, color = resolver_fondo(colores, ("principalTenue", "lienzo"))
+    assert (nombre, color) == (
+        "principalTenue sobre lienzo",
+        componer_sobre("#2952B81A", "#F3F4F6"),
+    )
+    with pytest.raises(ValueError, match="no declara su base"):
+        resolver_fondo(colores, "principalTenue")
 
 
 # Tema de Power BI

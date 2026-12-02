@@ -24,6 +24,17 @@ Resultado: **cumple**.
 | claro | `falla` | `panel` | #B83A28 sobre #FFFFFF | 5.72 | 3.0 | AA | semáforo: FRENA y fuera de SLA |
 | claro | `filtroBorde` | `panel` | #848D9A sobre #FFFFFF | 3.36 | 3.0 | AA | borde de los chips de filtro y series en gris |
 | claro | `filtroBorde` | `lienzo` | #848D9A sobre #F3F4F6 | 3.05 | 3.0 | AA | borde de los chips de filtro sobre el lienzo |
+| claro | `tintaSuave` | `chip` | #59616E sobre #F3F4F6 | 5.68 | 4.5 | AA | leyendas en chip y notas del panel de ayuda |
+| claro | `tinta` | `panelAlto` | #1C2128 sobre #FFFFFF | 16.18 | 4.5 | AA | cifras del tooltip y del panel de ayuda |
+| claro | `tintaSuave` | `panelAlto` | #59616E sobre #FFFFFF | 6.25 | 4.5 | AA | textos del tooltip y del panel de ayuda |
+| claro | `sobrePrincipal` | `principal` | #FFFFFF sobre #2952B8 | 7.02 | 4.5 | AA | botón de ayuda, contador y marcadores |
+| claro | `tinta` | `principalTenue sobre lienzo` | #1C2128 sobre #DEE3F0 | 12.60 | 4.5 | AA | valor del chip de filtro activo |
+| claro | `tintaSuave` | `principalTenue sobre lienzo` | #59616E sobre #DEE3F0 | 4.87 | 4.5 | AA | etiqueta del chip activo |
+| claro | `principal` | `lienzo` | #2952B8 sobre #F3F4F6 | 6.37 | 4.5 | AA | botón Limpiar sobre el lienzo |
+| claro | `principal` | `principalTenue sobre panel` | #2952B8 sobre #E9EDF8 | 5.99 | 3.0 | AA | ícono de las tarjetas-historia |
+| claro | `aviso` | `panel` | #946000 sobre #FFFFFF | 5.34 | 4.5 | AA | insignias D1 y D4, que son texto |
+| claro | `bien` | `panel` | #1C7355 sobre #FFFFFF | 5.78 | 4.5 | AA | variación de una tarjeta que mejora |
+| claro | `falla` | `panel` | #B83A28 sobre #FFFFFF | 5.72 | 4.5 | AA | variación de una tarjeta que empeora |
 | oscuro | `tinta` | `lienzo` | #E8ECF1 sobre #11151B | 15.43 | 4.5 | AA | texto sobre el lienzo |
 | oscuro | `tinta` | `panel` | #E8ECF1 sobre #1A2028 | 13.82 | 4.5 | AA | texto de visuales y tablas |
 | oscuro | `tintaSuave` | `panel` | #9AA3B0 sobre #1A2028 | 6.43 | 4.5 | AA | etiquetas, ejes y etiqueta de filtros |
@@ -40,3 +51,14 @@ Resultado: **cumple**.
 | oscuro | `falla` | `panel` | #FF7B66 sobre #1A2028 | 6.46 | 3.0 | AA | semáforo: FRENA y fuera de SLA |
 | oscuro | `filtroBorde` | `panel` | #68737F sobre #1A2028 | 3.39 | 3.0 | AA | borde de los chips de filtro y series en gris |
 | oscuro | `filtroBorde` | `lienzo` | #68737F sobre #11151B | 3.79 | 3.0 | AA | borde de los chips de filtro sobre el lienzo |
+| oscuro | `tintaSuave` | `chip` | #9AA3B0 sobre #232A34 | 5.67 | 4.5 | AA | leyendas en chip y notas del panel de ayuda |
+| oscuro | `tinta` | `panelAlto` | #E8ECF1 sobre #232A34 | 12.19 | 4.5 | AA | cifras del tooltip y del panel de ayuda |
+| oscuro | `tintaSuave` | `panelAlto` | #9AA3B0 sobre #232A34 | 5.67 | 4.5 | AA | textos del tooltip y del panel de ayuda |
+| oscuro | `sobrePrincipal` | `principal` | #0B0E13 sobre #6FA3FF | 7.69 | 4.5 | AA | botón de ayuda, contador y marcadores |
+| oscuro | `tinta` | `principalTenue sobre lienzo` | #E8ECF1 sobre #1E293B | 12.33 | 4.5 | AA | valor del chip de filtro activo |
+| oscuro | `tintaSuave` | `principalTenue sobre lienzo` | #9AA3B0 sobre #1E293B | 5.74 | 4.5 | AA | etiqueta del chip activo |
+| oscuro | `principal` | `lienzo` | #6FA3FF sobre #11151B | 7.29 | 4.5 | AA | botón Limpiar sobre el lienzo |
+| oscuro | `principal` | `principalTenue sobre panel` | #6FA3FF sobre #263246 | 5.14 | 3.0 | AA | ícono de las tarjetas-historia |
+| oscuro | `aviso` | `panel` | #E2B04B sobre #1A2028 | 8.23 | 4.5 | AA | insignias D1 y D4, que son texto |
+| oscuro | `bien` | `panel` | #43B98E sobre #1A2028 | 6.69 | 4.5 | AA | variación de una tarjeta que mejora |
+| oscuro | `falla` | `panel` | #FF7B66 sobre #1A2028 | 6.46 | 4.5 | AA | variación de una tarjeta que empeora |
