@@ -1,0 +1,269 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1929.6566407980595,
+            "y": 202.30961048201897
+          },
+          "nodeIndex": "CalidadCuarentena",
+          "nodeLineageTag": "6ad672ee-bdfa-405c-b6a4-a60ddb66e784",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1643.0598558273996,
+            "y": 202.20081448019056
+          },
+          "nodeIndex": "CalidadLote",
+          "nodeLineageTag": "23020a85-8f14-4324-80b2-c1b9f2e9a969",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1393.283209643748,
+            "y": 555.87503635023972
+          },
+          "nodeIndex": "CalidadRegla",
+          "nodeLineageTag": "55ab3016-9573-48e6-9ea3-5b2147fddad5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1109.2832096437478,
+            "y": -46.437898915763981
+          },
+          "nodeIndex": "Canal",
+          "nodeLineageTag": "f79a2242-f808-4206-b7f1-8ccd592f3a2b",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 691.15770387777593,
+            "y": 932.187164515177
+          },
+          "nodeIndex": "Categoria",
+          "nodeLineageTag": "d59e41db-5d63-4cf8-805f-14b564bf3b3f",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2163.6566407980595,
+            "y": 479.09358225758842
+          },
+          "nodeIndex": "CifraControl",
+          "nodeLineageTag": "deb493ce-e259-466b-bf9b-57e352b7c15d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 319.3926787007299,
+            "y": -50
+          },
+          "nodeIndex": "Estado",
+          "nodeLineageTag": "5d1d3756-4342-4792-b252-e824c6b876d7",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 538.44035631993643,
+            "y": 179.00607634133985
+          },
+          "nodeIndex": "Fecha",
+          "nodeLineageTag": "f1dc21e3-616b-4091-a9be-8eb175009f27",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2447.6566407980595,
+            "y": 479.09358225758842
+          },
+          "nodeIndex": "FechaCorte",
+          "nodeLineageTag": "debcb404-a7ee-44db-8d30-49fd608b3f63",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 297.50178680799741,
+            "y": 531.88211402580316
+          },
+          "nodeIndex": "Grupo",
+          "nodeLineageTag": "0c9b7057-8eb9-4d99-a0e1-5d3cb637034f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 824.49442708660592,
+            "y": -21.328136815031939
+          },
+          "nodeIndex": "GrupoOrigen",
+          "nodeLineageTag": "9a5966e4-29cb-478b-b4c5-749c1eb3e3b8",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 691.11646924871889,
+            "y": 530.05717268498574
+          },
+          "nodeIndex": "Incidente",
+          "nodeLineageTag": "7882f1b4-98bd-440c-b191-6e81eeb8eb39",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2731.6566407980595,
+            "y": 527.09358225758842
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "41433439-3085-44ba-acf4-5427adc65cfa",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3015.6566407980595,
+            "y": 515.09358225758842
+          },
+          "nodeIndex": "Modo",
+          "nodeLineageTag": "9498692a-6679-4a7f-8686-b62a3a688fea",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3299.6566407980595,
+            "y": 515.09358225758842
+          },
+          "nodeIndex": "Periodo",
+          "nodeLineageTag": "a0f78f4d-a035-45d7-bd54-745c4850f2df",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 978.19429157610557,
+            "y": 789.60858846732083
+          },
+          "nodeIndex": "Prioridad",
+          "nodeLineageTag": "de9cc8a9-3c71-48fa-ad04-72f4d817fc74",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1730.9876006900156,
+            "y": 555.98635003498612
+          },
+          "nodeIndex": "Regla",
+          "nodeLineageTag": "43eba3bf-28de-4909-af12-ed670114476d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 178.96097721243018
+          },
+          "nodeIndex": "Transicion",
+          "nodeLineageTag": "2eeef8e5-309d-46bc-93b5-8f5fb37a6f1b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 978.22756522902773,
+            "y": 525.54160465833547
+          },
+          "nodeIndex": "Ubicacion",
+          "nodeLineageTag": "c104f411-c424-46e1-b9ee-636bf4a3132f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

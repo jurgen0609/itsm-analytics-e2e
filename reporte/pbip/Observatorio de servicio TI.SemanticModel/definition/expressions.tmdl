@@ -7,6 +7,7 @@ expression Base = "itsm_dw" meta [IsParameterQuery=true, Type="Text", IsParamete
 	lineageTag: a41ca81b-a413-4029-8373-270d184d35b1
 
 	annotation PBI_ResultType = Text
+
 expression RangeStart = #datetime(2016, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
 	lineageTag: 5558e9a5-11ee-448a-99ce-5b5742aab262
 

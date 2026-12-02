@@ -121,3 +121,4 @@ table Fecha
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

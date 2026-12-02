@@ -13,7 +13,7 @@ table FechaCorte
 
 	partition FechaCorte = calculated
 		mode: import
-		source =
-				SELECTCOLUMNS( Fecha, "FechaCorte", Fecha[Fecha] )
+		source = SELECTCOLUMNS( Fecha, "FechaCorte", Fecha[Fecha] )
 
 	annotation PBI_Id = 8130c87b0ab341af8a2fe421cc5ca8a5
+

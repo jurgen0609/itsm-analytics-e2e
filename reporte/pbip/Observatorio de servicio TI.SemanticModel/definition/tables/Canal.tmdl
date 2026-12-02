@@ -3,8 +3,8 @@ table Canal
 
 	column IdCanal
 		dataType: int64
-		isKey
 		isHidden
+		isKey
 		formatString: 0
 		lineageTag: 23528f33-8d69-41a9-ac90-209bd23ddd22
 		summarizeBy: none
@@ -34,3 +34,4 @@ table Canal
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

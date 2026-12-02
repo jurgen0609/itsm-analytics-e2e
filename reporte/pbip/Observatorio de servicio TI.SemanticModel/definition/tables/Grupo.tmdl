@@ -3,8 +3,8 @@ table Grupo
 
 	column IdGrupo
 		dataType: int64
-		isKey
 		isHidden
+		isKey
 		formatString: 0
 		lineageTag: 734e5fc3-16a5-4f9d-995a-41f145e2b7e7
 		summarizeBy: none
@@ -42,3 +42,4 @@ table Grupo
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

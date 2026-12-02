@@ -3,8 +3,8 @@ table Ubicacion
 
 	column IdUbicacion
 		dataType: int64
-		isKey
 		isHidden
+		isKey
 		formatString: 0
 		lineageTag: 18491f48-8081-46e9-a12c-c51ef1536267
 		summarizeBy: none
@@ -42,3 +42,4 @@ table Ubicacion
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

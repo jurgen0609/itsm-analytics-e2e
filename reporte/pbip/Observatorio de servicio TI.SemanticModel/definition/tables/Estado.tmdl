@@ -3,8 +3,8 @@ table Estado
 
 	column IdEstado
 		dataType: int64
-		isKey
 		isHidden
+		isKey
 		formatString: 0
 		lineageTag: 8305dc5a-4a6c-4e0e-b8dc-95fac2e12bd5
 		summarizeBy: none
@@ -51,3 +51,4 @@ table Estado
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

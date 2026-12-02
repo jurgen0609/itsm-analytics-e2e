@@ -1,6 +1,24 @@
 table Transicion
 	lineageTag: 2eeef8e5-309d-46bc-93b5-8f5fb37a6f1b
 
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 12
+		incrementalGranularity: day
+		incrementalPeriods: 14
+		incrementalPeriodsOffset: -1
+		sourceExpression =
+			let
+			    Fuente = Sql.Database(Servidor, Base),
+			    TablaOrigen = Fuente{[Schema = "gold", Item = "hecho_transicion"]}[Data],
+			    // El filtro se pliega a SQL y usa el índice sobre FechaEvento (ADR 0012).
+			    FilasDelRango = Table.SelectRows(
+			        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
+			    )
+			in
+			    FilasDelRango
+
 	column IdEvento
 		dataType: int64
 		isHidden
@@ -147,24 +165,6 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
-	refreshPolicy
-		policyType: basic
-		rollingWindowGranularity: year
-		rollingWindowPeriods: 12
-		incrementalGranularity: day
-		incrementalPeriods: 14
-		incrementalPeriodsOffset: -1
-		sourceExpression =
-				let
-				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "hecho_transicion"]}[Data],
-				    // El filtro se pliega a SQL y usa el índice sobre FechaEvento (ADR 0012).
-				    FilasDelRango = Table.SelectRows(
-				        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
-				    )
-				in
-				    FilasDelRango
-
 	partition Transicion = m
 		mode: import
 		source =
@@ -184,3 +184,4 @@ table Transicion
 				    FilasDelRango
 
 	annotation PBI_ResultType = Table
+

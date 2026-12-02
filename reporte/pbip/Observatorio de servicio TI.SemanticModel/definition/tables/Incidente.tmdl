@@ -248,3 +248,4 @@ table Incidente
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+

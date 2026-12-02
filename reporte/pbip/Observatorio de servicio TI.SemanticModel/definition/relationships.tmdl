@@ -72,3 +72,4 @@ relationship 79d5aa0a-5609-4cd7-897b-e0828ddb8aaf
 relationship 3bd20fcb-78b7-41a9-912a-a932f71eddfb
 	fromColumn: CalidadCuarentena.IdRegla
 	toColumn: Regla.IdRegla
+
