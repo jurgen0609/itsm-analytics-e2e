@@ -208,6 +208,13 @@
                   "Value": "'ComoLeerCerrarP1'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cerrar la ayuda'"
+                }
+              }
             }
           }
         }
