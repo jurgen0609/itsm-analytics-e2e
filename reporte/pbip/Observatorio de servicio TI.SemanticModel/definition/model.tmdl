@@ -1,0 +1,33 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-PE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["Fecha", "Prioridad", "Categoria", "Grupo", "GrupoOrigen", "Ubicacion", "Canal", "Estado", "Incidente", "Transicion", "CalidadLote", "CalidadRegla", "CalidadCuarentena", "Regla", "CifraControl", "Medidas", "Servidor", "Base"]
+
+ref table Fecha
+ref table Prioridad
+ref table Categoria
+ref table Grupo
+ref table GrupoOrigen
+ref table Ubicacion
+ref table Canal
+ref table Estado
+ref table Incidente
+ref table Transicion
+ref table CalidadLote
+ref table CalidadRegla
+ref table CalidadCuarentena
+ref table Regla
+ref table CifraControl
+ref table FechaCorte
+ref table Periodo
+ref table Modo
+ref table Medidas

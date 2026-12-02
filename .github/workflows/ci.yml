@@ -1,5 +1,6 @@
 # Propósito : protege el pipeline en cada cambio: estilo, pruebas, simulación con sus reglas y cifra
-#             de control, secretos y documentación, con el veredicto GO o NO-GO de gate_qa.
+#             de control, secretos, documentación y el PBIP contra sus esquemas, con el veredicto
+#             GO o NO-GO de gate_qa.
 # Entradas  : el repo; la fuente UCI 498 (descargada o desde la caché); credenciales aleatorias
 #             de cada corrida, enmascaradas en el log.
 # Salidas   : un resultado-<capa>.json por capa (artefactos qa-<job>) y el reporte del gate en el

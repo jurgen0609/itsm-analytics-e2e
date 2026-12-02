@@ -1,0 +1,44 @@
+table Ubicacion
+	lineageTag: c104f411-c424-46e1-b9ee-636bf4a3132f
+
+	column IdUbicacion
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 18491f48-8081-46e9-a12c-c51ef1536267
+		summarizeBy: none
+		sourceColumn: IdUbicacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreUbicacion
+		dataType: string
+		lineageTag: bcdf7069-c6ca-4128-b28f-9216a591bc66
+		summarizeBy: none
+		sourceColumn: NombreUbicacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsSinDato
+		dataType: boolean
+		lineageTag: 8dee52aa-87d9-4fed-be01-3d4d19248fca
+		summarizeBy: none
+		sourceColumn: EsSinDato
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ubicacion = m
+		mode: import
+		source =
+				// Propósito : importa dim_ubicacion a la tabla Ubicacion del modelo.
+				// Entradas  : gold.dim_ubicacion; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Ubicacion del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_ubicacion"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

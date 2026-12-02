@@ -56,13 +56,14 @@ Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
    etiqueta "Filtros", contador y "Limpiar". Tokens: `rielMarca` nuevo (la marca blanca al 10 % del
    canvas, hecha sólida) y `filtroBorde` claro pasa de #868F9C a #848D9A, única excepción a "sin
    cambiar los existentes": contra el lienzo daba 2,97 y el mínimo es 3.
-8. **Prototipo de 6 páginas hecho (2026-12-01), pendiente de firma**:
-   https://claude.ai/artifact/LBKxse9H3z6k5P1UNyn3Lz (versión 2). `prototipo.html` con los módulos
+8. **Prototipo de 6 páginas firmado por Jurgen el 2026-12-01, tal cual y con las 4 decisiones de
+   abajo**: https://claude.ai/artifact/LBKxse9H3z6k5P1UNyn3Lz (versión 2). Cierra el checkpoint de
+   T7 (pasos 1 a 3). `prototipo.html` con los módulos
    `prototipo/comun.js`, `paginas.js`, `paginas-detalle.js` y `principal.js` (ESLint con su
    `eslint.config.mjs` de navegador). Sobre el chrome SVG va solo lo que pinta el BI, en las zonas de
    `zonas.json`. Resumen y SLA siguen el canvas; Backlog, Flujo, Tiempo en espera y Calidad aplican la
    tabla "Historia por página" con cifras de D4. Con "Todo el registro" las curvas pasan a la serie
-   mensual y aparece la insignia D4 (corta, "D4", en las tarjetas). Decisiones a validar en la firma:
+   mensual y aparece la insignia D4 (corta, "D4", en las tarjetas). Decisiones aprobadas en la firma:
    - **Anatomía en horas promedio, no medianas**: la mediana por incidente es 0 h en espera y en
      resuelto previo (la mayoría nunca espera); el promedio por clase suma el MTTR (24,6 + 34,3 +
      33,1 + 0,8 = 92,7 h) y cuadra con la composición.

@@ -28,6 +28,8 @@ pipeline = [
 desarrollo = [
     {include-group = "ejecucion"},
     {include-group = "pipeline"},
+    # La capa reporte del gate valida el PBIP contra los esquemas JSON que publica Microsoft.
+    "jsonschema==4.26.0",
     "pytest==9.2.0",
     "ruff==0.17.6",
     "sqlfluff==4.5.0",

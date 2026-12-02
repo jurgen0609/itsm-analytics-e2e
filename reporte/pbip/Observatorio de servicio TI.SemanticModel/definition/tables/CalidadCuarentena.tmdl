@@ -1,0 +1,112 @@
+table CalidadCuarentena
+	lineageTag: 6ad672ee-bdfa-405c-b6a4-a60ddb66e784
+
+	column IdEvento
+		dataType: int64
+		formatString: 0
+		lineageTag: b28855db-f8cf-43b0-b35a-296ecab3fc2c
+		summarizeBy: none
+		sourceColumn: IdEvento
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdRegla
+		dataType: string
+		isHidden
+		lineageTag: 28189dc6-be88-4351-b6b0-38bd6bd47e1c
+		summarizeBy: none
+		sourceColumn: IdRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreRegla
+		dataType: string
+		lineageTag: 501cdd8c-54df-4653-ae39-921b2ffac5e1
+		summarizeBy: none
+		sourceColumn: NombreRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdLote
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e67acb66-8af0-407b-b7b6-afe7f300e631
+		summarizeBy: none
+		sourceColumn: IdLote
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdLoteLlegada
+		dataType: int64
+		formatString: 0
+		lineageTag: 17845c2a-c6c6-41f4-b7bf-2940c630bfc6
+		summarizeBy: none
+		sourceColumn: IdLoteLlegada
+
+		annotation SummarizationSetBy = Automatic
+
+	column NumeroIncidente
+		dataType: string
+		lineageTag: cadab2ab-6897-497f-9f70-a8b3c43c603f
+		summarizeBy: none
+		sourceColumn: NumeroIncidente
+
+		annotation SummarizationSetBy = Automatic
+
+	column NumeroModificacion
+		dataType: string
+		lineageTag: 2a7f121d-0b00-47b4-ab5b-7c6c062fcdea
+		summarizeBy: none
+		sourceColumn: NumeroModificacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreEstado
+		dataType: string
+		lineageTag: 1d12485c-5a89-45a3-b074-3969adc1bbc8
+		summarizeBy: none
+		sourceColumn: NombreEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Motivo
+		dataType: string
+		lineageTag: 2b0fd075-0312-4a49-9fc6-f1696caeb96c
+		summarizeBy: none
+		sourceColumn: Motivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaRegistroUtc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 349e261a-9261-4911-a457-bfb00a89041b
+		summarizeBy: none
+		sourceColumn: FechaRegistroUtc
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaActualizacion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4b7564cb-c726-455b-8634-9928bc19720d
+		summarizeBy: none
+		sourceColumn: FechaActualizacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CalidadCuarentena = m
+		mode: import
+		source =
+				// Propósito : importa vw_calidad_cuarentena a la tabla CalidadCuarentena del modelo.
+				// Entradas  : gold.vw_calidad_cuarentena; servidor y base en Servidor y Base.
+				// Salidas   : la tabla CalidadCuarentena del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_cuarentena"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

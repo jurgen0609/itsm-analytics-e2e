@@ -1,0 +1,52 @@
+table Categoria
+	lineageTag: d59e41db-5d63-4cf8-805f-14b564bf3b3f
+
+	column IdCategoria
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 80028c73-91c6-4ad7-b169-35d2f23d5d29
+		summarizeBy: none
+		sourceColumn: IdCategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreCategoria
+		dataType: string
+		lineageTag: 0c46800e-bf30-4819-9b96-b80790f8eb59
+		summarizeBy: none
+		sourceColumn: NombreCategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreSubcategoria
+		dataType: string
+		lineageTag: 2cd218bc-235e-4782-adc8-db266ad6c08e
+		summarizeBy: none
+		sourceColumn: NombreSubcategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsSinDato
+		dataType: boolean
+		lineageTag: f8f5798f-cdb5-4d57-acfe-6ce67ef05480
+		summarizeBy: none
+		sourceColumn: EsSinDato
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Categoria = m
+		mode: import
+		source =
+				// Propósito : importa dim_categoria a la tabla Categoria del modelo.
+				// Entradas  : gold.dim_categoria; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Categoria del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_categoria"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

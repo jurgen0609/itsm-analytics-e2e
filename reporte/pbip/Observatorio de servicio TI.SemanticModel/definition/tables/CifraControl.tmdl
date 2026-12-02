@@ -1,0 +1,57 @@
+table CifraControl
+	lineageTag: deb493ce-e259-466b-bf9b-57e352b7c15d
+
+	column CodigoCifra
+		dataType: string
+		lineageTag: 0a1d49a9-e295-4d3b-8b64-5e4bbb32ee6a
+		summarizeBy: none
+		sourceColumn: CodigoCifra
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreCifra
+		dataType: string
+		lineageTag: 86dbeaea-c6b9-47ac-9bb1-aba3cc3b9185
+		summarizeBy: none
+		sourceColumn: NombreCifra
+
+		annotation SummarizationSetBy = Automatic
+
+	column ValorEsperado
+		dataType: double
+		lineageTag: c1ab656c-927e-4189-8a38-83f78a21379c
+		summarizeBy: none
+		sourceColumn: ValorEsperado
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelojDesde
+		dataType: dateTime
+		lineageTag: e0ca37bb-c35a-425e-94fd-3c10c29c084a
+		summarizeBy: none
+		sourceColumn: RelojDesde
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origen
+		dataType: string
+		lineageTag: 3183edca-654b-4f96-a77e-28c52624e9f3
+		summarizeBy: none
+		sourceColumn: Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CifraControl = m
+		mode: import
+		source =
+				// Propósito : importa cifra_control a la tabla CifraControl del modelo.
+				// Entradas  : cfg.cifra_control; servidor y base en Servidor y Base.
+				// Salidas   : la tabla CifraControl del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "cfg", Item = "cifra_control"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,406 @@
+{
+  "reporte": "Observatorio de servicio TI",
+  "salidaDir": "reporte/pbip",
+  "columnasDe": "reporte/modelo/columnas.json",
+  "layoutDe": "reporte/diseno/chrome/claro",
+  "temaBase": {
+    "nombre": "observatorio-claro",
+    "archivo": "reporte/diseno/tema-claro.json"
+  },
+  "cultura": "es-PE",
+  "culturaConsulta": "es-PE",
+  "lienzo": {
+    "w": 1920,
+    "h": 1080
+  },
+  "parametros": {
+    "Servidor": "localhost,14330",
+    "Base": "itsm_dw"
+  },
+  "conexion": {
+    "servidor": "Servidor",
+    "base": "Base"
+  },
+  "tablas": [
+    {
+      "nombre": "Fecha",
+      "tablaOrigen": "dim_fecha",
+      "esquema": "gold",
+      "tablaDeFechas": true,
+      "columnaClave": "Fecha",
+      "ocultar": [
+        "IdFecha"
+      ],
+      "formatos": {
+        "Fecha": "Short Date",
+        "PrimerDiaMes": "Short Date"
+      }
+    },
+    {
+      "nombre": "Prioridad",
+      "tablaOrigen": "dim_prioridad",
+      "esquema": "gold",
+      "clavePrimaria": "IdPrioridad",
+      "ocultar": [
+        "IdPrioridad"
+      ]
+    },
+    {
+      "nombre": "Categoria",
+      "tablaOrigen": "dim_categoria",
+      "esquema": "gold",
+      "clavePrimaria": "IdCategoria",
+      "ocultar": [
+        "IdCategoria"
+      ]
+    },
+    {
+      "nombre": "Grupo",
+      "tablaOrigen": "dim_grupo",
+      "esquema": "gold",
+      "clavePrimaria": "IdGrupo",
+      "ocultar": [
+        "IdGrupo"
+      ]
+    },
+    {
+      "nombre": "GrupoOrigen",
+      "tablaOrigen": "dim_grupo",
+      "esquema": "gold",
+      "clavePrimaria": "IdGrupo",
+      "ocultar": [
+        "IdGrupo"
+      ]
+    },
+    {
+      "nombre": "Ubicacion",
+      "tablaOrigen": "dim_ubicacion",
+      "esquema": "gold",
+      "clavePrimaria": "IdUbicacion",
+      "ocultar": [
+        "IdUbicacion"
+      ]
+    },
+    {
+      "nombre": "Canal",
+      "tablaOrigen": "dim_canal",
+      "esquema": "gold",
+      "clavePrimaria": "IdCanal",
+      "ocultar": [
+        "IdCanal"
+      ]
+    },
+    {
+      "nombre": "Estado",
+      "tablaOrigen": "dim_estado",
+      "esquema": "gold",
+      "clavePrimaria": "IdEstado",
+      "ocultar": [
+        "IdEstado"
+      ]
+    },
+    {
+      "nombre": "Incidente",
+      "tablaOrigen": "hecho_incidente",
+      "esquema": "gold",
+      "sumarizarNinguno": true,
+      "ocultar": [
+        "IdFechaApertura",
+        "IdFechaResolucion",
+        "IdFechaCierre",
+        "IdPrioridad",
+        "IdCategoria",
+        "IdGrupo",
+        "IdUbicacion",
+        "IdCanal",
+        "IdEstado"
+      ],
+      "formatos": {
+        "FechaApertura": "General Date",
+        "FechaResolucion": "General Date",
+        "FechaCierre": "General Date",
+        "FechaPublicacion": "General Date"
+      }
+    },
+    {
+      "nombre": "Transicion",
+      "tablaOrigen": "hecho_transicion",
+      "esquema": "gold",
+      "sumarizarNinguno": true,
+      "ocultar": [
+        "IdEvento",
+        "IdFechaEvento",
+        "IdEstado",
+        "IdEstadoAnterior",
+        "IdGrupo",
+        "IdGrupoAnterior",
+        "IdLotePublicacion"
+      ],
+      "formatos": {
+        "FechaEvento": "General Date",
+        "FechaPublicacion": "General Date"
+      }
+    },
+    {
+      "nombre": "CalidadLote",
+      "tablaOrigen": "vw_calidad_lote",
+      "esquema": "gold",
+      "sumarizarNinguno": true,
+      "clavePrimaria": "IdLote",
+      "formatos": {
+        "RelojApi": "General Date",
+        "VentanaDesde": "General Date",
+        "VentanaHasta": "General Date",
+        "FechaInicioUtc": "General Date",
+        "FechaFinUtc": "General Date"
+      }
+    },
+    {
+      "nombre": "CalidadRegla",
+      "tablaOrigen": "vw_calidad_regla",
+      "esquema": "gold",
+      "sumarizarNinguno": true,
+      "formatos": {
+        "FechaEvaluacionUtc": "General Date"
+      },
+      "ocultar": [
+        "IdLote",
+        "IdRegla"
+      ]
+    },
+    {
+      "nombre": "CalidadCuarentena",
+      "tablaOrigen": "vw_calidad_cuarentena",
+      "esquema": "gold",
+      "sumarizarNinguno": true,
+      "formatos": {
+        "FechaRegistroUtc": "General Date",
+        "FechaActualizacion": "General Date"
+      },
+      "ocultar": [
+        "IdLote",
+        "IdRegla"
+      ]
+    },
+    {
+      "nombre": "Regla",
+      "tablaOrigen": "regla",
+      "esquema": "cfg",
+      "clavePrimaria": "IdRegla",
+      "sumarizarNinguno": true
+    },
+    {
+      "nombre": "CifraControl",
+      "tablaOrigen": "cifra_control",
+      "esquema": "cfg",
+      "sumarizarNinguno": true
+    }
+  ],
+  "relaciones": [
+    {
+      "desde": "Incidente.IdFechaApertura",
+      "hasta": "Fecha.IdFecha"
+    },
+    {
+      "desde": "Incidente.IdFechaResolucion",
+      "hasta": "Fecha.IdFecha",
+      "activa": false
+    },
+    {
+      "desde": "Incidente.IdFechaCierre",
+      "hasta": "Fecha.IdFecha",
+      "activa": false
+    },
+    {
+      "desde": "Incidente.IdPrioridad",
+      "hasta": "Prioridad.IdPrioridad"
+    },
+    {
+      "desde": "Incidente.IdCategoria",
+      "hasta": "Categoria.IdCategoria"
+    },
+    {
+      "desde": "Incidente.IdGrupo",
+      "hasta": "Grupo.IdGrupo"
+    },
+    {
+      "desde": "Incidente.IdUbicacion",
+      "hasta": "Ubicacion.IdUbicacion"
+    },
+    {
+      "desde": "Incidente.IdCanal",
+      "hasta": "Canal.IdCanal"
+    },
+    {
+      "desde": "Incidente.IdEstado",
+      "hasta": "Estado.IdEstado"
+    },
+    {
+      "desde": "Transicion.IdFechaEvento",
+      "hasta": "Fecha.IdFecha"
+    },
+    {
+      "desde": "Transicion.IdGrupo",
+      "hasta": "Grupo.IdGrupo"
+    },
+    {
+      "desde": "Transicion.IdGrupoAnterior",
+      "hasta": "GrupoOrigen.IdGrupo"
+    },
+    {
+      "desde": "Transicion.IdEstado",
+      "hasta": "Estado.IdEstado"
+    },
+    {
+      "desde": "Transicion.IdEstadoAnterior",
+      "hasta": "Estado.IdEstado",
+      "activa": false
+    },
+    {
+      "desde": "CalidadRegla.IdLote",
+      "hasta": "CalidadLote.IdLote"
+    },
+    {
+      "desde": "CalidadRegla.IdRegla",
+      "hasta": "Regla.IdRegla"
+    },
+    {
+      "desde": "CalidadCuarentena.IdLote",
+      "hasta": "CalidadLote.IdLote"
+    },
+    {
+      "desde": "CalidadCuarentena.IdRegla",
+      "hasta": "Regla.IdRegla"
+    }
+  ],
+  "medidas": [],
+  "paginas": [
+    {
+      "id": "p1",
+      "displayName": "Resumen",
+      "fondo": "p1-claro.svg",
+      "slicers": [
+        {
+          "tabla": "Periodo",
+          "columna": "NombrePeriodo"
+        },
+        {
+          "tabla": "Prioridad",
+          "columna": "NombrePrioridad"
+        },
+        {
+          "tabla": "Grupo",
+          "columna": "NombreGrupo"
+        },
+        {
+          "tabla": "Canal",
+          "columna": "NombreCanal"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "displayName": "SLA y resolución",
+      "fondo": "p2-claro.svg",
+      "slicers": [
+        {
+          "tabla": "Periodo",
+          "columna": "NombrePeriodo"
+        },
+        {
+          "tabla": "Prioridad",
+          "columna": "NombrePrioridad"
+        },
+        {
+          "tabla": "Grupo",
+          "columna": "NombreGrupo"
+        },
+        {
+          "tabla": "Categoria",
+          "columna": "NombreCategoria"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "displayName": "Backlog",
+      "fondo": "p3-claro.svg",
+      "slicers": [
+        {
+          "tabla": "FechaCorte",
+          "columna": "FechaCorte",
+          "orden": "Descending"
+        },
+        {
+          "tabla": "Prioridad",
+          "columna": "NombrePrioridad"
+        },
+        {
+          "tabla": "Grupo",
+          "columna": "NombreGrupo"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "displayName": "Flujo",
+      "fondo": "p4-claro.svg",
+      "slicers": [
+        {
+          "tabla": "Periodo",
+          "columna": "NombrePeriodo"
+        },
+        {
+          "tabla": "Prioridad",
+          "columna": "NombrePrioridad"
+        },
+        {
+          "tabla": "Grupo",
+          "columna": "NombreGrupo"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "displayName": "Tiempo en espera",
+      "fondo": "p5-claro.svg",
+      "slicers": [
+        {
+          "tabla": "Periodo",
+          "columna": "NombrePeriodo"
+        },
+        {
+          "tabla": "Prioridad",
+          "columna": "NombrePrioridad"
+        },
+        {
+          "tabla": "Grupo",
+          "columna": "NombreGrupo"
+        },
+        {
+          "tabla": "Categoria",
+          "columna": "NombreCategoria"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "displayName": "Calidad de datos",
+      "fondo": "p6-claro.svg",
+      "slicers": [
+        {
+          "tabla": "Regla",
+          "columna": "Capa"
+        },
+        {
+          "tabla": "Regla",
+          "columna": "Severidad"
+        },
+        {
+          "tabla": "Regla",
+          "columna": "NombreRegla"
+        }
+      ]
+    }
+  ]
+}

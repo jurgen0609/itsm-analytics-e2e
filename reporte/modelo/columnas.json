@@ -1,0 +1,670 @@
+{
+    "_fuente":  "Introspeccion de localhost,14330 / itsm_dw el 2026-12-01 21:45",
+    "servidor":  "localhost,14330",
+    "base":  "itsm_dw",
+    "tablas":  {
+                   "gold.dim_fecha":  [
+                                          {
+                                              "nombre":  "IdFecha",
+                                              "tipoSql":  "int",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "Fecha",
+                                              "tipoSql":  "date",
+                                              "dataType":  "dateTime"
+                                          },
+                                          {
+                                              "nombre":  "Anio",
+                                              "tipoSql":  "smallint",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "Trimestre",
+                                              "tipoSql":  "tinyint",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "Mes",
+                                              "tipoSql":  "tinyint",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "NombreMes",
+                                              "tipoSql":  "nvarchar",
+                                              "dataType":  "string"
+                                          },
+                                          {
+                                              "nombre":  "PrimerDiaMes",
+                                              "tipoSql":  "date",
+                                              "dataType":  "dateTime"
+                                          },
+                                          {
+                                              "nombre":  "AnioMes",
+                                              "tipoSql":  "char",
+                                              "dataType":  "string"
+                                          },
+                                          {
+                                              "nombre":  "DiaSemana",
+                                              "tipoSql":  "tinyint",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "NombreDia",
+                                              "tipoSql":  "nvarchar",
+                                              "dataType":  "string"
+                                          },
+                                          {
+                                              "nombre":  "EsFinDeSemana",
+                                              "tipoSql":  "bit",
+                                              "dataType":  "boolean"
+                                          },
+                                          {
+                                              "nombre":  "EsPeriodoRepresentativo",
+                                              "tipoSql":  "bit",
+                                              "dataType":  "boolean"
+                                          }
+                                      ],
+                   "gold.dim_prioridad":  [
+                                              {
+                                                  "nombre":  "IdPrioridad",
+                                                  "tipoSql":  "int",
+                                                  "dataType":  "int64"
+                                              },
+                                              {
+                                                  "nombre":  "NombrePrioridad",
+                                                  "tipoSql":  "nvarchar",
+                                                  "dataType":  "string"
+                                              },
+                                              {
+                                                  "nombre":  "NivelPrioridad",
+                                                  "tipoSql":  "tinyint",
+                                                  "dataType":  "int64"
+                                              }
+                                          ],
+                   "gold.dim_categoria":  [
+                                              {
+                                                  "nombre":  "IdCategoria",
+                                                  "tipoSql":  "int",
+                                                  "dataType":  "int64"
+                                              },
+                                              {
+                                                  "nombre":  "NombreCategoria",
+                                                  "tipoSql":  "nvarchar",
+                                                  "dataType":  "string"
+                                              },
+                                              {
+                                                  "nombre":  "NombreSubcategoria",
+                                                  "tipoSql":  "nvarchar",
+                                                  "dataType":  "string"
+                                              },
+                                              {
+                                                  "nombre":  "EsSinDato",
+                                                  "tipoSql":  "bit",
+                                                  "dataType":  "boolean"
+                                              }
+                                          ],
+                   "gold.dim_grupo":  [
+                                          {
+                                              "nombre":  "IdGrupo",
+                                              "tipoSql":  "int",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "NombreGrupo",
+                                              "tipoSql":  "nvarchar",
+                                              "dataType":  "string"
+                                          },
+                                          {
+                                              "nombre":  "EsSinDato",
+                                              "tipoSql":  "bit",
+                                              "dataType":  "boolean"
+                                          }
+                                      ],
+                   "gold.dim_ubicacion":  [
+                                              {
+                                                  "nombre":  "IdUbicacion",
+                                                  "tipoSql":  "int",
+                                                  "dataType":  "int64"
+                                              },
+                                              {
+                                                  "nombre":  "NombreUbicacion",
+                                                  "tipoSql":  "nvarchar",
+                                                  "dataType":  "string"
+                                              },
+                                              {
+                                                  "nombre":  "EsSinDato",
+                                                  "tipoSql":  "bit",
+                                                  "dataType":  "boolean"
+                                              }
+                                          ],
+                   "gold.dim_canal":  [
+                                          {
+                                              "nombre":  "IdCanal",
+                                              "tipoSql":  "int",
+                                              "dataType":  "int64"
+                                          },
+                                          {
+                                              "nombre":  "NombreCanal",
+                                              "tipoSql":  "nvarchar",
+                                              "dataType":  "string"
+                                          }
+                                      ],
+                   "gold.dim_estado":  [
+                                           {
+                                               "nombre":  "IdEstado",
+                                               "tipoSql":  "int",
+                                               "dataType":  "int64"
+                                           },
+                                           {
+                                               "nombre":  "NombreEstado",
+                                               "tipoSql":  "nvarchar",
+                                               "dataType":  "string"
+                                           },
+                                           {
+                                               "nombre":  "ClaseEstado",
+                                               "tipoSql":  "varchar",
+                                               "dataType":  "string"
+                                           },
+                                           {
+                                               "nombre":  "Orden",
+                                               "tipoSql":  "tinyint",
+                                               "dataType":  "int64"
+                                           }
+                                       ],
+                   "gold.hecho_incidente":  [
+                                                {
+                                                    "nombre":  "NumeroIncidente",
+                                                    "tipoSql":  "nvarchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "FechaApertura",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "IdFechaApertura",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "FechaResolucion",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "IdFechaResolucion",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "FechaCierre",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "IdFechaCierre",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "OrigenResolucion",
+                                                    "tipoSql":  "varchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "IdPrioridad",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "Impacto",
+                                                    "tipoSql":  "nvarchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "Urgencia",
+                                                    "tipoSql":  "nvarchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "IdCategoria",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "IdGrupo",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "IdUbicacion",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "IdCanal",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "IdEstado",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "CumpleSla",
+                                                    "tipoSql":  "bit",
+                                                    "dataType":  "boolean"
+                                                },
+                                                {
+                                                    "nombre":  "CantidadReaperturas",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "CantidadReasignaciones",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "CantidadEventos",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "HorasAResolucion",
+                                                    "tipoSql":  "decimal",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "HorasEnCola",
+                                                    "tipoSql":  "decimal",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "HorasEnTrabajo",
+                                                    "tipoSql":  "decimal",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "HorasEnEspera",
+                                                    "tipoSql":  "decimal",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "HorasEnResueltoPrevio",
+                                                    "tipoSql":  "decimal",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "FechaPublicacion",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                }
+                                            ],
+                   "gold.hecho_transicion":  [
+                                                 {
+                                                     "nombre":  "IdEvento",
+                                                     "tipoSql":  "bigint",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "NumeroIncidente",
+                                                     "tipoSql":  "nvarchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "NumeroModificacion",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "OrdenEvento",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "FechaEvento",
+                                                     "tipoSql":  "datetime2",
+                                                     "dataType":  "dateTime"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdFechaEvento",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdEstado",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdEstadoAnterior",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdGrupo",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdGrupoAnterior",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "CumpleSla",
+                                                     "tipoSql":  "bit",
+                                                     "dataType":  "boolean"
+                                                 },
+                                                 {
+                                                     "nombre":  "EsCambioEstado",
+                                                     "tipoSql":  "bit",
+                                                     "dataType":  "boolean"
+                                                 },
+                                                 {
+                                                     "nombre":  "EsTraspasoGrupo",
+                                                     "tipoSql":  "bit",
+                                                     "dataType":  "boolean"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdLotePublicacion",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "HorasDesdeAnterior",
+                                                     "tipoSql":  "decimal",
+                                                     "dataType":  "double"
+                                                 },
+                                                 {
+                                                     "nombre":  "FechaPublicacion",
+                                                     "tipoSql":  "datetime2",
+                                                     "dataType":  "dateTime"
+                                                 }
+                                             ],
+                   "gold.vw_calidad_lote":  [
+                                                {
+                                                    "nombre":  "IdLote",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "Estado",
+                                                    "tipoSql":  "varchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "RelojApi",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "VentanaDesde",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "VentanaHasta",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "FechaInicioUtc",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "FechaFinUtc",
+                                                    "tipoSql":  "datetime2",
+                                                    "dataType":  "dateTime"
+                                                },
+                                                {
+                                                    "nombre":  "Mensaje",
+                                                    "tipoSql":  "nvarchar",
+                                                    "dataType":  "string"
+                                                },
+                                                {
+                                                    "nombre":  "FilasNuevas",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "FilasPublicadas",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "DuracionSegundos",
+                                                    "tipoSql":  "numeric",
+                                                    "dataType":  "double"
+                                                },
+                                                {
+                                                    "nombre":  "ReglasAvisa",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                },
+                                                {
+                                                    "nombre":  "ReglasFrena",
+                                                    "tipoSql":  "int",
+                                                    "dataType":  "int64"
+                                                }
+                                            ],
+                   "gold.vw_calidad_regla":  [
+                                                 {
+                                                     "nombre":  "IdLote",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "IdRegla",
+                                                     "tipoSql":  "char",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "NombreRegla",
+                                                     "tipoSql":  "nvarchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "Capa",
+                                                     "tipoSql":  "varchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "Severidad",
+                                                     "tipoSql":  "varchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "Unidad",
+                                                     "tipoSql":  "varchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "Valor",
+                                                     "tipoSql":  "decimal",
+                                                     "dataType":  "double"
+                                                 },
+                                                 {
+                                                     "nombre":  "Resultado",
+                                                     "tipoSql":  "varchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "UmbralAviso",
+                                                     "tipoSql":  "decimal",
+                                                     "dataType":  "double"
+                                                 },
+                                                 {
+                                                     "nombre":  "UmbralFreno",
+                                                     "tipoSql":  "decimal",
+                                                     "dataType":  "double"
+                                                 },
+                                                 {
+                                                     "nombre":  "FilasAfectadas",
+                                                     "tipoSql":  "int",
+                                                     "dataType":  "int64"
+                                                 },
+                                                 {
+                                                     "nombre":  "Detalle",
+                                                     "tipoSql":  "nvarchar",
+                                                     "dataType":  "string"
+                                                 },
+                                                 {
+                                                     "nombre":  "FechaEvaluacionUtc",
+                                                     "tipoSql":  "datetime2",
+                                                     "dataType":  "dateTime"
+                                                 }
+                                             ],
+                   "gold.vw_calidad_cuarentena":  [
+                                                      {
+                                                          "nombre":  "IdEvento",
+                                                          "tipoSql":  "bigint",
+                                                          "dataType":  "int64"
+                                                      },
+                                                      {
+                                                          "nombre":  "IdRegla",
+                                                          "tipoSql":  "char",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "NombreRegla",
+                                                          "tipoSql":  "nvarchar",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "IdLote",
+                                                          "tipoSql":  "int",
+                                                          "dataType":  "int64"
+                                                      },
+                                                      {
+                                                          "nombre":  "IdLoteLlegada",
+                                                          "tipoSql":  "int",
+                                                          "dataType":  "int64"
+                                                      },
+                                                      {
+                                                          "nombre":  "NumeroIncidente",
+                                                          "tipoSql":  "nvarchar",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "NumeroModificacion",
+                                                          "tipoSql":  "nvarchar",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "NombreEstado",
+                                                          "tipoSql":  "nvarchar",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "Motivo",
+                                                          "tipoSql":  "nvarchar",
+                                                          "dataType":  "string"
+                                                      },
+                                                      {
+                                                          "nombre":  "FechaRegistroUtc",
+                                                          "tipoSql":  "datetime2",
+                                                          "dataType":  "dateTime"
+                                                      },
+                                                      {
+                                                          "nombre":  "FechaActualizacion",
+                                                          "tipoSql":  "datetime2",
+                                                          "dataType":  "dateTime"
+                                                      }
+                                                  ],
+                   "cfg.regla":  [
+                                     {
+                                         "nombre":  "IdRegla",
+                                         "tipoSql":  "char",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "NombreRegla",
+                                         "tipoSql":  "nvarchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "Descripcion",
+                                         "tipoSql":  "nvarchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "Capa",
+                                         "tipoSql":  "varchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "Severidad",
+                                         "tipoSql":  "varchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "Medida",
+                                         "tipoSql":  "nvarchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "Unidad",
+                                         "tipoSql":  "varchar",
+                                         "dataType":  "string"
+                                     },
+                                     {
+                                         "nombre":  "UmbralAviso",
+                                         "tipoSql":  "decimal",
+                                         "dataType":  "double"
+                                     },
+                                     {
+                                         "nombre":  "UmbralFreno",
+                                         "tipoSql":  "decimal",
+                                         "dataType":  "double"
+                                     },
+                                     {
+                                         "nombre":  "EnviaACuarentena",
+                                         "tipoSql":  "bit",
+                                         "dataType":  "boolean"
+                                     },
+                                     {
+                                         "nombre":  "EsActiva",
+                                         "tipoSql":  "bit",
+                                         "dataType":  "boolean"
+                                     },
+                                     {
+                                         "nombre":  "OrigenUmbral",
+                                         "tipoSql":  "nvarchar",
+                                         "dataType":  "string"
+                                     }
+                                 ],
+                   "cfg.cifra_control":  [
+                                             {
+                                                 "nombre":  "CodigoCifra",
+                                                 "tipoSql":  "varchar",
+                                                 "dataType":  "string"
+                                             },
+                                             {
+                                                 "nombre":  "NombreCifra",
+                                                 "tipoSql":  "nvarchar",
+                                                 "dataType":  "string"
+                                             },
+                                             {
+                                                 "nombre":  "ValorEsperado",
+                                                 "tipoSql":  "decimal",
+                                                 "dataType":  "double"
+                                             },
+                                             {
+                                                 "nombre":  "RelojDesde",
+                                                 "tipoSql":  "datetime2",
+                                                 "dataType":  "dateTime"
+                                             },
+                                             {
+                                                 "nombre":  "Origen",
+                                                 "tipoSql":  "nvarchar",
+                                                 "dataType":  "string"
+                                             }
+                                         ]
+               }
+}

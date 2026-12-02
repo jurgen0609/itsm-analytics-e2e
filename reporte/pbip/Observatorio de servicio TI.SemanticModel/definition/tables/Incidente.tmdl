@@ -1,0 +1,250 @@
+table Incidente
+	lineageTag: 7882f1b4-98bd-440c-b191-6e81eeb8eb39
+
+	column NumeroIncidente
+		dataType: string
+		lineageTag: d08e5be6-e3d7-4e90-8b01-e616a7d22286
+		summarizeBy: none
+		sourceColumn: NumeroIncidente
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaApertura
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8ca440b9-9016-458f-bcd4-5cf986ac9194
+		summarizeBy: none
+		sourceColumn: FechaApertura
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdFechaApertura
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a310ced2-40d2-4915-934c-4205f1935ac6
+		summarizeBy: none
+		sourceColumn: IdFechaApertura
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaResolucion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1c344a21-ec05-4311-86b9-0a625f3d9346
+		summarizeBy: none
+		sourceColumn: FechaResolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdFechaResolucion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 50a693f3-a28f-4d82-b7ce-a2a4a85eff4b
+		summarizeBy: none
+		sourceColumn: IdFechaResolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaCierre
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b6c8c039-baaa-4809-a4d5-f2dc8d0b9883
+		summarizeBy: none
+		sourceColumn: FechaCierre
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdFechaCierre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59d346c5-b2c7-41c2-93f0-f76770077da6
+		summarizeBy: none
+		sourceColumn: IdFechaCierre
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrigenResolucion
+		dataType: string
+		lineageTag: d5dfee92-ce77-468f-be5d-98fcdac9e5d3
+		summarizeBy: none
+		sourceColumn: OrigenResolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdPrioridad
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e2813ae7-2b93-40c7-9e91-9858efca9533
+		summarizeBy: none
+		sourceColumn: IdPrioridad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Impacto
+		dataType: string
+		lineageTag: 7ca2b6d3-d4a9-4ab9-89a0-a816fe35b638
+		summarizeBy: none
+		sourceColumn: Impacto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Urgencia
+		dataType: string
+		lineageTag: 9a71bf5b-5125-4ca8-bd46-d1fa83bfba72
+		summarizeBy: none
+		sourceColumn: Urgencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdCategoria
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90695587-bbf9-4034-9522-686a1024aefd
+		summarizeBy: none
+		sourceColumn: IdCategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdGrupo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7c4ea6e-cd3b-4cb3-93cb-46eedcd1b5cd
+		summarizeBy: none
+		sourceColumn: IdGrupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdUbicacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5070625f-7906-4d88-ba83-0990931f3f60
+		summarizeBy: none
+		sourceColumn: IdUbicacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdCanal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ced5169c-1407-4dd1-b303-33653a62446e
+		summarizeBy: none
+		sourceColumn: IdCanal
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdEstado
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 72273166-733f-454a-ad71-1e80e38219a9
+		summarizeBy: none
+		sourceColumn: IdEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	column CumpleSla
+		dataType: boolean
+		lineageTag: 34777bc8-cd22-4fcf-b03c-78ea214d707c
+		summarizeBy: none
+		sourceColumn: CumpleSla
+
+		annotation SummarizationSetBy = Automatic
+
+	column CantidadReaperturas
+		dataType: int64
+		formatString: 0
+		lineageTag: 36dd052c-8001-42b1-bff1-cb1372821eb6
+		summarizeBy: none
+		sourceColumn: CantidadReaperturas
+
+		annotation SummarizationSetBy = Automatic
+
+	column CantidadReasignaciones
+		dataType: int64
+		formatString: 0
+		lineageTag: 57d9e66a-0b42-4052-ae28-9a2bc96491a5
+		summarizeBy: none
+		sourceColumn: CantidadReasignaciones
+
+		annotation SummarizationSetBy = Automatic
+
+	column CantidadEventos
+		dataType: int64
+		formatString: 0
+		lineageTag: 56cabdd5-3074-463a-acee-eb234c38d11b
+		summarizeBy: none
+		sourceColumn: CantidadEventos
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasAResolucion
+		dataType: double
+		lineageTag: b46b3afb-3f68-4f9e-9826-c312f7447013
+		summarizeBy: none
+		sourceColumn: HorasAResolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasEnCola
+		dataType: double
+		lineageTag: d3b931a7-3721-4ecc-aeed-fdbaac62d0d3
+		summarizeBy: none
+		sourceColumn: HorasEnCola
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasEnTrabajo
+		dataType: double
+		lineageTag: d10aaa6e-c790-413f-899f-7840f1f2e343
+		summarizeBy: none
+		sourceColumn: HorasEnTrabajo
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasEnEspera
+		dataType: double
+		lineageTag: 1bf24103-857f-45d3-8bc0-9f77bba4ffb6
+		summarizeBy: none
+		sourceColumn: HorasEnEspera
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasEnResueltoPrevio
+		dataType: double
+		lineageTag: 6ff79ae7-3113-4324-b940-55a5c4f34aeb
+		summarizeBy: none
+		sourceColumn: HorasEnResueltoPrevio
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaPublicacion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 16123dbb-e875-48a3-bf9b-698c23e3a5c2
+		summarizeBy: none
+		sourceColumn: FechaPublicacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Incidente = m
+		mode: import
+		source =
+				// Propósito : importa hecho_incidente a la tabla Incidente del modelo.
+				// Entradas  : gold.hecho_incidente; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Incidente del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "hecho_incidente"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

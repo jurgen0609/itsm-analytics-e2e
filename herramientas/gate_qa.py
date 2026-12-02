@@ -27,10 +27,15 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
+import httpx2
 import pyodbc
+from jsonschema.validators import validator_for
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT7
 
 from ingesta.conexion_dw import cargar_entorno, conectar, leer_configuracion_dw
 
@@ -76,6 +81,13 @@ EXTENSIONES_PROPIOS = {".py", ".sql"}
 NOMBRES_PROPIOS = {".env.example"}
 CLAVE_VERIFICAR = "GATE_VERIFICAR_RUTA"
 CLAVE_LISTA_NEGRA = "GATE_LISTA_NEGRA_RUTA"
+CLAVE_PBIR_LINT = "GATE_PBIR_LINT_RUTA"
+CARPETA_REPORTE = RAIZ / "reporte"
+# Archivos del PBIP que declaran su esquema en $schema; .pbi/ es caché local de Desktop.
+EXTENSIONES_PBIR = {".json", ".pbir", ".pbip", ".platform"}
+CARPETA_CACHE_PBIP = ".pbi"
+TIEMPO_LIMITE_ESQUEMA_SEGUNDOS = 30
+ERRORES_POR_ARCHIVO = 3
 LINEAS_SALIDA = 25
 CODIGO_SALIDA_NO_GO = 1
 
@@ -543,23 +555,108 @@ def capa_cifra_control(_modo: str) -> str:
     return evaluar_cifra(LecturaCifra(*filas[0]) if filas else None)
 
 
+def listar_documentos_pbir(carpeta: Path) -> dict[str, dict[str, Any]]:
+    """Lee los archivos del PBIP que declaran su esquema.
+
+    Args:
+        carpeta: carpeta donde buscar los PBIP.
+
+    Returns:
+        Cada documento con ``$schema``, por su ruta relativa a la carpeta, con ``/``.
+
+    Raises:
+        CapaFallidaError: si un archivo no es JSON válido.
+    """
+    documentos = {}
+    for ruta in sorted(carpeta.rglob("*")):
+        relativa = ruta.relative_to(carpeta)
+        if not ruta.is_file() or ruta.suffix not in EXTENSIONES_PBIR:
+            continue
+        if CARPETA_CACHE_PBIP in relativa.parts:
+            continue
+        try:
+            documento = json.loads(ruta.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as error:
+            raise CapaFallidaError(f"JSON inválido en {relativa.as_posix()}: {error}") from error
+        if isinstance(documento, dict) and "$schema" in documento:
+            documentos[relativa.as_posix()] = documento
+    return documentos
+
+
+def validar_contra_esquemas(
+    documentos: Mapping[str, Mapping[str, Any]], obtener_esquema: Callable[[str], dict[str, Any]]
+) -> list[str]:
+    """Valida cada documento contra el esquema que declara.
+
+    Args:
+        documentos: documentos por ruta, cada uno con ``$schema``.
+        obtener_esquema: devuelve el esquema de una URL; también resuelve sus ``$ref``.
+
+    Returns:
+        Una línea por error, con la ruta del archivo y la del dato; vacía si todo es válido.
+    """
+    registro = Registry(
+        retrieve=lambda uri: Resource.from_contents(
+            obtener_esquema(uri), default_specification=DRAFT7
+        )
+    )
+    problemas = []
+    for ruta, documento in documentos.items():
+        esquema = obtener_esquema(documento["$schema"])
+        validador = validator_for(esquema)(esquema, registry=registro)
+        errores = sorted(validador.iter_errors(documento), key=lambda error: list(error.path))
+        problemas += [
+            f"{ruta}: /{'/'.join(map(str, error.path))}: {error.message}"
+            for error in errores[:ERRORES_POR_ARCHIVO]
+        ]
+    return problemas
+
+
+@cache
+def descargar_esquema(url: str) -> dict[str, Any]:
+    """Descarga un esquema de Microsoft una sola vez por corrida.
+
+    Args:
+        url: dirección del esquema.
+
+    Returns:
+        El esquema.
+
+    Raises:
+        CapaFallidaError: si la descarga falla.
+    """
+    try:
+        respuesta = httpx2.get(url, timeout=TIEMPO_LIMITE_ESQUEMA_SEGUNDOS, follow_redirects=True)
+        respuesta.raise_for_status()
+        return respuesta.json()
+    except (httpx2.HTTPError, ValueError) as error:
+        raise CapaFallidaError(f"No se pudo leer el esquema {url}: {error}") from error
+
+
 def capa_reporte(_modo: str) -> str | NoAplica:
-    """Valida el reporte Power BI cuando existe.
+    """Valida cada archivo del PBIR y del PBIP contra el esquema que declara.
 
     Args:
         _modo: local o ci; la capa es igual en los dos.
 
     Returns:
-        No aplica mientras no haya un PBIP en ``reporte/``.
+        El detalle, o no aplica mientras no haya un PBIP en ``reporte/``.
 
     Raises:
-        CapaFallidaError: si hay un PBIP y su validación todavía no está en el gate.
+        CapaFallidaError: si un archivo no cumple su esquema o el PBIP no declara ninguno.
     """
-    if any((RAIZ / "reporte").glob("**/*.pbip")):
+    if not any(CARPETA_REPORTE.glob("**/*.pbip")):
+        return NoAplica("Sin PBIP en reporte/")
+    documentos = listar_documentos_pbir(CARPETA_REPORTE)
+    if not documentos:
+        raise CapaFallidaError("El PBIP de reporte/ no tiene archivos con $schema")
+    problemas = validar_contra_esquemas(documentos, descargar_esquema)
+    if problemas:
         raise CapaFallidaError(
-            "Hay un PBIP en reporte/ y su validación todavía no está en el gate"
+            f"{len(problemas)} errores de esquema en el PBIP", ultimas_lineas("\n".join(problemas))
         )
-    return NoAplica("Sin PBIP en reporte/: el reporte llega en T7")
+    esquemas = {documento["$schema"] for documento in documentos.values()}
+    return f"{len(documentos)} archivos del PBIP válidos contra {len(esquemas)} esquemas"
 
 
 def capa_seguridad(modo: str) -> str:
@@ -636,7 +733,34 @@ def capa_propios(modo: str) -> str | NoAplica:
     salida = exigir([sys.executable, str(ruta), *archivos], "verificar.py")
     cantidad_ok = sum(linea.startswith("[OK]") for linea in salida.splitlines())
     cantidad_aviso = sum(linea.startswith("[AVISO]") for linea in salida.splitlines())
-    return f"verificar.py: {cantidad_ok} OK y {cantidad_aviso} AVISO en {len(archivos)} archivos"
+    detalle = (
+        f"verificar.py: {cantidad_ok} OK y {cantidad_aviso} AVISO en {len(archivos)} archivos"
+    )
+    proyectos = sorted(CARPETA_REPORTE.glob("**/*.pbip"))
+    if not proyectos:
+        return detalle
+    return f"{detalle}; {correr_pbir_lint(proyectos)}"
+
+
+def correr_pbir_lint(proyectos: Sequence[Path]) -> str:
+    """Corre pbir-lint, el linter propio del PBIP, sobre cada proyecto.
+
+    Args:
+        proyectos: rutas de los ``.pbip``.
+
+    Returns:
+        El detalle.
+
+    Raises:
+        CapaFallidaError: si falta node o la ruta del linter, o si el linter encuentra errores.
+    """
+    ejecutable = shutil.which("node")
+    if ejecutable is None:
+        raise CapaFallidaError("Falta node en el PATH")
+    ruta = leer_ruta_entorno(CLAVE_PBIR_LINT)
+    for proyecto in proyectos:
+        exigir([ejecutable, str(ruta), str(proyecto)], f"pbir-lint de {proyecto.name}")
+    return f"pbir-lint sin errores en {len(proyectos)} PBIP"
 
 
 FUNCIONES_CAPA: dict[str, Capa] = {

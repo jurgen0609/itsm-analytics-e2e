@@ -1,0 +1,19 @@
+expression Servidor = "localhost,14330" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d84d3464-aabe-43dc-9fb1-b067042a1206
+
+	annotation PBI_ResultType = Text
+
+expression Base = "itsm_dw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a41ca81b-a413-4029-8373-270d184d35b1
+
+	annotation PBI_ResultType = Text
+expression RangeStart = #datetime(2016, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 5558e9a5-11ee-448a-99ce-5b5742aab262
+
+	annotation PBI_ResultType = DateTime
+
+expression RangeEnd = #datetime(2018, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 6f4b6cca-a475-4a2b-88eb-091cefda6da0
+
+	annotation PBI_ResultType = DateTime
+

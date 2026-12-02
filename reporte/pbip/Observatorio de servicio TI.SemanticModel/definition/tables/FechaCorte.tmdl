@@ -1,0 +1,19 @@
+table FechaCorte
+	lineageTag: debcb404-a7ee-44db-8d30-49fd608b3f63
+
+	column FechaCorte
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: bba7d21c-553e-40b8-acae-17074a954e0b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FechaCorte]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FechaCorte = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS( Fecha, "FechaCorte", Fecha[Fecha] )
+
+	annotation PBI_Id = 8130c87b0ab341af8a2fe421cc5ca8a5

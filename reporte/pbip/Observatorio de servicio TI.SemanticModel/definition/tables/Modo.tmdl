@@ -1,0 +1,33 @@
+table Modo
+	lineageTag: 9498692a-6679-4a7f-8686-b62a3a688fea
+
+	column NombreModo
+		dataType: string
+		lineageTag: 83572464-2f54-4e13-b038-3797c367ca9e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [NombreModo]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: 3867424c-1a8e-4fbb-8cc5-b572adac1de6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Modo = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "NombreModo", STRING,
+				    "Orden", INTEGER,
+				    { { "Claro", 1 }, { "Oscuro", 2 } }
+				)
+
+	annotation PBI_Id = 95c008adaa854433b8d8893d84e9f4e5

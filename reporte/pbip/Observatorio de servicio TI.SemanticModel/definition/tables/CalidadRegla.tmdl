@@ -1,0 +1,126 @@
+table CalidadRegla
+	lineageTag: 55ab3016-9573-48e6-9ea3-5b2147fddad5
+
+	column IdLote
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6b22c861-f410-479f-b4e7-2d0d9bf66fba
+		summarizeBy: none
+		sourceColumn: IdLote
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdRegla
+		dataType: string
+		isHidden
+		lineageTag: a41d92c6-80ba-4575-b1d1-8295a95e7960
+		summarizeBy: none
+		sourceColumn: IdRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreRegla
+		dataType: string
+		lineageTag: 5e54b6f2-09cc-4dc2-b077-88962a2a12ff
+		summarizeBy: none
+		sourceColumn: NombreRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capa
+		dataType: string
+		lineageTag: 7c2005de-a5df-434b-b5ca-32685e007362
+		summarizeBy: none
+		sourceColumn: Capa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Severidad
+		dataType: string
+		lineageTag: 95eb3eeb-8cd3-4f8a-8801-2f26beb76b6d
+		summarizeBy: none
+		sourceColumn: Severidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		lineageTag: 2ae13c04-1ea5-4adf-9995-e5add44cf829
+		summarizeBy: none
+		sourceColumn: Unidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valor
+		dataType: double
+		lineageTag: 44316cdc-e6e1-42ac-8d19-c4c7739c92c6
+		summarizeBy: none
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Resultado
+		dataType: string
+		lineageTag: c3d53523-6302-45f3-84b8-d256bdc58de3
+		summarizeBy: none
+		sourceColumn: Resultado
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralAviso
+		dataType: double
+		lineageTag: 55009dc5-0b04-4642-9ef5-faf3acfc968f
+		summarizeBy: none
+		sourceColumn: UmbralAviso
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralFreno
+		dataType: double
+		lineageTag: 4668065a-0fbb-410a-a08e-08c9b634b9e7
+		summarizeBy: none
+		sourceColumn: UmbralFreno
+
+		annotation SummarizationSetBy = Automatic
+
+	column FilasAfectadas
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f1e7d1b-14a4-4750-90d3-a3e672486e1f
+		summarizeBy: none
+		sourceColumn: FilasAfectadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: e3b0a76b-56d0-427e-aa8f-984f007d66d1
+		summarizeBy: none
+		sourceColumn: Detalle
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaEvaluacionUtc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: aef88481-a55f-4ab0-bdc5-9fbbb57a623c
+		summarizeBy: none
+		sourceColumn: FechaEvaluacionUtc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CalidadRegla = m
+		mode: import
+		source =
+				// Propósito : importa vw_calidad_regla a la tabla CalidadRegla del modelo.
+				// Entradas  : gold.vw_calidad_regla; servidor y base en Servidor y Base.
+				// Salidas   : la tabla CalidadRegla del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_regla"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

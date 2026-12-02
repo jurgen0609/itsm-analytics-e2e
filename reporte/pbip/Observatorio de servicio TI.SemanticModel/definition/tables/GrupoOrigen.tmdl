@@ -1,0 +1,44 @@
+table GrupoOrigen
+	lineageTag: 9a5966e4-29cb-478b-b4c5-749c1eb3e3b8
+
+	column IdGrupo
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: c017e529-bade-4d33-a9b6-cf98c1cbba58
+		summarizeBy: none
+		sourceColumn: IdGrupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreGrupo
+		dataType: string
+		lineageTag: 1df6a774-1d2f-48b4-9a90-47ad539e4f95
+		summarizeBy: none
+		sourceColumn: NombreGrupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsSinDato
+		dataType: boolean
+		lineageTag: 2ba6390e-c2e4-4b48-a032-30198393ce22
+		summarizeBy: none
+		sourceColumn: EsSinDato
+
+		annotation SummarizationSetBy = Automatic
+
+	partition GrupoOrigen = m
+		mode: import
+		source =
+				// Propósito : importa dim_grupo a la tabla GrupoOrigen del modelo.
+				// Entradas  : gold.dim_grupo; servidor y base en Servidor y Base.
+				// Salidas   : la tabla GrupoOrigen del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_grupo"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

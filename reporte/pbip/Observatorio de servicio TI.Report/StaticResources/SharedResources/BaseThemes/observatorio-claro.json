@@ -1,0 +1,96 @@
+{
+  "name": "Observatorio de servicio TI (claro)",
+  "dataColors": [
+    "#2952B8",
+    "#7088C8",
+    "#59616E",
+    "#A9BCEB"
+  ],
+  "foreground": "#1C2128",
+  "foregroundNeutralSecondary": "#59616E",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F4F6",
+  "backgroundNeutral": "#D5D9E0",
+  "tableAccent": "#2952B8",
+  "good": "#1C7355",
+  "neutral": "#946000",
+  "bad": "#B83A28",
+  "maximum": "#2952B8",
+  "center": "#7088C8",
+  "minimum": "#FFFFFF",
+  "hyperlink": "#2952B8",
+  "visitedHyperlink": "#2952B8",
+  "textClasses": {
+    "callout": {
+      "fontSize": 30.0,
+      "fontFace": "Segoe UI",
+      "color": "#1C2128"
+    },
+    "title": {
+      "fontSize": 10.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1C2128"
+    },
+    "header": {
+      "fontSize": 10.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1C2128"
+    },
+    "label": {
+      "fontSize": 10.0,
+      "fontFace": "Segoe UI",
+      "color": "#59616E"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false,
+            "transparency": 100
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10.5,
+            "fontColor": {
+              "solid": {
+                "color": "#1C2128"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "transparency": 100
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F3F4F6"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

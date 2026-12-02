@@ -1,0 +1,132 @@
+table CalidadLote
+	lineageTag: 23020a85-8f14-4324-80b2-c1b9f2e9a969
+
+	column IdLote
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 9e4c9b10-9ebf-4e9d-9570-7b486f9988fe
+		summarizeBy: none
+		sourceColumn: IdLote
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: e891d6cb-74d8-4575-ba83-c1db4b8b3439
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelojApi
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2be814e1-d400-4dd6-87f4-327b26e9497b
+		summarizeBy: none
+		sourceColumn: RelojApi
+
+		annotation SummarizationSetBy = Automatic
+
+	column VentanaDesde
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 909264f1-e483-43c3-958a-312447f1d8ee
+		summarizeBy: none
+		sourceColumn: VentanaDesde
+
+		annotation SummarizationSetBy = Automatic
+
+	column VentanaHasta
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6a2e7c42-f432-444d-8276-769c48105a56
+		summarizeBy: none
+		sourceColumn: VentanaHasta
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaInicioUtc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 15098c75-59e4-474d-8bfd-16b0df83f298
+		summarizeBy: none
+		sourceColumn: FechaInicioUtc
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaFinUtc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ee38a07f-cfb9-470b-9d50-6715e7cb314e
+		summarizeBy: none
+		sourceColumn: FechaFinUtc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mensaje
+		dataType: string
+		lineageTag: 1b966bca-63fa-4b56-9564-adac8c16084c
+		summarizeBy: none
+		sourceColumn: Mensaje
+
+		annotation SummarizationSetBy = Automatic
+
+	column FilasNuevas
+		dataType: int64
+		formatString: 0
+		lineageTag: ef685fc2-97b2-4be5-8432-3837548f8e33
+		summarizeBy: none
+		sourceColumn: FilasNuevas
+
+		annotation SummarizationSetBy = Automatic
+
+	column FilasPublicadas
+		dataType: int64
+		formatString: 0
+		lineageTag: 607d7d41-9935-4b89-8319-dc1961c9616d
+		summarizeBy: none
+		sourceColumn: FilasPublicadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column DuracionSegundos
+		dataType: double
+		lineageTag: 72a74295-b2cd-491e-8c0c-a3b1c1c53ab6
+		summarizeBy: none
+		sourceColumn: DuracionSegundos
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReglasAvisa
+		dataType: int64
+		formatString: 0
+		lineageTag: 2977c4e1-5ae6-42e5-88b7-0c02d05a7105
+		summarizeBy: none
+		sourceColumn: ReglasAvisa
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReglasFrena
+		dataType: int64
+		formatString: 0
+		lineageTag: 774c5bc9-f553-4ab0-85e0-88a0038daff5
+		summarizeBy: none
+		sourceColumn: ReglasFrena
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CalidadLote = m
+		mode: import
+		source =
+				// Propósito : importa vw_calidad_lote a la tabla CalidadLote del modelo.
+				// Entradas  : gold.vw_calidad_lote; servidor y base en Servidor y Base.
+				// Salidas   : la tabla CalidadLote del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_lote"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

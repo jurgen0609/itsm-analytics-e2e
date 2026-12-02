@@ -30,8 +30,10 @@ from herramientas.gate_qa import (
     evaluar_cifra,
     evaluar_simulacion,
     leer_resultados,
+    listar_documentos_pbir,
     resumir_pytest,
     revisar_documentacion,
+    validar_contra_esquemas,
 )
 
 FINAL_LOG = datetime(2017, 2, 19)
@@ -41,6 +43,8 @@ ADR_COMPLETO = (
 )
 PUNTO_MEDIO = chr(0xB7)
 RAYA_LARGA = chr(0x2014)
+URL_PAGINA = "https://esquemas.prueba/page/schema.json"
+URL_MEDIDA = "https://esquemas.prueba/medida/schema.json"
 
 
 def todas_ok() -> dict[str, ResultadoCapa]:
@@ -237,3 +241,52 @@ def test_lista_negra_da_archivo_y_linea_sin_el_termino(tmp_path: Path):
 def test_lista_negra_sin_coincidencias(tmp_path: Path):
     archivos = armar_repo(tmp_path, {"README.md": "texto público\n"})
     assert buscar_lista_negra(["secreto"], tmp_path, archivos) == []
+
+
+# PBIP contra sus esquemas
+
+
+def obtener_esquema_de_prueba(url: str) -> dict:
+    esquemas = {
+        URL_PAGINA: {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": ["name"],
+            "properties": {"name": {"type": "string"}, "width": {"$ref": URL_MEDIDA}},
+        },
+        URL_MEDIDA: {"$schema": "http://json-schema.org/draft-07/schema#", "type": "number"},
+    }
+    return esquemas[url]
+
+
+def test_pbir_lee_solo_los_archivos_con_esquema_y_salta_la_cache(tmp_path: Path):
+    armar_repo(
+        tmp_path,
+        {
+            "r.Report/definition/pages/p1/page.json": (
+                f'{{"$schema": "{URL_PAGINA}", "name": "p1"}}'
+            ),
+            "r.Report/StaticResources/tema.json": '{"name": "tema"}',
+            "r.SemanticModel/.pbi/cache.json": f'{{"$schema": "{URL_PAGINA}"}}',
+            "r.Report/fondo.svg": "<svg/>",
+        },
+    )
+    assert list(listar_documentos_pbir(tmp_path)) == ["r.Report/definition/pages/p1/page.json"]
+
+
+def test_pbir_con_json_roto_falla(tmp_path: Path):
+    armar_repo(tmp_path, {"r.Report/definition/report.json": "{"})
+    with pytest.raises(CapaFallidaError, match="JSON inválido"):
+        listar_documentos_pbir(tmp_path)
+
+
+def test_pbir_valido_contra_su_esquema_y_sus_referencias():
+    documentos = {"page.json": {"$schema": URL_PAGINA, "name": "p1", "width": 1920}}
+    assert validar_contra_esquemas(documentos, obtener_esquema_de_prueba) == []
+
+
+def test_pbir_que_rompe_su_esquema_da_archivo_y_ruta_del_dato():
+    documentos = {"page.json": {"$schema": URL_PAGINA, "name": "p1", "width": "ancho"}}
+    problemas = validar_contra_esquemas(documentos, obtener_esquema_de_prueba)
+    assert len(problemas) == 1
+    assert problemas[0].startswith("page.json: /width: ")

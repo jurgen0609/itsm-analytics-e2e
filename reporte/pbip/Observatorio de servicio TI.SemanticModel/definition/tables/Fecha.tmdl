@@ -1,0 +1,123 @@
+table Fecha
+	lineageTag: f1dc21e3-616b-4091-a9be-8eb175009f27
+	dataCategory: Time
+
+	column IdFecha
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f6fe4e72-5d90-4fb7-a5fa-10292661e50b
+		summarizeBy: none
+		sourceColumn: IdFecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 5c953d32-c1f0-4bf5-b5f8-927432f294a9
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 8788e6a2-a1b2-4845-9b0e-668b389ad9ab
+		summarizeBy: none
+		sourceColumn: Anio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 8175e4e3-2f8e-4067-8c6b-73ece9539c42
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: ccd224e6-7812-42fd-ac9b-3a6a1a9b7eca
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreMes
+		dataType: string
+		lineageTag: fae6d239-0e1a-441e-826e-f44b1bbde278
+		summarizeBy: none
+		sourceColumn: NombreMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrimerDiaMes
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: f750fb12-49af-40f3-acb4-0fa0317c50b0
+		summarizeBy: none
+		sourceColumn: PrimerDiaMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnioMes
+		dataType: string
+		lineageTag: 0667ceee-ac20-42bf-8ccd-55431377c879
+		summarizeBy: none
+		sourceColumn: AnioMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiaSemana
+		dataType: int64
+		formatString: 0
+		lineageTag: d8afc400-3d3d-41e6-b217-a6c8139d20a1
+		summarizeBy: none
+		sourceColumn: DiaSemana
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreDia
+		dataType: string
+		lineageTag: 3d63a284-5131-4448-a749-78a062426c5f
+		summarizeBy: none
+		sourceColumn: NombreDia
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsFinDeSemana
+		dataType: boolean
+		lineageTag: f119ebec-4d1a-42c2-b196-0bedbcbd8b9a
+		summarizeBy: none
+		sourceColumn: EsFinDeSemana
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsPeriodoRepresentativo
+		dataType: boolean
+		lineageTag: bda23c60-7460-47d3-803a-858e08c2d508
+		summarizeBy: none
+		sourceColumn: EsPeriodoRepresentativo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fecha = m
+		mode: import
+		source =
+				// Propósito : importa dim_fecha a la tabla Fecha del modelo.
+				// Entradas  : gold.dim_fecha; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Fecha del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_fecha"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

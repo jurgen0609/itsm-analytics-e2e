@@ -177,6 +177,14 @@ en visuales; la validación del reporte se suma al gate en T7.
    incremental por `FechaEvento` (archivo de 12 años, refresco de 14 días, sin detectar cambios);
    `hecho_incidente` y dimensiones, completo. Comprobar que el filtro de `RangeStart` y `RangeEnd`
    se pliega a SQL (Ver consulta nativa).
+   **Modelo hecho (2026-12-01)** en `reporte/pbip/`, generado con pbi-toolkit desde
+   `reporte/modelo/spec-pbip.json` y `columnas.json`: 15 tablas de gold y `cfg` (con `GrupoOrigen` y
+   las vistas `gold.vw_calidad_*`), 18 relaciones, y las calculadas `FechaCorte`, `Periodo` y `Modo`.
+   El refresco carga lo mismo que gold (141.702 transiciones, 24.918 incidentes) y la consulta de
+   `Transicion` llega a SQL Server con el `WHERE` de `FechaEvento`, leído en `sys.dm_exec_query_stats`.
+   La capa `reporte` del gate valida el PBIP contra sus `$schema` y `propios` corre `pbir-lint`
+   (`GATE_PBIR_LINT_RUTA`). El BPA (194 hallazgos: descripciones, columnas redundantes de las vistas,
+   relaciones inactivas sin medida todavía) queda para el paso 8.
 5. Medidas base reutilizadas y ordenadas por carpetas (K1 a K11), backlog a una fecha (K5 y K6)
    y títulos dinámicos.
 6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del

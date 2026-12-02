@@ -1,0 +1,45 @@
+table Prioridad
+	lineageTag: de9cc8a9-3c71-48fa-ad04-72f4d817fc74
+
+	column IdPrioridad
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 389ddee5-92c7-4f55-a06d-1e7e3476cd2e
+		summarizeBy: none
+		sourceColumn: IdPrioridad
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombrePrioridad
+		dataType: string
+		lineageTag: 62dfddb3-770a-45ee-a89f-652bcd053cd9
+		summarizeBy: none
+		sourceColumn: NombrePrioridad
+
+		annotation SummarizationSetBy = Automatic
+
+	column NivelPrioridad
+		dataType: int64
+		formatString: 0
+		lineageTag: ebf48016-118f-4e6a-bf96-6b304449dcdd
+		summarizeBy: none
+		sourceColumn: NivelPrioridad
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Prioridad = m
+		mode: import
+		source =
+				// Propósito : importa dim_prioridad a la tabla Prioridad del modelo.
+				// Entradas  : gold.dim_prioridad; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Prioridad del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_prioridad"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

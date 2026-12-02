@@ -1,0 +1,114 @@
+table Regla
+	lineageTag: 43eba3bf-28de-4909-af12-ed670114476d
+
+	column IdRegla
+		dataType: string
+		isKey
+		lineageTag: c68c8ab3-6094-45b8-98f7-0295eb0a16dd
+		summarizeBy: none
+		sourceColumn: IdRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column NombreRegla
+		dataType: string
+		lineageTag: 7b25f545-13da-4fe6-a216-0199a0a1e510
+		summarizeBy: none
+		sourceColumn: NombreRegla
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descripcion
+		dataType: string
+		lineageTag: 8bb4ac4b-3b84-4667-a4ae-c33af5356607
+		summarizeBy: none
+		sourceColumn: Descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capa
+		dataType: string
+		lineageTag: 4fb7db40-bee2-4c56-b5dc-14500dea58fe
+		summarizeBy: none
+		sourceColumn: Capa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Severidad
+		dataType: string
+		lineageTag: e98c55fd-207e-4529-9ca3-5811f604fa50
+		summarizeBy: none
+		sourceColumn: Severidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Medida
+		dataType: string
+		lineageTag: fd704f6a-95a9-463d-a1c4-7f438e976761
+		summarizeBy: none
+		sourceColumn: Medida
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		lineageTag: 41a0eab1-635a-4d0a-ab89-327ab6e3c444
+		summarizeBy: none
+		sourceColumn: Unidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralAviso
+		dataType: double
+		lineageTag: 02cc2eda-4e93-4a54-8b16-41a3c947cfde
+		summarizeBy: none
+		sourceColumn: UmbralAviso
+
+		annotation SummarizationSetBy = Automatic
+
+	column UmbralFreno
+		dataType: double
+		lineageTag: 1fb74858-4078-42cc-b580-3fb210d61807
+		summarizeBy: none
+		sourceColumn: UmbralFreno
+
+		annotation SummarizationSetBy = Automatic
+
+	column EnviaACuarentena
+		dataType: boolean
+		lineageTag: dff18437-e423-4901-9235-d34bec1e2a9f
+		summarizeBy: none
+		sourceColumn: EnviaACuarentena
+
+		annotation SummarizationSetBy = Automatic
+
+	column EsActiva
+		dataType: boolean
+		lineageTag: db756d9c-1941-4629-8d37-0d0c7da37d47
+		summarizeBy: none
+		sourceColumn: EsActiva
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrigenUmbral
+		dataType: string
+		lineageTag: 8e137175-f4ca-42a4-87fe-c188aa2263a8
+		summarizeBy: none
+		sourceColumn: OrigenUmbral
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Regla = m
+		mode: import
+		source =
+				// Propósito : importa regla a la tabla Regla del modelo.
+				// Entradas  : cfg.regla; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Regla del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "cfg", Item = "regla"]}[Data]
+				in
+				    TablaOrigen
+
+	annotation PBI_ResultType = Table

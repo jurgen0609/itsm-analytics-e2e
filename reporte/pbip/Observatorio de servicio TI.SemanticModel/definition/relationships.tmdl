@@ -1,0 +1,74 @@
+relationship a9ea8b1c-a539-49ab-b575-ef1eaa27742b
+	fromColumn: Incidente.IdFechaApertura
+	toColumn: Fecha.IdFecha
+
+relationship d842d8cb-2047-4715-b852-fe98526cf261
+	isActive: false
+	fromColumn: Incidente.IdFechaResolucion
+	toColumn: Fecha.IdFecha
+
+relationship 950148b4-7817-4953-aeab-c50959d951f1
+	isActive: false
+	fromColumn: Incidente.IdFechaCierre
+	toColumn: Fecha.IdFecha
+
+relationship a1fc4b03-f97f-41cc-a273-68d50f169600
+	fromColumn: Incidente.IdPrioridad
+	toColumn: Prioridad.IdPrioridad
+
+relationship 2e23f7a5-cddc-45c6-99b5-8e0dd359854f
+	fromColumn: Incidente.IdCategoria
+	toColumn: Categoria.IdCategoria
+
+relationship c2bfa81c-44f7-4b81-a6ab-7f6a6c10b6ea
+	fromColumn: Incidente.IdGrupo
+	toColumn: Grupo.IdGrupo
+
+relationship b47749bd-c876-4587-975f-2cd7393b34ff
+	fromColumn: Incidente.IdUbicacion
+	toColumn: Ubicacion.IdUbicacion
+
+relationship 023fe579-17b5-4cee-9c95-8ecdea0c704a
+	fromColumn: Incidente.IdCanal
+	toColumn: Canal.IdCanal
+
+relationship 2522a72c-94d2-497c-a4ba-0bbb7656919b
+	fromColumn: Incidente.IdEstado
+	toColumn: Estado.IdEstado
+
+relationship de383300-3092-4902-bffd-32a4e2ac2391
+	fromColumn: Transicion.IdFechaEvento
+	toColumn: Fecha.IdFecha
+
+relationship 7966e7d6-ca8a-4db2-9c79-121721c40faa
+	fromColumn: Transicion.IdGrupo
+	toColumn: Grupo.IdGrupo
+
+relationship 25eafa16-6778-4947-81b9-fa1197b49b51
+	fromColumn: Transicion.IdGrupoAnterior
+	toColumn: GrupoOrigen.IdGrupo
+
+relationship 9bcb4103-6dd9-422d-ab59-b784b55652bc
+	fromColumn: Transicion.IdEstado
+	toColumn: Estado.IdEstado
+
+relationship 1aa7f415-5006-4f19-9c33-6c5b3e32c9ed
+	isActive: false
+	fromColumn: Transicion.IdEstadoAnterior
+	toColumn: Estado.IdEstado
+
+relationship 2f736fbc-4a19-42a4-aa3a-401d67b78cfd
+	fromColumn: CalidadRegla.IdLote
+	toColumn: CalidadLote.IdLote
+
+relationship b6dca821-8d12-4d21-a343-906b08e98893
+	fromColumn: CalidadRegla.IdRegla
+	toColumn: Regla.IdRegla
+
+relationship 79d5aa0a-5609-4cd7-897b-e0828ddb8aaf
+	fromColumn: CalidadCuarentena.IdLote
+	toColumn: CalidadLote.IdLote
+
+relationship 3bd20fcb-78b7-41a9-912a-a932f71eddfb
+	fromColumn: CalidadCuarentena.IdRegla
+	toColumn: Regla.IdRegla
