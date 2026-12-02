@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "ModoClaro"
+    },
+    {
+      "name": "ModoOscuro"
+    },
+    {
+      "name": "LimpiarP1"
+    },
+    {
+      "name": "LimpiarP2"
+    },
+    {
+      "name": "LimpiarP3"
+    },
+    {
+      "name": "LimpiarP4"
+    },
+    {
+      "name": "LimpiarP5"
+    },
+    {
+      "name": "LimpiarP6"
+    }
+  ]
+}

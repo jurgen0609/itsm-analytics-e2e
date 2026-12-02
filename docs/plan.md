@@ -185,6 +185,10 @@ en visuales; la validación del reporte se suma al gate en T7.
    La capa `reporte` del gate valida el PBIP contra sus `$schema` y `propios` corre `pbir-lint`
    (`GATE_PBIR_LINT_RUTA`). El BPA (194 hallazgos: descripciones, columnas redundantes de las vistas,
    relaciones inactivas sin medida todavía) queda para el paso 8.
+   **Chrome por modo y controles hechos (2026-12-02):** el chrome de cada modo como visual de imagen,
+   el interruptor de sol y luna con dos bookmarks que alternan las 6 páginas sin navegar, el riel con
+   navegación de página, "Limpiar" por página, el contador de filtros activos y el tema con fondo
+   `panel`, borde `bordePanel` y radio de 12 px. Medidas de la carpeta Diseño. ADR 0013.
 5. Medidas base reutilizadas y ordenadas por carpetas (K1 a K11), backlog a una fecha (K5 y K6)
    y títulos dinámicos.
 6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del
@@ -221,6 +225,7 @@ tramo donde se toma la decisión.
 | 0010 | Reglas de calidad en SQL sobre el estado candidato, con silver en funciones en línea | T4 |
 | 0011 | Gold reconstruido en la transacción de publicación, con CC01 como compuerta | T5 |
 | 0012 | Gold preparado para el refresco incremental de Power BI | ajuste a T5 |
+| 0013 | Interruptor de modo claro y oscuro con el chrome en visuales de imagen | T7 |
 
 ## 5. Prerrequisitos
 

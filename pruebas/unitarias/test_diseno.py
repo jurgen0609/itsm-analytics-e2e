@@ -8,7 +8,13 @@ import json
 
 import pytest
 
-from herramientas.generar_tema_pbi import RUTA_TOKENS, armar_tema, convertir_a_puntos, leer_tokens
+from herramientas.generar_tema_pbi import (
+    RUTA_TOKENS,
+    armar_tema,
+    convertir_a_puntos,
+    leer_tokens,
+    resolver_color_borde,
+)
 from herramientas.medir_contraste import (
     MODOS,
     PARES,
@@ -127,10 +133,33 @@ def test_el_tema_toma_los_colores_del_modo(modo):
 
 
 @pytest.mark.parametrize("modo", MODOS)
-def test_visuales_y_pagina_dejan_ver_el_chrome(modo):
+def test_la_pagina_deja_ver_el_chrome(modo):
     tema = armar_tema(leer_tokens(RUTA_TOKENS), modo)
-    assert tema["visualStyles"]["*"]["*"]["background"][0]["show"] is False
     assert tema["visualStyles"]["page"]["*"]["background"][0]["transparency"] == 100
+
+
+@pytest.mark.parametrize("modo", MODOS)
+def test_los_visuales_van_en_panel_con_borde_y_radio(modo):
+    tokens = leer_tokens(RUTA_TOKENS)
+    colores = {rol: nodo["$value"] for rol, nodo in tokens["color"][modo].items()}
+    estilo = armar_tema(tokens, modo)["visualStyles"]["*"]["*"]
+    assert estilo["background"][0]["show"] is True
+    assert estilo["background"][0]["color"]["solid"]["color"] == colores["panel"]
+    assert estilo["border"][0]["radius"] == tokens["dimension"]["radio"]["$value"]["value"]
+    assert len(estilo["border"][0]["color"]["solid"]["color"]) == len("#RRGGBB")
+
+
+@pytest.mark.parametrize(
+    ("borde", "esperado"),
+    [("#D5D9E0", "#D5D9E0"), ("#D5D9E0ff", "#D5D9E0"), ("#2E364200", "#1A2028")],
+)
+def test_el_borde_sale_como_rrggbb_y_transparente_toma_el_panel(borde, esperado):
+    assert resolver_color_borde({"bordePanel": borde, "panel": "#1A2028"}) == esperado
+
+
+def test_un_borde_semitransparente_se_rechaza():
+    with pytest.raises(ValueError, match="borde inválido"):
+        resolver_color_borde({"bordePanel": "#D5D9E080", "panel": "#FFFFFF"})
 
 
 @pytest.mark.parametrize("modo", MODOS)

@@ -1,0 +1,839 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Modo oscuro",
+  "name": "ModoOscuro",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "suppressActiveSection": true,
+    "targetVisualNames": [
+      "p1_fon_claro",
+      "p1_btn_modo_claro",
+      "p1_fon_oscuro",
+      "p1_btn_modo_oscuro",
+      "p1_seg_modo",
+      "p2_fon_claro",
+      "p2_btn_modo_claro",
+      "p2_fon_oscuro",
+      "p2_btn_modo_oscuro",
+      "p2_seg_modo",
+      "p3_fon_claro",
+      "p3_btn_modo_claro",
+      "p3_fon_oscuro",
+      "p3_btn_modo_oscuro",
+      "p3_seg_modo",
+      "p4_fon_claro",
+      "p4_btn_modo_claro",
+      "p4_fon_oscuro",
+      "p4_btn_modo_oscuro",
+      "p4_seg_modo",
+      "p5_fon_claro",
+      "p5_btn_modo_claro",
+      "p5_fon_oscuro",
+      "p5_btn_modo_oscuro",
+      "p5_seg_modo",
+      "p6_fon_claro",
+      "p6_btn_modo_claro",
+      "p6_fon_oscuro",
+      "p6_btn_modo_oscuro",
+      "p6_seg_modo"
+    ]
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "p1",
+    "sections": {
+      "p1": {
+        "visualContainers": {
+          "p1_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p1_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p1_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p1_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p1_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP1",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "p2": {
+        "visualContainers": {
+          "p2_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p2_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p2_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p2_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p2_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP2",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "p3": {
+        "visualContainers": {
+          "p3_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p3_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p3_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p3_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p3_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP3",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "p4": {
+        "visualContainers": {
+          "p4_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p4_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p4_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p4_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p4_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP4",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "p5": {
+        "visualContainers": {
+          "p5_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p5_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p5_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p5_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p5_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP5",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "p6": {
+        "visualContainers": {
+          "p6_fon_claro": {
+            "singleVisual": {
+              "visualType": "image",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p6_btn_modo_claro": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p6_fon_oscuro": {
+            "singleVisual": {
+              "visualType": "image"
+            }
+          },
+          "p6_btn_modo_oscuro": {
+            "singleVisual": {
+              "visualType": "actionButton"
+            }
+          },
+          "p6_seg_modo": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "FiltroModoP6",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "f",
+                                "Entity": "Modo",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "f"
+                                            }
+                                          },
+                                          "Property": "NombreModo"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'Oscuro'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Modo"
+                        }
+                      },
+                      "Property": "NombreModo"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

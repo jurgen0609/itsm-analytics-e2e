@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="44" viewBox="0 0 88 44">
+<!-- Interruptor de modo en estado oscuro: perilla sobre la luna. Colores de tokens.json, modo oscuro (cabecera, cabeceraSuave). -->
+<rect x="0.5" y="0.5" width="87" height="43" rx="21.5" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.18"/>
+<rect x="45" y="4" width="40" height="36" rx="18" fill="#8FB4FF"/>
+<g transform="translate(14 13) scale(0.75)" fill="none" stroke="#8FB4FF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></g>
+<g transform="translate(56 13) scale(0.75)" fill="none" stroke="#0B0E13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></g>
+</svg>

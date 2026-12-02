@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "p3_grp_riel",
+  "position": {
+    "x": 12,
+    "y": 112,
+    "z": 2100,
+    "height": 328,
+    "width": 48,
+    "tabOrder": 2100
+  },
+  "visualGroup": {
+    "displayName": "GRP Riel",
+    "groupMode": "ScaleMode",
+    "objects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

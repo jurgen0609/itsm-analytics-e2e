@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "p5_grp_filtros",
+  "position": {
+    "x": 1690.3,
+    "y": 106,
+    "z": 2200,
+    "height": 40,
+    "width": 205.7,
+    "tabOrder": 2200
+  },
+  "visualGroup": {
+    "displayName": "GRP Filtros activos",
+    "groupMode": "ScaleMode",
+    "objects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

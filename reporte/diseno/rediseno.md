@@ -73,6 +73,10 @@ Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
      frecuente, Group 20 y Group 70 con 1.732 en las dos direcciones, va como anotación.
    - **Calendario de lotes**: el borde marca los días con más reglas en aviso que la mediana por
      lote (3), porque CA01, RE01 y RE02 avisan en casi todos.
+9. **Interruptor, riel, contador y "Limpiar" en el PBIP (2026-12-02)**, ADR 0013. Quedan para el
+   paso 6 dos diferencias con el prototipo: el contador va sin la píldora del número (llega con HTML
+   Content) y el recuadro del desplegable de los segmentadores toma el color del texto (se pule con
+   los chips).
 
 ## Lenguaje común
 

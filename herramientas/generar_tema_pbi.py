@@ -2,8 +2,9 @@
 
 Entradas  : ``reporte/diseno/tokens.json`` (DTCG) y el modo (``claro`` u ``oscuro``).
 Salidas   : ``reporte/diseno/tema-<modo>.json``, un tema de informe de Power BI con la paleta, los
-            colores semánticos, las clases de texto y los visuales con fondo transparente para que
-            se vea el chrome SVG de la página.
+            colores semánticos, las clases de texto, los visuales sobre fondo ``panel`` con borde
+            ``bordePanel`` y el radio del design system, y la página transparente para que se vea
+            el chrome.
 Ejecución : ``.venv/Scripts/python -m herramientas.generar_tema_pbi --modo claro``; reescribe la
             salida, así que es reejecutable.
 """
@@ -24,6 +25,10 @@ PUNTOS_POR_PIXEL = 0.75
 # La paleta de series va de la serie que lidera a las de apoyo; no repite los semánticos.
 ROLES_SERIES = ("principal", "serieSecundaria", "tintaSuave", "cabeceraSuave")
 TRANSPARENCIA_TOTAL = 100
+# Un color #RRGGBBAA con alfa 00 es transparente: el tema de Power BI solo recibe #RRGGBB.
+LARGO_HEX_CON_ALFA = 9
+ALFA_TRANSPARENTE = "00"
+ALFA_OPACO = "FF"
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +91,30 @@ def armar_color_solido(color_hex: str) -> dict:
     return {"solid": {"color": color_hex}}
 
 
+def resolver_color_borde(colores: dict) -> str:
+    """Resuelve el color del borde de los visuales en el formato que acepta el tema.
+
+    Args:
+        colores: colores del modo, por rol.
+
+    Returns:
+        ``bordePanel`` como ``#RRGGBB``; si es transparente, el color de ``panel``, que lo hace
+        invisible y conserva el radio.
+
+    Raises:
+        ValueError: si ``bordePanel`` es semitransparente, que el tema no puede expresar.
+    """
+    borde = colores["bordePanel"]
+    if len(borde) != LARGO_HEX_CON_ALFA:
+        return borde
+    alfa = borde[-2:].upper()
+    if alfa == ALFA_TRANSPARENTE:
+        return colores["panel"]
+    if alfa == ALFA_OPACO:
+        return borde[:-2]
+    raise ValueError(f"Color de borde inválido para el tema: {borde}")
+
+
 def armar_tema(tokens: dict, modo: str) -> dict:
     """Arma el tema de Power BI de un modo.
 
@@ -109,6 +138,7 @@ def armar_tema(tokens: dict, modo: str) -> dict:
     tamano_etiqueta = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "etiqueta"))
     tamano_cuerpo = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "cuerpo"))
     tamano_kpi = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "kpi"))
+    radio = leer_pixeles(tokens, "dimension", "radio")
     return {
         "name": f"{NOMBRE_TEMA} ({modo})",
         "dataColors": [colores[rol] for rol in ROLES_SERIES],
@@ -147,8 +177,20 @@ def armar_tema(tokens: dict, modo: str) -> dict:
         "visualStyles": {
             "*": {
                 "*": {
-                    "background": [{"show": False, "transparency": TRANSPARENCIA_TOTAL}],
-                    "border": [{"show": False}],
+                    "background": [
+                        {
+                            "show": True,
+                            "color": armar_color_solido(colores["panel"]),
+                            "transparency": 0,
+                        }
+                    ],
+                    "border": [
+                        {
+                            "show": True,
+                            "color": armar_color_solido(resolver_color_borde(colores)),
+                            "radius": radio,
+                        }
+                    ],
                     "dropShadow": [{"show": False}],
                     "title": [
                         {

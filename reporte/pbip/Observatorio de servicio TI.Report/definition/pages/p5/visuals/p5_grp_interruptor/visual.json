@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "p5_grp_interruptor",
+  "position": {
+    "x": 1641.2,
+    "y": 26,
+    "z": 2000,
+    "height": 44,
+    "width": 88.0,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "GRP Interruptor",
+    "groupMode": "ScaleMode",
+    "objects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,117 @@
 table Medidas
 	lineageTag: 41433439-3085-44ba-acf4-5427adc65cfa
 
+	/// Propósito : modo de color elegido en el interruptor, Claro sin selección.
+	measure 'PA Modo' = SELECTEDVALUE( Modo[NombreModo], "Claro" )
+		displayFolder: Diseño
+		lineageTag: 7f4143f6-2cf8-56e1-8a2e-535e00bfaac6
+
+	/// Propósito : color transparente para el fondo de los botones con relleno SVG.
+	measure 'CO Transparente' = "#FFFFFF00"
+		displayFolder: Diseño
+		lineageTag: a074c4fa-68b3-52cd-a720-ba4d8625b0bd
+
+	/// Propósito : color de la tinta según el modo, de tokens.json.
+	measure 'CO Tinta' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#1C2128" )
+		displayFolder: Diseño
+		lineageTag: 09634d16-daf0-55bd-baa2-871bb69ed7b4
+
+	/// Propósito : color de la tinta suave según el modo, de tokens.json.
+	measure 'CO Tinta Suave' = IF( [PA Modo] = "Oscuro", "#9AA3B0", "#59616E" )
+		displayFolder: Diseño
+		lineageTag: c2c981cd-9caa-5dd6-8a02-e271419b4563
+
+	/// Propósito : color principal según el modo, de tokens.json.
+	measure 'CO Principal' = IF( [PA Modo] = "Oscuro", "#6FA3FF", "#2952B8" )
+		displayFolder: Diseño
+		lineageTag: dddddacb-ea77-513b-8876-f5409bd8d889
+
+	/// Propósito : período con que abre el reporte, igual al de los segmentadores.
+	measure 'PA Periodo Por Defecto' = "Marzo a mayo de 2016"
+		displayFolder: Diseño
+		lineageTag: 881e811d-1331-512f-8000-c6b1de8b370c
+
+	/// Propósito : fecha de corte con que abre Backlog, igual a la de su segmentador.
+	measure 'PA Fecha Corte Por Defecto' = DATE( 2016, 5, 31 )
+		formatString: Short Date
+		displayFolder: Diseño
+		lineageTag: 76da2672-b0d9-5314-9d71-196cbeda6546
+
+	/// Propósito : cantidad de segmentadores de atributo con una selección.
+	measure 'Filtros De Atributo' =
+			VAR _Cantidad =
+			    INT( ISFILTERED( Prioridad[NombrePrioridad] ) )
+			        + INT( ISFILTERED( Grupo[NombreGrupo] ) )
+			        + INT( ISFILTERED( Canal[NombreCanal] ) )
+			        + INT( ISFILTERED( Categoria[NombreCategoria] ) )
+			        + INT( ISFILTERED( Regla[Capa] ) )
+			        + INT( ISFILTERED( Regla[Severidad] ) )
+			        + INT( ISFILTERED( Regla[NombreRegla] ) )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Diseño
+		lineageTag: be96df81-049e-5fef-8cdc-7a2c62444891
+
+	/// Propósito : cantidad de filtros activos de la página.
+	measure 'Filtros Activos' =
+			VAR _FiltrosDeAtributo =
+			    [Filtros De Atributo]
+			
+			// El período y la fecha de corte cuentan siempre que tengan valor, como en el prototipo firmado.
+			VAR _FiltrosDeFecha =
+			    INT( ISFILTERED( Periodo[NombrePeriodo] ) ) + INT( ISFILTERED( FechaCorte[FechaCorte] ) )
+			
+			VAR _Cantidad =
+			    _FiltrosDeAtributo + _FiltrosDeFecha
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Diseño
+		lineageTag: b0825973-48ea-585f-b846-189a0a12a0ef
+
+	/// Propósito : texto del contador de filtros activos.
+	measure 'LA Filtros Activos' =
+			VAR _Cantidad =
+			    [Filtros Activos]
+			
+			VAR _Texto =
+			    SWITCH(
+			        _Cantidad
+			        , 0, "Sin filtros"
+			        , 1, "1 filtro activo"
+			        , _Cantidad & " filtros activos"
+			    )
+			
+			RETURN _Texto
+		displayFolder: Diseño
+		lineageTag: 5b19c5c8-cc0c-5932-be8f-ffebbcc9776e
+
+	/// Propósito : color de Limpiar: principal si algún filtro se aparta del valor por defecto.
+	measure 'CO Limpiar' =
+			VAR _PeriodoPorDefecto =
+			    [PA Periodo Por Defecto]
+			
+			VAR _FechaCortePorDefecto =
+			    [PA Fecha Corte Por Defecto]
+			
+			// Una página sin segmentador de período o de fecha de corte no los filtra: cuentan como el valor por defecto.
+			VAR _HayPeriodoDistinto =
+			    SELECTEDVALUE( Periodo[NombrePeriodo], _PeriodoPorDefecto ) <> _PeriodoPorDefecto
+			
+			VAR _HayFechaCorteDistinta =
+			    SELECTEDVALUE( FechaCorte[FechaCorte], _FechaCortePorDefecto ) <> _FechaCortePorDefecto
+			
+			VAR _HayCambio =
+			    _HayPeriodoDistinto || _HayFechaCorteDistinta || [Filtros De Atributo] > 0
+			
+			VAR _Color =
+			    IF( _HayCambio, [CO Principal], [CO Tinta Suave] )
+			
+			RETURN _Color
+		displayFolder: Diseño
+		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
+
 	column Columna1
 		dataType: string
 		isHidden

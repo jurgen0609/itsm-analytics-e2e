@@ -47,13 +47,24 @@
       "*": {
         "background": [
           {
-            "show": false,
-            "transparency": 100
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
           }
         ],
         "border": [
           {
-            "show": false
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#D5D9E0"
+              }
+            },
+            "radius": 12
           }
         ],
         "dropShadow": [
