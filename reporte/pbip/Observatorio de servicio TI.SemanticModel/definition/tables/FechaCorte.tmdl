@@ -3,7 +3,7 @@ table FechaCorte
 
 	column FechaCorte
 		dataType: dateTime
-		formatString: Short Date
+		formatString: dd/mm/yyyy
 		lineageTag: bba7d21c-553e-40b8-acae-17074a954e0b
 		summarizeBy: none
 		isNameInferred

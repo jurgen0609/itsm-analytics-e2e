@@ -15,7 +15,7 @@ table Fecha
 	column Fecha
 		dataType: dateTime
 		isKey
-		formatString: Short Date
+		formatString: dd/mm/yyyy
 		lineageTag: 5c953d32-c1f0-4bf5-b5f8-927432f294a9
 		summarizeBy: none
 		sourceColumn: Fecha
@@ -59,7 +59,7 @@ table Fecha
 
 	column PrimerDiaMes
 		dataType: dateTime
-		formatString: Short Date
+		formatString: dd/mm/yyyy
 		lineageTag: f750fb12-49af-40f3-acb4-0fa0317c50b0
 		summarizeBy: none
 		sourceColumn: PrimerDiaMes

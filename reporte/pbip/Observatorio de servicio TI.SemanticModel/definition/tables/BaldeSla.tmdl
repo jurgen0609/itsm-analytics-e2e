@@ -1,0 +1,112 @@
+/// Propósito : granos de la curva de Resumen: semanas de D4 de lunes a domingo y meses con resolución.
+table BaldeSla
+	lineageTag: 3f26fb5a-68f8-5341-94f9-b761b2336a7e
+
+	column Grano
+		dataType: string
+		lineageTag: 8cf18c98-19f6-5d65-b32e-52a025be3dbb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Inicio
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b0caa5a9-229f-5677-8913-90a8e0725fbb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Inicio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fin
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: c64f21d4-0a65-52c1-ae26-0dbb1d99271a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fin]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 885d9ced-f8fb-5658-9526-3bbf212253fc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dias]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Etiqueta
+		dataType: string
+		lineageTag: 61522fce-1336-5807-aa51-e03b776222e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Etiqueta]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BaldeSla = calculated
+		mode: import
+		source =
+				VAR _InicioD4 =
+				    CALCULATE( MIN( Fecha[Fecha] ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+				
+				VAR _FinD4 =
+				    CALCULATE( MAX( Fecha[Fecha] ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+				
+				// Una semana va de lunes a domingo y se recorta a D4: la primera y la última pueden ser incompletas.
+				VAR _Semanas =
+				    SELECTCOLUMNS(
+				        FILTER( CALENDAR( _InicioD4, _FinD4 ), [Date] = _InicioD4 || WEEKDAY( [Date], 2 ) = 1 )
+				        , "Grano", "Semana"
+				        , "Inicio", [Date]
+				        , "Fin", MIN( [Date] + 7 - WEEKDAY( [Date], 2 ), _FinD4 )
+				    )
+				
+				VAR _PrimeraResolucion =
+				    MIN( Incidente[FechaResolucion] )
+				
+				VAR _UltimaResolucion =
+				    MAX( Incidente[FechaResolucion] )
+				
+				// Con todo el registro, un mes por cada mes entre la primera y la última resolución.
+				VAR _Meses =
+				    SELECTCOLUMNS(
+				        FILTER(
+				            CALENDAR(
+				                DATE( YEAR( _PrimeraResolucion ), MONTH( _PrimeraResolucion ), 1 )
+				                , EOMONTH( _UltimaResolucion, 0 )
+				            )
+				            , DAY( [Date] ) = 1
+				        )
+				        , "Grano", "Mes"
+				        , "Inicio", [Date]
+				        , "Fin", EOMONTH( [Date], 0 )
+				    )
+				
+				VAR _Baldes =
+				    ADDCOLUMNS(
+				        UNION( _Semanas, _Meses )
+				        , "Dias", DATEDIFF( [Inicio], [Fin], DAY ) + 1
+				        , "Etiqueta"
+				        , IF(
+				            [Grano] = "Semana"
+				            , "Semana del "
+				                & IF(
+				                    MONTH( [Inicio] ) = MONTH( [Fin] )
+				                    , DAY( [Inicio] ) & " al "
+				                    , DAY( [Inicio] ) & "/" & MONTH( [Inicio] ) & " al "
+				                )
+				                & DAY( [Fin] ) & "/" & MONTH( [Fin] ) & "/" & YEAR( [Fin] )
+				            , FORMAT( [Inicio], "MMMM", "es-ES" ) & " de " & YEAR( [Inicio] )
+				        )
+				    )
+				
+				RETURN _Baldes
+
+	annotation PBI_Id = 9880dde9d61155bcab1a916b235e7434

@@ -207,6 +207,21 @@ en visuales; la validación del reporte se suma al gate en T7.
    documentación. Los títulos de cada gráfico van al paso 6, con su visual.
 6. HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", aviso de D4 fuera del
    período representativo y advertencia de D1 (la meta de SLA de la fuente no es pública).
+   Se construye una página por commit: primero la base y Resumen, después p2 a p6 con el mismo patrón.
+   - **Base y Resumen: hechos (2026-12-02).** Registro de HTML Content y Deneb en `report.json`, tabla
+     calculada `BaldeSla` (semanas de lunes a domingo recortadas a D4 y meses del registro), 56 medidas
+     (colores CO por modo, avisos D1 y D4, tarjetas, curva, fuera de SLA, historias, titular, pie,
+     contador y ayuda) y 28 visuales en p1. Patrón de panel: cabecera HTML con "qué es", "qué dice el
+     dato" e insignias, y el Deneb encima con solo las marcas; tooltip nativo de Deneb con campos;
+     colores del modo en el dataset del spec. Overlay "¿Cómo leer?" con los bookmarks
+     `ComoLeerAbrirP1` y `ComoLeerCerrarP1`. Verificado: cifras y textos por ADOMD contra
+     `prototipo/datos.json` en D4 y todo el registro, el spec compilado en Node, capturas en Desktop
+     y validación en el servicio (separadores es-ES, overlay con ✕ y clic en el fondo, interruptor en
+     vivo, tooltip, insignias D4, Limpiar, navegación de las historias y "Ver SLA"). En el servicio se
+     corrigieron el tooltip "Resueltos" (pbi-toolkit#24) y la fecha de corte de p3, que salía
+     `5/31/2016` con `Short Date` y ahora va con `dd/mm/yyyy` (pbi-toolkit#25).
+   - **Pendientes:** p2 SLA y resolución, p3 Backlog, p4 Flujo, p5 Tiempo en espera y p6 Calidad de
+     datos, en ese orden, cada una con su overlay.
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.
 8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.

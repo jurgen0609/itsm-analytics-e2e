@@ -24,6 +24,12 @@
     },
     {
       "name": "LimpiarP6"
+    },
+    {
+      "name": "ComoLeerAbrirP1"
+    },
+    {
+      "name": "ComoLeerCerrarP1"
     }
   ]
 }

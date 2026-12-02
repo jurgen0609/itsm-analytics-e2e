@@ -1322,6 +1322,1978 @@ table Medidas
 		displayFolder: Titular Calidad de datos
 		lineageTag: e52266c2-a0e5-58e1-8b75-5c4d3c9a8b8c
 
+	/// Propósito : color lienzo según el modo, de tokens.json.
+	measure 'CO Lienzo' =
+			IF( [PA Modo] = "Oscuro", "#11151B", "#F3F4F6" )
+		displayFolder: Diseño
+		lineageTag: 251f3bc1-36ae-574e-bfcb-e05ff178a6b7
+
+	/// Propósito : color panel según el modo, de tokens.json.
+	measure 'CO Panel' =
+			IF( [PA Modo] = "Oscuro", "#1A2028", "#FFFFFF" )
+		displayFolder: Diseño
+		lineageTag: 246ba70b-43df-5db7-8117-db54277d6903
+
+	/// Propósito : color panel alto según el modo, de tokens.json.
+	measure 'CO Panel Alto' =
+			IF( [PA Modo] = "Oscuro", "#232A34", "#FFFFFF" )
+		displayFolder: Diseño
+		lineageTag: 8681c77a-c7da-5d34-a00e-90a8b61ce6ca
+
+	/// Propósito : color borde según el modo, de tokens.json.
+	measure 'CO Borde' =
+			IF( [PA Modo] = "Oscuro", "#2E3642", "#D5D9E0" )
+		displayFolder: Diseño
+		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
+
+	/// Propósito : color borde de panel según el modo, de tokens.json.
+	measure 'CO Borde Panel' =
+			IF( [PA Modo] = "Oscuro", "#1A202800", "#D5D9E0" )
+		displayFolder: Diseño
+		lineageTag: bf789bc0-22dd-5446-812f-6bc6ea166f04
+
+	/// Propósito : color reja de los gráficos según el modo, de tokens.json.
+	measure 'CO Reja' =
+			IF( [PA Modo] = "Oscuro", "#262D37", "#E6E9EE" )
+		displayFolder: Diseño
+		lineageTag: e66ee9e4-020e-530d-ae0b-6ef7932857e9
+
+	/// Propósito : color chip según el modo, de tokens.json.
+	measure 'CO Chip' =
+			IF( [PA Modo] = "Oscuro", "#232A34", "#F3F4F6" )
+		displayFolder: Diseño
+		lineageTag: fa5466bd-9d43-52fa-8280-fda676f5b299
+
+	/// Propósito : color borde de filtro y serie secundaria según el modo, de tokens.json.
+	measure 'CO Filtro Borde' =
+			IF( [PA Modo] = "Oscuro", "#68737F", "#848D9A" )
+		displayFolder: Diseño
+		lineageTag: 8346dbc0-df56-5e64-b674-3ae777faa8ca
+
+	/// Propósito : color gris tenue según el modo, de tokens.json.
+	measure 'CO Gris Tenue' =
+			IF( [PA Modo] = "Oscuro", "#68737F52", "#848D9A38" )
+		displayFolder: Diseño
+		lineageTag: ad1792bf-e73b-59d3-ac70-165b0193c6ed
+
+	/// Propósito : color principal tenue según el modo, de tokens.json.
+	measure 'CO Principal Tenue' =
+			IF( [PA Modo] = "Oscuro", "#6FA3FF24", "#2952B81A" )
+		displayFolder: Diseño
+		lineageTag: aae571b9-564f-5fae-9725-a2cc390fb933
+
+	/// Propósito : color texto sobre el principal según el modo, de tokens.json.
+	measure 'CO Sobre Principal' =
+			IF( [PA Modo] = "Oscuro", "#0B0E13", "#FFFFFF" )
+		displayFolder: Diseño
+		lineageTag: aa17ec9d-755d-5be4-9eb7-d5bb40aad5c2
+
+	/// Propósito : color aviso según el modo, de tokens.json.
+	measure 'CO Aviso' =
+			IF( [PA Modo] = "Oscuro", "#E2B04B", "#946000" )
+		displayFolder: Diseño
+		lineageTag: ece22da5-4780-5ddb-b9fe-c592acf2f13c
+
+	/// Propósito : color bien según el modo, de tokens.json.
+	measure 'CO Bien' =
+			IF( [PA Modo] = "Oscuro", "#43B98E", "#1C7355" )
+		displayFolder: Diseño
+		lineageTag: 224c9c3d-9e8c-5ab7-b6d0-f4bc7403b13c
+
+	/// Propósito : color falla según el modo, de tokens.json.
+	measure 'CO Falla' =
+			IF( [PA Modo] = "Oscuro", "#FF7B66", "#B83A28" )
+		displayFolder: Diseño
+		lineageTag: 32438cde-c3a0-5021-abdc-926811e01b8e
+
+	/// Propósito : color texto de la cabecera según el modo, de tokens.json.
+	measure 'CO Cabecera Texto' =
+			IF( [PA Modo] = "Oscuro", "#E8ECF1", "#FFFFFF" )
+		displayFolder: Diseño
+		lineageTag: 2f46640d-d194-5b1d-846c-64876f6b1d88
+
+	/// Propósito : color texto suave de la cabecera según el modo, de tokens.json.
+	measure 'CO Cabecera Suave' =
+			IF( [PA Modo] = "Oscuro", "#8FB4FF", "#A9BCEB" )
+		displayFolder: Diseño
+		lineageTag: cfb290b6-e4ae-5749-9797-fa79bad3e416
+
+	/// Propósito : explicación del aviso D1: la meta de SLA de la fuente no es pública.
+	measure 'LA Explicacion D1' =
+			"La meta de SLA de la fuente no es pública; el dato es made_sla del último evento"
+		displayFolder: Avisos
+		lineageTag: 8a421ea1-904e-5759-855a-93469504ef21
+
+	/// Propósito : explicación del aviso D4: fuera de marzo a mayo de 2016 los meses no son representativos.
+	measure 'LA Explicacion D4' =
+			"Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: esos meses no son representativos"
+		displayFolder: Avisos
+		lineageTag: 0660ab94-2a22-5c51-b8c5-acac156ad32b
+
+	/// Propósito : insignia corta D1 para una tarjeta.
+	measure 'HTML Insignia D1' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			VAR _Html =
+			    "<span title='" & [LA Explicacion D1] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D1</span>"
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: 325e344f-448c-5299-a973-61ac574b8495
+
+	/// Propósito : insignia larga D1 para la cabecera de un gráfico.
+	measure 'HTML Insignia D1 Larga' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			VAR _Html =
+			    "<span title='" & [LA Explicacion D1] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D1: meta no pública</span>"
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: b4717e98-d571-5694-a447-040a099b943b
+
+	/// Propósito : insignia corta D4 para una tarjeta, vacía con el período representativo.
+	measure 'HTML Insignia D4' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			// Con el período representativo no hay aviso: la insignia D4 solo aparece fuera de marzo a mayo de 2016.
+			VAR _Html =
+			    IF(
+			        [PA Es Periodo Representativo]
+			        , ""
+			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4</span>"
+			    )
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: ba0e49d3-b303-5914-8ea1-758ff97c10dc
+
+	/// Propósito : insignia larga D4 para la cabecera de un gráfico, vacía con el período representativo.
+	measure 'HTML Insignia D4 Larga' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			// Con el período representativo no hay aviso: la insignia D4 solo aparece fuera de marzo a mayo de 2016.
+			VAR _Html =
+			    IF(
+			        [PA Es Periodo Representativo]
+			        , ""
+			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4: fuera del período representativo</span>"
+			    )
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: 92505863-6b16-5c6a-99fc-78533d02cef5
+
+	/// Propósito : grano de la curva: semana con el período representativo y mes con todo el registro.
+	measure 'PA Grano Curva' =
+			VAR _Grano =
+			    IF( [PA Es Periodo Representativo], "Semana", "Mes" )
+			
+			RETURN _Grano
+		displayFolder: Curva Resumen
+		lineageTag: e35dbc4b-1544-58d2-b0e2-6b6161678824
+
+	/// Propósito : primer día del primer balde de la curva.
+	measure 'PA Desde Curva' =
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			VAR _Desde =
+			    CALCULATE( MIN( BaldeSla[Inicio] ), REMOVEFILTERS( BaldeSla ), BaldeSla[Grano] = _Grano )
+			
+			RETURN _Desde
+		formatString: Short Date
+		displayFolder: Curva Resumen
+		lineageTag: 5762fb88-ae6d-5b50-a244-cc9a516ef1e9
+
+	/// Propósito : último día del último balde de la curva.
+	measure 'PA Hasta Curva' =
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			VAR _Hasta =
+			    CALCULATE( MAX( BaldeSla[Fin] ), REMOVEFILTERS( BaldeSla ), BaldeSla[Grano] = _Grano )
+			
+			RETURN _Hasta
+		formatString: Short Date
+		displayFolder: Curva Resumen
+		lineageTag: f4ece80a-8e66-5c15-87c2-30f1304cca5f
+
+	/// Propósito : primer día con un incidente abierto en el registro.
+	measure 'PA Primer Dia Dato' =
+			VAR _Apertura =
+			    CALCULATE( MIN( Incidente[FechaApertura] ), REMOVEFILTERS() )
+			
+			VAR _Dia =
+			    DATE( YEAR( _Apertura ), MONTH( _Apertura ), DAY( _Apertura ) )
+			
+			RETURN _Dia
+		formatString: Short Date
+		displayFolder: Curva Resumen
+		lineageTag: 4475ca40-cce2-52eb-a837-156e82c30fda
+
+	/// Propósito : día del reloj de la API del último lote: después no hay dato.
+	measure 'PA Ultimo Dia Dato' =
+			VAR _Reloj =
+			    [Reloj Ultimo Lote]
+			
+			VAR _Dia =
+			    DATE( YEAR( _Reloj ), MONTH( _Reloj ), DAY( _Reloj ) )
+			
+			RETURN _Dia
+		formatString: Short Date
+		displayFolder: Curva Resumen
+		lineageTag: 2bf4de0f-9b7a-5cf2-8793-1676a03ed933
+
+	/// Propósito : día del eje de la curva en ISO 8601, vacío fuera del rango para que la fila no llegue a Deneb.
+	measure 'LA Dia Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _EnRango =
+			    NOT ISBLANK( _Dia ) && _Dia >= [PA Desde Curva] && _Dia <= [PA Hasta Curva]
+			
+			// Viaja en ISO con zona UTC: el spec lo lee con escala utc y no depende de la zona del lector.
+			VAR _Texto =
+			    IF( _EnRango, FORMAT( _Dia, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
+			
+			RETURN _Texto
+		displayFolder: Curva Resumen
+		lineageTag: d059ea88-e4bc-5874-8cbb-eff1a381efbe
+
+	/// Propósito : backlog al cierre de cada día del rango de la curva con dato; vacío fuera de él.
+	measure 'Backlog Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Desde =
+			    MAX( [PA Desde Curva], [PA Primer Dia Dato] )
+			
+			VAR _Hasta =
+			    MIN( [PA Hasta Curva], [PA Ultimo Dia Dato] )
+			
+			VAR _EnRango =
+			    NOT ISBLANK( _Dia ) && _Dia >= _Desde && _Dia <= _Hasta
+			
+			VAR _Cantidad =
+			    IF( _EnRango, [Backlog] )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Curva Resumen
+		lineageTag: 25ebd3f1-8c75-5094-bc40-1a8986171bb8
+
+	/// Propósito : % en SLA del balde que empieza en el día de la fila.
+	measure '% En Sla Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _Porcentaje =
+			    IF(
+			        NOT ISEMPTY( _Balde )
+			        , CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			    )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Curva Resumen
+		lineageTag: 32c510bd-e0b9-5475-907b-9260efe347ea
+
+	/// Propósito : resueltos en SLA del balde que empieza en el día de la fila.
+	measure 'Incidentes En Sla Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _Cantidad =
+			    IF(
+			        NOT ISEMPTY( _Balde )
+			        , CALCULATE( [Incidentes En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Curva Resumen
+		lineageTag: 5282fd82-59c8-57f7-999a-179031d27195
+
+	/// Propósito : resueltos del balde que empieza en el día de la fila.
+	measure 'Incidentes Resueltos Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _Cantidad =
+			    IF(
+			        NOT ISEMPTY( _Balde )
+			        , CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Curva Resumen
+		lineageTag: 27c1c673-bdc1-5aef-aa92-a9c430b14319
+
+	/// Propósito : backlog al último día del balde que empieza en el día de la fila; vacío si ese día no tiene dato.
+	measure 'Backlog Cierre Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _ConDato =
+			    NOT ISEMPTY( _Balde ) && _Fin <= [PA Ultimo Dia Dato]
+			
+			VAR _Cantidad =
+			    IF( _ConDato, CALCULATE( [Backlog], REMOVEFILTERS( Fecha ), Fecha[Fecha] = _Fin ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Curva Resumen
+		lineageTag: e8eab77e-69ea-5056-a563-41c95fb8fd97
+
+	/// Propósito : etiqueta del balde que empieza en el día de la fila, como «Semana del 1 al 6/3/2016».
+	measure 'LA Etiqueta Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _Etiqueta =
+			    MAXX( _Balde, BaldeSla[Etiqueta] )
+			
+			RETURN _Etiqueta
+		displayFolder: Curva Resumen
+		lineageTag: f9caf870-a3c9-5639-b56c-52c5341cefac
+
+	/// Propósito : último día del balde que empieza en el día de la fila, en ISO 8601.
+	measure 'LA Fin Curva' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			// El balde se ancla en su primer día: las demás filas del día quedan sin este campo.
+			VAR _Balde =
+			    FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano && BaldeSla[Inicio] = _Dia )
+			
+			VAR _Fin =
+			    MAXX( _Balde, BaldeSla[Fin] )
+			
+			VAR _Texto =
+			    IF( NOT ISEMPTY( _Balde ), FORMAT( _Fin, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
+			
+			RETURN _Texto
+		displayFolder: Curva Resumen
+		lineageTag: 8afc2781-7f0b-55a5-a58c-19fbe087faef
+
+	/// Propósito : colores del modo para el spec de la curva, separados por punto y coma; vacío fuera del rango.
+	measure 'LA Colores Curva' =
+			VAR _Texto =
+			    IF(
+			        NOT ISBLANK( [LA Dia Curva] )
+			        , [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Gris Tenue] & ";" & [CO Reja] & ";"
+			            & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel]
+			    )
+			
+			RETURN _Texto
+		displayFolder: Curva Resumen
+		lineageTag: 3a9692a5-0e0e-5912-87bd-dbca9cc4291a
+
+	/// Propósito : fondo y cabecera de la curva: qué es con sus insignias, qué dice el dato y la leyenda.
+	measure 'HTML Panel Curva' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _ColorChip =
+			    [CO Chip]
+			
+			VAR _EsRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Grano =
+			    [PA Grano Curva]
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = _Grano )
+			            , "@Porcentaje"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Porcentaje] )
+			    )
+			
+			// El punto más bajo es el primero con el mínimo; el más alto después de él, el primero con ese máximo.
+			VAR _Minimo =
+			    TOPN( 1, _Serie, [@Porcentaje], ASC, BaldeSla[Inicio], ASC )
+			
+			VAR _InicioMinimo =
+			    MAXX( _Minimo, BaldeSla[Inicio] )
+			
+			VAR _Despues =
+			    TOPN( 1, FILTER( _Serie, BaldeSla[Inicio] > _InicioMinimo ), [@Porcentaje], DESC, BaldeSla[Inicio], ASC )
+			
+			VAR _TextoMinimo =
+			    FORMAT( MAXX( _Minimo, [@Porcentaje] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			VAR _TextoDespues =
+			    FORMAT( MAXX( _Despues, [@Porcentaje] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			VAR _HayDespues =
+			    NOT ISEMPTY( _Despues )
+			
+			VAR _Dice =
+			    IF(
+			        _EsRepresentativo
+			        , "El SLA se hundió a " & _TextoMinimo & " con la ola de tickets"
+			            & IF( _HayDespues, " y volvió a " & _TextoDespues & " al bajar el backlog", "" )
+			        , "% en SLA por mes: cae a " & _TextoMinimo & " en " & MAXX( _Minimo, BaldeSla[Etiqueta] )
+			            & IF( _HayDespues, " y sube a " & _TextoDespues & " en " & MAXX( _Despues, BaldeSla[Etiqueta] ), "" )
+			    )
+			
+			VAR _Que =
+			    "% en SLA por " & IF( _EsRepresentativo, "semana", "mes" ) & " de resolución, con el backlog diario detrás"
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & _ColorChip & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'>"
+			        & "<path d='M1 5H21' stroke='" & _ColorPrincipal & "' stroke-width='2.5' stroke-linecap='round'/>"
+			        & "<circle cx='11' cy='5' r='3.5' fill='" & _ColorPrincipal & "'/></svg>% en SLA, eje izquierdo</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='16' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<path d='M1 11V5l4-3 4 2 6-3v10z' fill='" & [CO Gris Tenue] & "' stroke='" & _ColorFiltroBorde
+			        & "' stroke-width='1.2'/></svg>Backlog abierto, eje derecho</span></div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:708px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>" & _Que & [HTML Insignia D1 Larga] & [HTML Insignia D4 Larga] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:22px;line-height:30px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Curva Resumen
+		lineageTag: 4b6abe6f-80a5-5601-9754-15ba5ae9c7a4
+
+	/// Propósito : tarjeta de incidentes abiertos: cifra, variación neutral, nota y minilínea.
+	measure 'HTML Tarjeta Abiertos' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _Cifra =
+			    [Incidentes]
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Cifra ), "s/d", FORMAT( _Cifra, _FormatoEntero, _Locale ) )
+			
+			// La variación compara el último mes de D4 con el anterior, igual en cualquier período.
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _MesAnterior =
+			    EDATE( _UltimoMes, -1 )
+			
+			VAR _Actual =
+			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			
+			VAR _Previo =
+			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			
+			VAR _Cambio =
+			    DIVIDE( _Actual - _Previo, _Previo ) * 100
+			
+			VAR _Sube =
+			    _Cambio > 0
+			
+			VAR _ColorVariacion =
+			    _ColorTintaSuave
+			
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _TrazoFlecha =
+			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
+			
+			VAR _Rotulo =
+			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			
+			VAR _Variacion =
+			    IF(
+			        ISBLANK( _Cambio )
+			        , ""
+			        , "<div style='margin-top:6px;font-size:13px;line-height:18px;white-space:nowrap'>"
+			            & "<span style='font-weight:700;color:" & _ColorVariacion & "'>"
+			            & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' "
+			            & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:2px'>"
+			            & "<path d='" & _TrazoFlecha & "'/></svg>"
+			            & FORMAT( _Cambio, _FormatoVariacion, _Locale ) & UNICHAR( 160 ) & "%</span>"
+			            & "<span style='margin-left:6px;color:" & _ColorTintaSuave & "'>" & _Rotulo & "</span></div>"
+			    )
+			
+			VAR _Nota =
+			    "por fecha de apertura"
+			
+			// La minilínea va por semana completa de D4, de lunes a domingo.
+			VAR _AnchoMinilinea =
+			    112
+			
+			VAR _AltoMinilinea =
+			    40
+			
+			VAR _MargenMinilinea =
+			    3
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Semana" && BaldeSla[Dias] = 7 )
+			            , "@Valor"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Valor] )
+			    )
+			
+			VAR _Minimo =
+			    MINX( _Serie, [@Valor] )
+			
+			VAR _Maximo =
+			    MAXX( _Serie, [@Valor] )
+			
+			VAR _Rango =
+			    IF( _Maximo = _Minimo, 1, _Maximo - _Minimo )
+			
+			VAR _PrimerInicio =
+			    MINX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _UltimoInicio =
+			    MAXX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _Pasos =
+			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			
+			VAR _Puntos =
+			    ADDCOLUMNS(
+			        _Serie
+			        , "@X", _MargenMinilinea
+			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
+			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			    )
+			
+			VAR _Trazo =
+			    CONCATENATEX(
+			        _Puntos
+			        , IF( BaldeSla[Inicio] = _PrimerInicio, "M", "L" )
+			            & FORMAT( [@X], "0.0", "en-US" ) & "," & FORMAT( [@Y], "0.0", "en-US" )
+			        , " "
+			        , BaldeSla[Inicio], ASC
+			    )
+			
+			VAR _Ultimo =
+			    FILTER( _Puntos, BaldeSla[Inicio] = _UltimoInicio )
+			
+			VAR _Minilinea =
+			    IF(
+			        ISEMPTY( _Serie )
+			        , ""
+			        , "<svg width='" & _AnchoMinilinea & "' height='" & _AltoMinilinea & "' "
+			            & "style='position:absolute;right:20px;bottom:16px;overflow:visible'>"
+			            & "<path d='" & _Trazo & "' fill='none' stroke='" & _ColorFiltroBorde & "' stroke-width='1.8' stroke-linejoin='round'/>"
+			            & "<circle cx='" & FORMAT( MAXX( _Ultimo, [@X] ), "0.0", "en-US" ) & "' cy='"
+			            & FORMAT( MAXX( _Ultimo, [@Y] ), "0.0", "en-US" ) & "' r='3.5' fill='" & _ColorPrincipal & "'/></svg>"
+			    )
+			
+			VAR _Anillo =
+			    ""
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:350.4px;height:156px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & "Incidentes abiertos" & [HTML Insignia D4] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor
+			        & "<span style='margin-left:4px;font-size:20px;font-weight:600;color:" & _ColorTintaSuave & "'></span></div>"
+			        & _Variacion
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Minilinea
+			        & _Anillo
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Resumen
+		lineageTag: c328850d-cf1c-5878-a074-993fe331b753
+
+	/// Propósito : tarjeta de % en SLA: cifra, variación en puntos, nota, minilínea, anillo y aviso D1.
+	measure 'HTML Tarjeta Sla' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _Cifra =
+			    [% En Sla] * 100
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Cifra ), "s/d", FORMAT( _Cifra, _FormatoDecimal, _Locale ) )
+			
+			// La variación compara el último mes de D4 con el anterior, igual en cualquier período.
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _MesAnterior =
+			    EDATE( _UltimoMes, -1 )
+			
+			VAR _Actual =
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			
+			VAR _Previo =
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			
+			VAR _Cambio =
+			    IF( ISBLANK( _Actual ) || ISBLANK( _Previo ), BLANK(), ( _Actual - _Previo ) * 100 )
+			
+			VAR _Sube =
+			    _Cambio > 0
+			
+			VAR _ColorVariacion =
+			    IF( _Sube, [CO Bien], [CO Falla] )
+			
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _TrazoFlecha =
+			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
+			
+			VAR _Rotulo =
+			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			
+			VAR _Variacion =
+			    IF(
+			        ISBLANK( _Cambio )
+			        , ""
+			        , "<div style='margin-top:6px;font-size:13px;line-height:18px;white-space:nowrap'>"
+			            & "<span style='font-weight:700;color:" & _ColorVariacion & "'>"
+			            & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' "
+			            & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:2px'>"
+			            & "<path d='" & _TrazoFlecha & "'/></svg>"
+			            & FORMAT( _Cambio, _FormatoVariacion, _Locale ) & UNICHAR( 160 ) & "pp</span>"
+			            & "<span style='margin-left:6px;color:" & _ColorTintaSuave & "'>" & _Rotulo & "</span></div>"
+			    )
+			
+			VAR _Nota =
+			    FORMAT( [Incidentes En Sla], _FormatoEntero, _Locale ) & " de " & FORMAT( [Incidentes Resueltos], _FormatoEntero, _Locale ) & " resueltos"
+			
+			// La minilínea va por semana completa de D4, de lunes a domingo.
+			VAR _AnchoMinilinea =
+			    112
+			
+			VAR _AltoMinilinea =
+			    40
+			
+			VAR _MargenMinilinea =
+			    3
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Semana" && BaldeSla[Dias] = 7 )
+			            , "@Valor"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Valor] )
+			    )
+			
+			VAR _Minimo =
+			    MINX( _Serie, [@Valor] )
+			
+			VAR _Maximo =
+			    MAXX( _Serie, [@Valor] )
+			
+			VAR _Rango =
+			    IF( _Maximo = _Minimo, 1, _Maximo - _Minimo )
+			
+			VAR _PrimerInicio =
+			    MINX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _UltimoInicio =
+			    MAXX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _Pasos =
+			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			
+			VAR _Puntos =
+			    ADDCOLUMNS(
+			        _Serie
+			        , "@X", _MargenMinilinea
+			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
+			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			    )
+			
+			VAR _Trazo =
+			    CONCATENATEX(
+			        _Puntos
+			        , IF( BaldeSla[Inicio] = _PrimerInicio, "M", "L" )
+			            & FORMAT( [@X], "0.0", "en-US" ) & "," & FORMAT( [@Y], "0.0", "en-US" )
+			        , " "
+			        , BaldeSla[Inicio], ASC
+			    )
+			
+			VAR _Ultimo =
+			    FILTER( _Puntos, BaldeSla[Inicio] = _UltimoInicio )
+			
+			VAR _Minilinea =
+			    IF(
+			        ISEMPTY( _Serie )
+			        , ""
+			        , "<svg width='" & _AnchoMinilinea & "' height='" & _AltoMinilinea & "' "
+			            & "style='position:absolute;right:20px;bottom:16px;overflow:visible'>"
+			            & "<path d='" & _Trazo & "' fill='none' stroke='" & _ColorFiltroBorde & "' stroke-width='1.8' stroke-linejoin='round'/>"
+			            & "<circle cx='" & FORMAT( MAXX( _Ultimo, [@X] ), "0.0", "en-US" ) & "' cy='"
+			            & FORMAT( MAXX( _Ultimo, [@Y] ), "0.0", "en-US" ) & "' r='3.5' fill='" & _ColorPrincipal & "'/></svg>"
+			    )
+			
+			VAR _Anillo =
+			    VAR _RadioAnillo = 26
+			    VAR _Circunferencia = 2 * PI() * _RadioAnillo
+			    VAR _Avance = [% En Sla] * _Circunferencia
+			    RETURN
+			        IF(
+			            ISBLANK( _Avance )
+			            , ""
+			            , "<svg width='64' height='64' viewBox='0 0 64 64' style='position:absolute;right:20px;top:16px'>"
+			                & "<circle cx='32' cy='32' r='" & _RadioAnillo & "' fill='none' stroke='" & [CO Gris Tenue] & "' stroke-width='7'/>"
+			                & "<circle cx='32' cy='32' r='" & _RadioAnillo & "' fill='none' stroke='" & _ColorPrincipal & "' stroke-width='7' "
+			                & "stroke-linecap='round' stroke-dasharray='" & FORMAT( _Avance, "0.0", "en-US" ) & " "
+			                & FORMAT( _Circunferencia, "0.0", "en-US" ) & "' transform='rotate(-90 32 32)'/></svg>"
+			        )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:350.4px;height:156px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & "% en SLA" & [HTML Insignia D1] & [HTML Insignia D4] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor
+			        & "<span style='margin-left:4px;font-size:20px;font-weight:600;color:" & _ColorTintaSuave & "'>%</span></div>"
+			        & _Variacion
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Minilinea
+			        & _Anillo
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Resumen
+		lineageTag: fd06787a-4c2a-5e25-92fb-5d4d0a6e9b20
+
+	/// Propósito : tarjeta de la mediana de horas a resolución: cifra, variación, p90 y minilínea.
+	measure 'HTML Tarjeta Mediana' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _Cifra =
+			    [Mediana Horas A Resolucion]
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Cifra ), "s/d", FORMAT( _Cifra, _FormatoDecimal, _Locale ) )
+			
+			// La variación compara el último mes de D4 con el anterior, igual en cualquier período.
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _MesAnterior =
+			    EDATE( _UltimoMes, -1 )
+			
+			VAR _Actual =
+			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			
+			VAR _Previo =
+			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			
+			VAR _Cambio =
+			    DIVIDE( _Actual - _Previo, _Previo ) * 100
+			
+			VAR _Sube =
+			    _Cambio > 0
+			
+			VAR _ColorVariacion =
+			    IF( _Sube, [CO Falla], [CO Bien] )
+			
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _TrazoFlecha =
+			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
+			
+			VAR _Rotulo =
+			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			
+			VAR _Variacion =
+			    IF(
+			        ISBLANK( _Cambio )
+			        , ""
+			        , "<div style='margin-top:6px;font-size:13px;line-height:18px;white-space:nowrap'>"
+			            & "<span style='font-weight:700;color:" & _ColorVariacion & "'>"
+			            & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' "
+			            & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:2px'>"
+			            & "<path d='" & _TrazoFlecha & "'/></svg>"
+			            & FORMAT( _Cambio, _FormatoVariacion, _Locale ) & UNICHAR( 160 ) & "%</span>"
+			            & "<span style='margin-left:6px;color:" & _ColorTintaSuave & "'>" & _Rotulo & "</span></div>"
+			    )
+			
+			VAR _Nota =
+			    "p90 de " & FORMAT( [P90 Horas A Resolucion], _FormatoDecimal, _Locale ) & " h"
+			
+			// La minilínea va por semana completa de D4, de lunes a domingo.
+			VAR _AnchoMinilinea =
+			    112
+			
+			VAR _AltoMinilinea =
+			    40
+			
+			VAR _MargenMinilinea =
+			    3
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Semana" && BaldeSla[Dias] = 7 )
+			            , "@Valor"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Valor] )
+			    )
+			
+			VAR _Minimo =
+			    MINX( _Serie, [@Valor] )
+			
+			VAR _Maximo =
+			    MAXX( _Serie, [@Valor] )
+			
+			VAR _Rango =
+			    IF( _Maximo = _Minimo, 1, _Maximo - _Minimo )
+			
+			VAR _PrimerInicio =
+			    MINX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _UltimoInicio =
+			    MAXX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _Pasos =
+			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			
+			VAR _Puntos =
+			    ADDCOLUMNS(
+			        _Serie
+			        , "@X", _MargenMinilinea
+			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
+			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			    )
+			
+			VAR _Trazo =
+			    CONCATENATEX(
+			        _Puntos
+			        , IF( BaldeSla[Inicio] = _PrimerInicio, "M", "L" )
+			            & FORMAT( [@X], "0.0", "en-US" ) & "," & FORMAT( [@Y], "0.0", "en-US" )
+			        , " "
+			        , BaldeSla[Inicio], ASC
+			    )
+			
+			VAR _Ultimo =
+			    FILTER( _Puntos, BaldeSla[Inicio] = _UltimoInicio )
+			
+			VAR _Minilinea =
+			    IF(
+			        ISEMPTY( _Serie )
+			        , ""
+			        , "<svg width='" & _AnchoMinilinea & "' height='" & _AltoMinilinea & "' "
+			            & "style='position:absolute;right:20px;bottom:16px;overflow:visible'>"
+			            & "<path d='" & _Trazo & "' fill='none' stroke='" & _ColorFiltroBorde & "' stroke-width='1.8' stroke-linejoin='round'/>"
+			            & "<circle cx='" & FORMAT( MAXX( _Ultimo, [@X] ), "0.0", "en-US" ) & "' cy='"
+			            & FORMAT( MAXX( _Ultimo, [@Y] ), "0.0", "en-US" ) & "' r='3.5' fill='" & _ColorPrincipal & "'/></svg>"
+			    )
+			
+			VAR _Anillo =
+			    ""
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:350.4px;height:156px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & "Mediana a resolución" & [HTML Insignia D4] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor
+			        & "<span style='margin-left:4px;font-size:20px;font-weight:600;color:" & _ColorTintaSuave & "'>h</span></div>"
+			        & _Variacion
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Minilinea
+			        & _Anillo
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Resumen
+		lineageTag: 6ed73609-02ff-5b6c-8afe-741cac30b8fe
+
+	/// Propósito : tarjeta del MTTR: cifra, variación, veces la mediana (D5) y minilínea.
+	measure 'HTML Tarjeta Mttr' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _Cifra =
+			    [MTTR Horas]
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Cifra ), "s/d", FORMAT( _Cifra, _FormatoDecimal, _Locale ) )
+			
+			// La variación compara el último mes de D4 con el anterior, igual en cualquier período.
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _MesAnterior =
+			    EDATE( _UltimoMes, -1 )
+			
+			VAR _Actual =
+			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			
+			VAR _Previo =
+			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			
+			VAR _Cambio =
+			    DIVIDE( _Actual - _Previo, _Previo ) * 100
+			
+			VAR _Sube =
+			    _Cambio > 0
+			
+			VAR _ColorVariacion =
+			    IF( _Sube, [CO Falla], [CO Bien] )
+			
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _TrazoFlecha =
+			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
+			
+			VAR _Rotulo =
+			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			
+			VAR _Variacion =
+			    IF(
+			        ISBLANK( _Cambio )
+			        , ""
+			        , "<div style='margin-top:6px;font-size:13px;line-height:18px;white-space:nowrap'>"
+			            & "<span style='font-weight:700;color:" & _ColorVariacion & "'>"
+			            & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' "
+			            & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:2px'>"
+			            & "<path d='" & _TrazoFlecha & "'/></svg>"
+			            & FORMAT( _Cambio, _FormatoVariacion, _Locale ) & UNICHAR( 160 ) & "%</span>"
+			            & "<span style='margin-left:6px;color:" & _ColorTintaSuave & "'>" & _Rotulo & "</span></div>"
+			    )
+			
+			VAR _Nota =
+			    FORMAT( DIVIDE( [MTTR Horas], [Mediana Horas A Resolucion] ), _FormatoDecimal, _Locale ) & " veces la mediana (D5)"
+			
+			// La minilínea va por semana completa de D4, de lunes a domingo.
+			VAR _AnchoMinilinea =
+			    112
+			
+			VAR _AltoMinilinea =
+			    40
+			
+			VAR _MargenMinilinea =
+			    3
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Semana" && BaldeSla[Dias] = 7 )
+			            , "@Valor"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Valor] )
+			    )
+			
+			VAR _Minimo =
+			    MINX( _Serie, [@Valor] )
+			
+			VAR _Maximo =
+			    MAXX( _Serie, [@Valor] )
+			
+			VAR _Rango =
+			    IF( _Maximo = _Minimo, 1, _Maximo - _Minimo )
+			
+			VAR _PrimerInicio =
+			    MINX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _UltimoInicio =
+			    MAXX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _Pasos =
+			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			
+			VAR _Puntos =
+			    ADDCOLUMNS(
+			        _Serie
+			        , "@X", _MargenMinilinea
+			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
+			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			    )
+			
+			VAR _Trazo =
+			    CONCATENATEX(
+			        _Puntos
+			        , IF( BaldeSla[Inicio] = _PrimerInicio, "M", "L" )
+			            & FORMAT( [@X], "0.0", "en-US" ) & "," & FORMAT( [@Y], "0.0", "en-US" )
+			        , " "
+			        , BaldeSla[Inicio], ASC
+			    )
+			
+			VAR _Ultimo =
+			    FILTER( _Puntos, BaldeSla[Inicio] = _UltimoInicio )
+			
+			VAR _Minilinea =
+			    IF(
+			        ISEMPTY( _Serie )
+			        , ""
+			        , "<svg width='" & _AnchoMinilinea & "' height='" & _AltoMinilinea & "' "
+			            & "style='position:absolute;right:20px;bottom:16px;overflow:visible'>"
+			            & "<path d='" & _Trazo & "' fill='none' stroke='" & _ColorFiltroBorde & "' stroke-width='1.8' stroke-linejoin='round'/>"
+			            & "<circle cx='" & FORMAT( MAXX( _Ultimo, [@X] ), "0.0", "en-US" ) & "' cy='"
+			            & FORMAT( MAXX( _Ultimo, [@Y] ), "0.0", "en-US" ) & "' r='3.5' fill='" & _ColorPrincipal & "'/></svg>"
+			    )
+			
+			VAR _Anillo =
+			    ""
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:350.4px;height:156px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & "MTTR" & [HTML Insignia D4] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor
+			        & "<span style='margin-left:4px;font-size:20px;font-weight:600;color:" & _ColorTintaSuave & "'>h</span></div>"
+			        & _Variacion
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Minilinea
+			        & _Anillo
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Resumen
+		lineageTag: 55eb01f2-c567-53bf-9f9b-b2f93f742c61
+
+	/// Propósito : tarjeta de la tasa de reapertura: cifra, variación en puntos, nota y minilínea.
+	measure 'HTML Tarjeta Reapertura' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _Cifra =
+			    [Tasa Reapertura] * 100
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Cifra ), "s/d", FORMAT( _Cifra, _FormatoDecimal, _Locale ) )
+			
+			// La variación compara el último mes de D4 con el anterior, igual en cualquier período.
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _MesAnterior =
+			    EDATE( _UltimoMes, -1 )
+			
+			VAR _Actual =
+			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			
+			VAR _Previo =
+			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			
+			VAR _Cambio =
+			    IF( ISBLANK( _Actual ) || ISBLANK( _Previo ), BLANK(), ( _Actual - _Previo ) * 100 )
+			
+			VAR _Sube =
+			    _Cambio > 0
+			
+			VAR _ColorVariacion =
+			    IF( _Sube, [CO Falla], [CO Bien] )
+			
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _TrazoFlecha =
+			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
+			
+			VAR _Rotulo =
+			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			
+			VAR _Variacion =
+			    IF(
+			        ISBLANK( _Cambio )
+			        , ""
+			        , "<div style='margin-top:6px;font-size:13px;line-height:18px;white-space:nowrap'>"
+			            & "<span style='font-weight:700;color:" & _ColorVariacion & "'>"
+			            & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' "
+			            & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:2px'>"
+			            & "<path d='" & _TrazoFlecha & "'/></svg>"
+			            & FORMAT( _Cambio, _FormatoVariacion, _Locale ) & UNICHAR( 160 ) & "pp</span>"
+			            & "<span style='margin-left:6px;color:" & _ColorTintaSuave & "'>" & _Rotulo & "</span></div>"
+			    )
+			
+			VAR _Nota =
+			    FORMAT( [Incidentes Reabiertos], _FormatoEntero, _Locale ) & " de " & FORMAT( [Incidentes Resueltos], _FormatoEntero, _Locale ) & " resueltos"
+			
+			// La minilínea va por semana completa de D4, de lunes a domingo.
+			VAR _AnchoMinilinea =
+			    112
+			
+			VAR _AltoMinilinea =
+			    40
+			
+			VAR _MargenMinilinea =
+			    3
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Semana" && BaldeSla[Dias] = 7 )
+			            , "@Valor"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Valor] )
+			    )
+			
+			VAR _Minimo =
+			    MINX( _Serie, [@Valor] )
+			
+			VAR _Maximo =
+			    MAXX( _Serie, [@Valor] )
+			
+			VAR _Rango =
+			    IF( _Maximo = _Minimo, 1, _Maximo - _Minimo )
+			
+			VAR _PrimerInicio =
+			    MINX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _UltimoInicio =
+			    MAXX( _Serie, BaldeSla[Inicio] )
+			
+			VAR _Pasos =
+			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			
+			VAR _Puntos =
+			    ADDCOLUMNS(
+			        _Serie
+			        , "@X", _MargenMinilinea
+			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
+			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			    )
+			
+			VAR _Trazo =
+			    CONCATENATEX(
+			        _Puntos
+			        , IF( BaldeSla[Inicio] = _PrimerInicio, "M", "L" )
+			            & FORMAT( [@X], "0.0", "en-US" ) & "," & FORMAT( [@Y], "0.0", "en-US" )
+			        , " "
+			        , BaldeSla[Inicio], ASC
+			    )
+			
+			VAR _Ultimo =
+			    FILTER( _Puntos, BaldeSla[Inicio] = _UltimoInicio )
+			
+			VAR _Minilinea =
+			    IF(
+			        ISEMPTY( _Serie )
+			        , ""
+			        , "<svg width='" & _AnchoMinilinea & "' height='" & _AltoMinilinea & "' "
+			            & "style='position:absolute;right:20px;bottom:16px;overflow:visible'>"
+			            & "<path d='" & _Trazo & "' fill='none' stroke='" & _ColorFiltroBorde & "' stroke-width='1.8' stroke-linejoin='round'/>"
+			            & "<circle cx='" & FORMAT( MAXX( _Ultimo, [@X] ), "0.0", "en-US" ) & "' cy='"
+			            & FORMAT( MAXX( _Ultimo, [@Y] ), "0.0", "en-US" ) & "' r='3.5' fill='" & _ColorPrincipal & "'/></svg>"
+			    )
+			
+			VAR _Anillo =
+			    ""
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:350.4px;height:156px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & "Tasa de reapertura" & [HTML Insignia D4] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor
+			        & "<span style='margin-left:4px;font-size:20px;font-weight:600;color:" & _ColorTintaSuave & "'>%</span></div>"
+			        & _Variacion
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Minilinea
+			        & _Anillo
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Resumen
+		lineageTag: 0a7ce83d-11b9-578e-a0e1-3cd441a21812
+
+	/// Propósito : panel de incidentes fuera de SLA por prioridad, con la mayor en el color principal.
+	measure 'HTML Panel Fuera Sla' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorFiltroBorde =
+			    [CO Filtro Borde]
+			
+			VAR _AnchoBarraMaximo =
+			    300
+			
+			VAR _AnchoBarraMinimo =
+			    3
+			
+			VAR _Filas =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE( Prioridad, Prioridad[NivelPrioridad], Prioridad[NombrePrioridad] )
+			            , "@Fuera", [Incidentes Fuera De Sla]
+			            , "@Resueltos", [Incidentes Resueltos]
+			        )
+			        , NOT ISBLANK( [@Resueltos] )
+			    )
+			
+			VAR _Total =
+			    SUMX( _Filas, [@Fuera] )
+			
+			VAR _Mayor =
+			    TOPN( 1, _Filas, [@Fuera], DESC, Prioridad[NivelPrioridad], ASC )
+			
+			VAR _MayorFuera =
+			    MAXX( _Mayor, [@Fuera] )
+			
+			// El nombre de la fuente lleva el nivel delante, como «3 - Moderate»: el panel muestra solo el nombre.
+			VAR _NombreMayor =
+			    MAXX( _Mayor, TRIM( MID( Prioridad[NombrePrioridad], SEARCH( "-", Prioridad[NombrePrioridad], 1, 0 ) + 1, 100 ) ) )
+			
+			VAR _Ordenadas =
+			    ADDCOLUMNS( _Filas, "@Orden", RANKX( _Filas, Prioridad[NivelPrioridad], , ASC ) )
+			
+			VAR _HtmlFilas =
+			    CONCATENATEX(
+			        _Ordenadas
+			        , "<div style='position:absolute;left:24px;top:" & ( 108 + ( [@Orden] - 1 ) * 42 ) & "px;height:32px;line-height:32px;"
+			            & "font-size:14px;white-space:nowrap;color:" & _ColorTinta & "'>"
+			            & "<span style='display:inline-block;width:110px'>"
+			            & TRIM( MID( Prioridad[NombrePrioridad], SEARCH( "-", Prioridad[NombrePrioridad], 1, 0 ) + 1, 100 ) )
+			            & "</span><span style='display:inline-block;vertical-align:middle;height:20px;border-radius:4px;width:"
+			            & FORMAT( MAX( _AnchoBarraMinimo, DIVIDE( [@Fuera], _MayorFuera ) * _AnchoBarraMaximo ), "0", "en-US" )
+			            & "px;background:" & IF( [@Fuera] = _MayorFuera, _ColorPrincipal, _ColorFiltroBorde ) & "'></span>"
+			            & "<b style='margin-left:10px'>" & FORMAT( [@Fuera], _FormatoEntero, _Locale ) & "</b>"
+			            & "<span style='margin-left:6px;font-size:12px;color:" & _ColorTintaSuave & "'>de "
+			            & FORMAT( [@Resueltos], _FormatoEntero, _Locale ) & " resueltos</span></div>"
+			        , ""
+			        , Prioridad[NivelPrioridad], ASC
+			    )
+			
+			VAR _Dice =
+			    _NombreMayor & " concentra "
+			        & FORMAT( DIVIDE( _MayorFuera, _Total ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de los " & FORMAT( _Total, _FormatoEntero, _Locale ) & " fuera de SLA"
+			
+			VAR _Enlace =
+			    "<div style='position:absolute;right:16px;top:10px;height:36px;line-height:36px;padding:0 8px;font-size:13px;"
+			        & "font-weight:600;white-space:nowrap;color:" & _ColorPrincipal & "'>Ver SLA y resolución"
+			        & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' "
+			        & "style='vertical-align:-2px;margin-left:4px'><path d='M9 6l6 6-6 6'/></svg></div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:300px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Incidentes fuera de SLA por prioridad</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Enlace
+			        & _HtmlFilas
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Fuera Sla Resumen
+		lineageTag: a7f8c11a-28bb-5c05-b327-80544a43b382
+
+	/// Propósito : historia de Backlog: pico del rango de la curva y backlog a la fecha de corte.
+	measure 'HTML Historia Backlog' =
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorPrincipalTenue =
+			    [CO Principal Tenue]
+			
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _Desde =
+			    MAX( [PA Desde Curva], [PA Primer Dia Dato] )
+			
+			VAR _Hasta =
+			    MIN( [PA Hasta Curva], [PA Ultimo Dia Dato] )
+			
+			// El pico es el del rango que dibuja la curva, día por día.
+			VAR _Serie =
+			    ADDCOLUMNS(
+			        FILTER( ALL( Fecha[Fecha] ), Fecha[Fecha] >= _Desde && Fecha[Fecha] <= _Hasta )
+			        , "@Backlog", [Backlog]
+			    )
+			
+			VAR _Pico =
+			    MAXX( _Serie, [@Backlog] )
+			
+			VAR _FechaPico =
+			    MINX( FILTER( _Serie, [@Backlog] = _Pico ), Fecha[Fecha] )
+			
+			VAR _Cifra =
+			    FORMAT( _Pico, _FormatoEntero, _Locale ) & " abiertos en el pico"
+			
+			VAR _Texto =
+			    "el " & FORMAT( _FechaPico, [PA Formato Fecha], _Locale )
+			        & "; al " & FORMAT( [PA Fecha Backlog], "d/M", _Locale )
+			        & " quedan " & FORMAT( [Backlog], _FormatoEntero, _Locale )
+			        & ", de ellos " & FORMAT( [Backlog Mas De 30 Dias], _FormatoEntero, _Locale ) & " con más de 30 días"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:124px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";font-family:Segoe UI,sans-serif;color:" & _ColorTinta & "'>"
+			        & "<div style='position:absolute;left:20px;top:37px;width:48px;height:48px;border-radius:12px;text-align:center;"
+			        & "background:" & _ColorPrincipalTenue & ";color:" & _ColorPrincipal & "'>"
+			        & "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='margin-top:13px'><path d='M3 13h5l1.5 3h5l1.5-3h5'/><path d='M5.5 5h13L21 13v6H3v-6z'/></svg></div>"
+			        & "<div style='position:absolute;left:86px;right:56px;top:27px;font-size:13px;line-height:18px'>"
+			        & "<div style='font-size:12px;font-weight:600;color:" & _ColorTintaSuave & "'>Backlog</div>"
+			        & "<div style='margin-top:2px;font-size:22px;font-weight:700;line-height:28px;white-space:nowrap'>" & _Cifra & "</div>"
+			        & "<div style='margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>"
+			        & _Texto & "</div></div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='position:absolute;right:20px;top:52px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M9 6l6 6-6 6'/></svg>"
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Historias Resumen
+		lineageTag: 2ff3ad67-3b8a-50ce-901a-f01f8ee7a10f
+
+	/// Propósito : historia de Flujo: traspasos entre grupos, el grupo que más recibe y reasignaciones.
+	measure 'HTML Historia Flujo' =
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorPrincipalTenue =
+			    [CO Principal Tenue]
+			
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			// El grupo destino del traspaso es el grupo del evento; un empate se resuelve por nombre.
+			VAR _Mayor =
+			    TOPN(
+			        1
+			        , ADDCOLUMNS( VALUES( Grupo[NombreGrupo] ), "@Recibidos", [Traspasos] )
+			        , [@Recibidos], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Cifra =
+			    FORMAT( [Traspasos], _FormatoEntero, _Locale ) & " traspasos entre grupos"
+			
+			VAR _Texto =
+			    MAXX( _Mayor, Grupo[NombreGrupo] )
+			        & " recibe " & FORMAT( MAXX( _Mayor, [@Recibidos] ), _FormatoEntero, _Locale )
+			        & "; " & FORMAT( [Reasignaciones Promedio], [PA Formato Dos Decimales], _Locale )
+			        & " reasignaciones por incidente"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:124px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";font-family:Segoe UI,sans-serif;color:" & _ColorTinta & "'>"
+			        & "<div style='position:absolute;left:20px;top:37px;width:48px;height:48px;border-radius:12px;text-align:center;"
+			        & "background:" & _ColorPrincipalTenue & ";color:" & _ColorPrincipal & "'>"
+			        & "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='margin-top:13px'><path d='M4 8h15l-3.5-3.5M20 16H5l3.5 3.5'/></svg></div>"
+			        & "<div style='position:absolute;left:86px;right:56px;top:27px;font-size:13px;line-height:18px'>"
+			        & "<div style='font-size:12px;font-weight:600;color:" & _ColorTintaSuave & "'>Flujo</div>"
+			        & "<div style='margin-top:2px;font-size:22px;font-weight:700;line-height:28px;white-space:nowrap'>" & _Cifra & "</div>"
+			        & "<div style='margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>"
+			        & _Texto & "</div></div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='position:absolute;right:20px;top:52px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M9 6l6 6-6 6'/></svg>"
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Historias Resumen
+		lineageTag: ffc0f08b-16cc-50fa-b5b2-8656ce7e79b4
+
+	/// Propósito : historia de Tiempo en espera: parte de las horas a resolución sin trabajo.
+	measure 'HTML Historia Espera' =
+			VAR _ColorPanel =
+			    [CO Panel]
+			
+			VAR _ColorBordePanel =
+			    [CO Borde Panel]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorPrincipalTenue =
+			    [CO Principal Tenue]
+			
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _Cola =
+			    [% Tiempo En Cola]
+			
+			VAR _Espera =
+			    [% Tiempo En Espera]
+			
+			VAR _Cifra =
+			    FORMAT( ( _Cola + _Espera ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & " del tiempo sin trabajo"
+			
+			VAR _Texto =
+			    "cola " & FORMAT( _Cola * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " y espera " & FORMAT( _Espera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de las horas a resolución"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:124px;border-radius:12px;"
+			        & "background:" & _ColorPanel & ";border:1px solid " & _ColorBordePanel & ";font-family:Segoe UI,sans-serif;color:" & _ColorTinta & "'>"
+			        & "<div style='position:absolute;left:20px;top:37px;width:48px;height:48px;border-radius:12px;text-align:center;"
+			        & "background:" & _ColorPrincipalTenue & ";color:" & _ColorPrincipal & "'>"
+			        & "<svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='margin-top:13px'><path d='M6 3h12M6 21h12M7.5 3v3.5L12 12l4.5-5.5V3M7.5 21v-3.5L12 12l4.5 5.5V21'/></svg></div>"
+			        & "<div style='position:absolute;left:86px;right:56px;top:27px;font-size:13px;line-height:18px'>"
+			        & "<div style='font-size:12px;font-weight:600;color:" & _ColorTintaSuave & "'>Tiempo en espera</div>"
+			        & "<div style='margin-top:2px;font-size:22px;font-weight:700;line-height:28px;white-space:nowrap'>" & _Cifra & "</div>"
+			        & "<div style='margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>"
+			        & _Texto & "</div></div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='position:absolute;right:20px;top:52px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M9 6l6 6-6 6'/></svg>"
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Historias Resumen
+		lineageTag: 6277de5a-3d1b-5abb-b863-e4bbdc83039d
+
+	/// Propósito : titular de Resumen con las dos cifras de % en SLA resaltadas, y su contexto.
+	measure 'HTML Titular Resumen' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTexto =
+			    [CO Cabecera Texto]
+			
+			VAR _ColorSuave =
+			    [CO Cabecera Suave]
+			
+			VAR _UltimoMes =
+			    [PA Ultimo Mes D4]
+			
+			VAR _UltimoPorcentaje =
+			    [% En Sla Ultimo Mes D4]
+			
+			VAR _Variacion =
+			    ( _UltimoPorcentaje - [% En Sla Mes Anterior D4] ) * 100
+			
+			// La variación lleva signo siempre: + si sube y el signo menos tipográfico si baja, como el prototipo.
+			VAR _FormatoVariacion =
+			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
+			
+			VAR _Resalte =
+			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			
+			VAR _Lead =
+			    _Resalte & FORMAT( [% En Sla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & "</b>"
+			        & " de los incidentes resueltos cumplió el SLA; "
+			        & FORMAT( _UltimoMes, "MMMM", _Locale )
+			        & " cerró en "
+			        & _Resalte & FORMAT( _UltimoPorcentaje * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & "</b>"
+			        & ", " & FORMAT( _Variacion, _FormatoVariacion, _Locale )
+			        & " puntos sobre " & FORMAT( EDATE( _UltimoMes, -1 ), "MMMM", _Locale )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			        & _Lead & "</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+			        & "color:" & _ColorSuave & "'>" & [LA Contexto Resumen] & "</div></div>"
+			
+			RETURN _Html
+		displayFolder: Titular Resumen
+		lineageTag: eeea9a41-0502-5ffc-8ee9-2466059c2c39
+
+	/// Propósito : pie derecho de la página: fecha del dato y último lote.
+	measure 'HTML Pie' =
+			VAR _Texto =
+			    "Dato al " & FORMAT( [Reloj Ultimo Lote], [PA Formato Fecha], [PA Locale] ) & ", lote " & FORMAT( [Ultimo Lote], "0" )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:496px;height:36px;line-height:36px;text-align:right;white-space:nowrap;"
+			        & "font-family:Segoe UI,sans-serif;font-size:12px;color:" & [CO Tinta Suave] & "'>" & _Texto & "</div>"
+			
+			RETURN _Html
+		displayFolder: Pie
+		lineageTag: a64bd6a6-bedf-50a8-b4c6-0945b40da0a8
+
+	/// Propósito : contador de filtros activos con la cifra en una píldora.
+	measure 'HTML Contador Filtros' =
+			VAR _Cantidad =
+			    [Filtros Activos]
+			
+			VAR _Contenido =
+			    IF(
+			        _Cantidad = 0
+			        , "Sin filtros"
+			        , "<span style='display:inline-block;box-sizing:border-box;min-width:22px;height:22px;line-height:22px;padding:0 6px;"
+			            & "margin-right:8px;border-radius:11px;text-align:center;vertical-align:middle;font-size:12px;font-weight:700;"
+			            & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>" & _Cantidad & "</span>"
+			            & IF( _Cantidad = 1, "filtro activo", "filtros activos" )
+			    )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:120px;height:32px;line-height:32px;text-align:right;white-space:nowrap;"
+			        & "font-family:Segoe UI,sans-serif;font-size:13px;color:" & [CO Tinta Suave] & "'>" & _Contenido & "</div>"
+			
+			RETURN _Html
+		displayFolder: Diseño
+		lineageTag: 7d679168-9e59-510b-8e97-2244ace746d3
+
+	/// Propósito : aspecto del botón «¿Cómo leer?»; el clic lo recibe el botón transparente encima.
+	measure 'HTML Boton Como Leer' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:142.8px;height:44px;line-height:44px;border-radius:22px;text-align:center;"
+			        & "white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:600;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-4px;margin-right:8px'>"
+			        & "<circle cx='12' cy='12' r='9'/><path d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6'/>"
+			        & "<path d='M12 17h.01'/></svg>¿Cómo leer?</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: fd7a5bd6-7ade-538c-80a5-14f8ee8a72b5
+
+	/// Propósito : marcador 1 de la ayuda sobre la página, con el borde del color del lienzo.
+	measure 'HTML Marcador Ayuda 1' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
+			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>1</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: a9be705f-3a80-5e7d-aea8-f5b9b1b40ce1
+
+	/// Propósito : marcador 2 de la ayuda sobre la página, con el borde del color del lienzo.
+	measure 'HTML Marcador Ayuda 2' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
+			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>2</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: ea1d15bb-19df-5ab8-8d7f-4a2a69873a4a
+
+	/// Propósito : marcador 3 de la ayuda sobre la página, con el borde del color del lienzo.
+	measure 'HTML Marcador Ayuda 3' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
+			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>3</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: cd938852-ead3-57ca-84f5-bfd314e9c02e
+
+	/// Propósito : marcador 4 de la ayuda sobre la página, con el borde del color del lienzo.
+	measure 'HTML Marcador Ayuda 4' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
+			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>4</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 6e28df6f-000c-5907-8d50-15e0e0f8e851
+
+	/// Propósito : marcador 5 de la ayuda sobre la página, con el borde del color del lienzo.
+	measure 'HTML Marcador Ayuda 5' =
+			VAR _Html =
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
+			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
+			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>5</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 3af27f87-3ed5-5241-aca6-160304f04605
+
+	/// Propósito : panel «¿Cómo leer esta página?» de Resumen, con sus entradas numeradas y la nota del período.
+	measure 'HTML Ayuda Resumen' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _ColorPanelAlto =
+			    [CO Panel Alto]
+			
+			VAR _ColorBorde =
+			    [CO Borde]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorSobrePrincipal =
+			    [CO Sobre Principal]
+			
+			VAR _MesUltimo =
+			    FORMAT( [PA Ultimo Mes D4], "MMMM", _Locale )
+			
+			VAR _MesAnterior =
+			    FORMAT( EDATE( [PA Ultimo Mes D4], -1 ), "MMMM", _Locale )
+			
+			VAR _Entradas =
+			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tarjetas</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cifra del período filtrado. La variación compara " & _MesUltimo & " con " & _MesAnterior
+			        & ", el último mes de D4 contra el anterior: verde si mejora, rojo si empeora y gris si no es bueno ni malo. "
+			        & "La minilínea va por semana completa de D4." & "</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>% en SLA (K1)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Incidentes con CumpleSla = 1 entre los que tienen fecha de resolución. D1: la meta de SLA de la fuente no es pública; el dato es made_sla del último evento." & "</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Curva principal</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cada punto es una semana de resolución, de lunes a domingo, recortada a marzo y mayo; con Todo el registro, un mes. El área gris es el backlog a cada fecha (K5), en el eje derecho. Pase el cursor por un punto para ver el desglose." & "</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>4</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Fuera de SLA (K2)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Incidentes resueltos con CumpleSla = 0 por prioridad. El azul marca la prioridad que más pesa; el resto va en gris." & "</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>5</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Historias</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cada tarjeta resume el hallazgo de otra página y lleva a ella." & "</div></div></div>"
+			
+			VAR _Nota =
+			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
+			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Período: SLA y tiempos se cuentan por fecha de "
+			        & "resolución; el volumen, por fecha de apertura. Fuera de marzo a mayo de 2016 aparece la insignia D4.</div>"
+			
+			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
+			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
+			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
+			        & "Los números coinciden con los marcadores sobre la página.</div>"
+			        & _Entradas
+			        & _Nota
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: aab3df5a-8c9c-56d8-8790-470c0b16aed4
+
 	column Columna1
 		dataType: string
 		isHidden
