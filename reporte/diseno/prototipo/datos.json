@@ -19,31 +19,47 @@
    "slaPorPrioridad": [
     {
      "prioridad": "1 - Critical",
+     "fueraSla": 230,
      "resueltos": 234,
      "enSla": 4,
-     "fueraSla": 230,
-     "pctSla": 0.017094017094017096
+     "pctSla": 0.017094017094017096,
+     "medianaHoras": 69.50835000000001,
+     "p90Horas": 460.8150000000006,
+     "promedioHoras": 157.5841200854701,
+     "reabiertos": 0
     },
     {
      "prioridad": "2 - High",
+     "fueraSla": 379,
      "resueltos": 381,
      "enSla": 2,
-     "fueraSla": 379,
-     "pctSla": 0.005249343832020997
+     "pctSla": 0.005249343832020997,
+     "medianaHoras": 29.3167,
+     "p90Horas": 358.95,
+     "promedioHoras": 121.74597559055117,
+     "reabiertos": 5
     },
     {
      "prioridad": "3 - Moderate",
+     "fueraSla": 7187,
      "resueltos": 22011,
      "enSla": 14824,
-     "fueraSla": 7187,
-     "pctSla": 0.673481441097633
+     "pctSla": 0.673481441097633,
+     "medianaHoras": 6.4,
+     "p90Horas": 284.55,
+     "promedioHoras": 91.08136104220617,
+     "reabiertos": 227
     },
     {
      "prioridad": "4 - Low",
+     "fueraSla": 92,
      "resueltos": 724,
      "enSla": 632,
-     "fueraSla": 92,
-     "pctSla": 0.8729281767955801
+     "pctSla": 0.8729281767955801,
+     "medianaHoras": 0.90835,
+     "p90Horas": 322.3083200000002,
+     "promedioHoras": 105.64894074585636,
+     "reabiertos": 2
     }
    ],
    "matrizSla": {
@@ -328,6 +344,83 @@
     {
      "tramo": "Más de 30 días",
      "incidentes": 428
+    }
+   ],
+   "histogramaHoras": [
+    {
+     "desdeHoras": 0.0,
+     "hastaHoras": 0.25,
+     "incidentes": 6015
+    },
+    {
+     "desdeHoras": 0.25,
+     "hastaHoras": 0.5,
+     "incidentes": 1659
+    },
+    {
+     "desdeHoras": 0.5,
+     "hastaHoras": 1.0,
+     "incidentes": 1277
+    },
+    {
+     "desdeHoras": 1.0,
+     "hastaHoras": 2.0,
+     "incidentes": 999
+    },
+    {
+     "desdeHoras": 2.0,
+     "hastaHoras": 4.0,
+     "incidentes": 966
+    },
+    {
+     "desdeHoras": 4.0,
+     "hastaHoras": 8.0,
+     "incidentes": 963
+    },
+    {
+     "desdeHoras": 8.0,
+     "hastaHoras": 16.0,
+     "incidentes": 412
+    },
+    {
+     "desdeHoras": 16.0,
+     "hastaHoras": 32.0,
+     "incidentes": 2198
+    },
+    {
+     "desdeHoras": 32.0,
+     "hastaHoras": 64.0,
+     "incidentes": 1389
+    },
+    {
+     "desdeHoras": 64.0,
+     "hastaHoras": 128.0,
+     "incidentes": 2253
+    },
+    {
+     "desdeHoras": 128.0,
+     "hastaHoras": 256.0,
+     "incidentes": 2519
+    },
+    {
+     "desdeHoras": 256.0,
+     "hastaHoras": 512.0,
+     "incidentes": 1894
+    },
+    {
+     "desdeHoras": 512.0,
+     "hastaHoras": 1024.0,
+     "incidentes": 619
+    },
+    {
+     "desdeHoras": 1024.0,
+     "hastaHoras": 2048.0,
+     "incidentes": 184
+    },
+    {
+     "desdeHoras": 2048.0,
+     "hastaHoras": null,
+     "incidentes": 3
     }
    ],
    "traspasos": {
@@ -916,43 +1009,55 @@
      {
       "clase": "Cola",
       "horas": 573346.1705,
-      "pct": 0.2648811083000887
+      "pct": 0.2648811083000887,
+      "medianaHoras": 0.2667,
+      "promedioHoras": 24.554439850107066
      },
      {
       "clase": "Trabajo",
       "horas": 800165.2789,
-      "pct": 0.3696696285831067
+      "pct": 0.3696696285831067,
+      "medianaHoras": 0.0833,
+      "promedioHoras": 34.268320295503216
      },
      {
       "clase": "Espera",
       "horas": 772296.449,
-      "pct": 0.3567944635767702
+      "pct": 0.3567944635767702,
+      "medianaHoras": 0.0,
+      "promedioHoras": 33.07479438972163
      },
      {
       "clase": "Resuelto antes de la resolución final",
       "horas": 18733.684,
-      "pct": 0.008654804437145253
+      "pct": 0.008654804437145253,
+      "medianaHoras": 0.0,
+      "promedioHoras": 0.8022991006423983
      }
     ],
     "porPrioridad": [
      {
       "nombre": "1 - Critical",
       "pctEspera": 0.3638923729790002,
+      "pctTrabajo": 0.43677891738196617,
       "horas": 36874.68409999999
      },
      {
       "nombre": "2 - High",
       "pctEspera": 0.2290381301592581,
+      "pctTrabajo": 0.4273545282370101,
       "horas": 46385.21670000001
      },
      {
       "nombre": "3 - Moderate",
       "pctEspera": 0.35109288440503594,
+      "pctTrabajo": 0.37233364087410903,
       "horas": 2004791.8379000442
      },
      {
       "nombre": "4 - Low",
       "pctEspera": 0.5802849686176162,
+      "pctTrabajo": 0.23251217814462793,
       "horas": 76489.83309999963
      }
     ],
@@ -960,51 +1065,61 @@
      {
       "nombre": "Group 70",
       "pctEspera": 0.43565805309797895,
+      "pctTrabajo": 0.27053142061711827,
       "horas": 273689.8011000017
      },
      {
       "nombre": "Sin grupo",
       "pctEspera": 0.4442504657891346,
+      "pctTrabajo": 0.29782719768819205,
       "horas": 229341.3843000003
      },
      {
       "nombre": "Group 10",
       "pctEspera": 0.33849268484057854,
+      "pctTrabajo": 0.4837088293997981,
       "horas": 157246.18339999998
      },
      {
       "nombre": "Group 25",
       "pctEspera": 0.18982835436434084,
+      "pctTrabajo": 0.4111142766070808,
       "horas": 154659.6328999997
      },
      {
       "nombre": "Group 66",
       "pctEspera": 0.7732713445342527,
+      "pctTrabajo": 0.09136214566095514,
       "horas": 93507.00049999998
      },
      {
       "nombre": "Group 72",
       "pctEspera": 0.07173915192231449,
+      "pctTrabajo": 0.5738109902552383,
       "horas": 93097.4666
      },
      {
       "nombre": "Group 24",
       "pctEspera": 0.4710998984717935,
+      "pctTrabajo": 0.355819901386917,
       "horas": 78860.44960000005
      },
      {
       "nombre": "Group 39",
       "pctEspera": 0.1799845244578459,
+      "pctTrabajo": 0.4706742418278956,
       "horas": 78181.81670000007
      },
      {
       "nombre": "Group 73",
       "pctEspera": 0.03505737021383263,
+      "pctTrabajo": 0.600041695767685,
       "horas": 68135.9322
      },
      {
       "nombre": "Group 23",
       "pctEspera": 0.2937732929075546,
+      "pctTrabajo": 0.4132496795773153,
       "horas": 62417.63170000011
      }
     ]
@@ -1028,31 +1143,47 @@
    "slaPorPrioridad": [
     {
      "prioridad": "1 - Critical",
+     "fueraSla": 265,
      "resueltos": 270,
      "enSla": 5,
-     "fueraSla": 265,
-     "pctSla": 0.018518518518518517
+     "pctSla": 0.018518518518518517,
+     "medianaHoras": 80.2417,
+     "p90Horas": 616.4417000000001,
+     "promedioHoras": 266.0840155555556,
+     "reabiertos": 0
     },
     {
      "prioridad": "2 - High",
+     "fueraSla": 406,
      "resueltos": 408,
      "enSla": 2,
-     "fueraSla": 406,
-     "pctSla": 0.004901960784313725
+     "pctSla": 0.004901960784313725,
+     "medianaHoras": 38.2333,
+     "p90Horas": 381.5667,
+     "promedioHoras": 152.45661789215686,
+     "reabiertos": 5
     },
     {
      "prioridad": "3 - Moderate",
+     "fueraSla": 8321,
      "resueltos": 23462,
      "enSla": 15141,
-     "fueraSla": 8321,
-     "pctSla": 0.6453414031199386
+     "pctSla": 0.6453414031199386,
+     "medianaHoras": 15.15,
+     "p90Horas": 359.12997000000007,
+     "promedioHoras": 163.7199772483164,
+     "reabiertos": 268
     },
     {
      "prioridad": "4 - Low",
+     "fueraSla": 123,
      "resueltos": 765,
      "enSla": 642,
-     "fueraSla": 123,
-     "pctSla": 0.8392156862745098
+     "pctSla": 0.8392156862745098,
+     "medianaHoras": 1.65,
+     "p90Horas": 447.86332000000056,
+     "promedioHoras": 249.49938928104572,
+     "reabiertos": 2
     }
    ],
    "matrizSla": {
@@ -1343,6 +1474,83 @@
     {
      "tramo": "Más de 30 días",
      "incidentes": 1149
+    }
+   ],
+   "histogramaHoras": [
+    {
+     "desdeHoras": 0.0,
+     "hastaHoras": 0.25,
+     "incidentes": 6053
+    },
+    {
+     "desdeHoras": 0.25,
+     "hastaHoras": 0.5,
+     "incidentes": 1684
+    },
+    {
+     "desdeHoras": 0.5,
+     "hastaHoras": 1.0,
+     "incidentes": 1297
+    },
+    {
+     "desdeHoras": 1.0,
+     "hastaHoras": 2.0,
+     "incidentes": 1018
+    },
+    {
+     "desdeHoras": 2.0,
+     "hastaHoras": 4.0,
+     "incidentes": 982
+    },
+    {
+     "desdeHoras": 4.0,
+     "hastaHoras": 8.0,
+     "incidentes": 979
+    },
+    {
+     "desdeHoras": 8.0,
+     "hastaHoras": 16.0,
+     "incidentes": 432
+    },
+    {
+     "desdeHoras": 16.0,
+     "hastaHoras": 32.0,
+     "incidentes": 2256
+    },
+    {
+     "desdeHoras": 32.0,
+     "hastaHoras": 64.0,
+     "incidentes": 1462
+    },
+    {
+     "desdeHoras": 64.0,
+     "hastaHoras": 128.0,
+     "incidentes": 2316
+    },
+    {
+     "desdeHoras": 128.0,
+     "hastaHoras": 256.0,
+     "incidentes": 2643
+    },
+    {
+     "desdeHoras": 256.0,
+     "hastaHoras": 512.0,
+     "incidentes": 2094
+    },
+    {
+     "desdeHoras": 512.0,
+     "hastaHoras": 1024.0,
+     "incidentes": 911
+    },
+    {
+     "desdeHoras": 1024.0,
+     "hastaHoras": 2048.0,
+     "incidentes": 417
+    },
+    {
+     "desdeHoras": 2048.0,
+     "hastaHoras": null,
+     "incidentes": 361
     }
    ],
    "traspasos": {
@@ -1886,43 +2094,55 @@
      {
       "clase": "Cola",
       "horas": 1086023.9866,
-      "pct": 0.2606805759948933
+      "pct": 0.2606805759948933,
+      "medianaHoras": 0.3,
+      "promedioHoras": 43.60666479020277
      },
      {
       "clase": "Trabajo",
       "horas": 1414759.3268,
-      "pct": 0.3395875972859212
+      "pct": 0.3395875972859212,
+      "medianaHoras": 0.1,
+      "promedioHoras": 56.80623677173258
      },
      {
       "clase": "Espera",
       "horas": 1606617.6987,
-      "pct": 0.3856397577477834
+      "pct": 0.3856397577477834,
+      "medianaHoras": 0.0,
+      "promedioHoras": 64.50984536036941
      },
      {
       "clase": "Resuelto antes de la resolución final",
       "horas": 58709.1172,
-      "pct": 0.01409207041159444
+      "pct": 0.01409207041159444,
+      "medianaHoras": 0.0,
+      "promedioHoras": 2.357322513551496
      }
     ],
     "porPrioridad": [
      {
       "nombre": "1 - Critical",
       "pctEspera": 0.4602746496490173,
+      "pctTrabajo": 0.4083992925197524,
       "horas": 71842.6842
      },
      {
       "nombre": "2 - High",
       "pctEspera": 0.2669022411278967,
+      "pctTrabajo": 0.3671136865242702,
       "horas": 62202.300100000015
      },
      {
       "nombre": "3 - Moderate",
       "pctEspera": 0.3672287984895137,
+      "pctTrabajo": 0.347318598290126,
       "horas": 3841198.1061999467
      },
      {
       "nombre": "4 - Low",
       "pctEspera": 0.7667632888354929,
+      "pctTrabajo": 0.14912982762102175,
       "horas": 190867.0328000002
      }
     ],
@@ -1930,51 +2150,61 @@
      {
       "nombre": "Group 70",
       "pctEspera": 0.3447008861413231,
+      "pctTrabajo": 0.29822459703099663,
       "horas": 400676.90120000177
      },
      {
       "nombre": "Group 9",
       "pctEspera": 0.5058659515546748,
+      "pctTrabajo": 0.21942176995308052,
       "horas": 350245.78380000015
      },
      {
       "nombre": "Group 25",
       "pctEspera": 0.253563233597161,
+      "pctTrabajo": 0.39002277873231034,
       "horas": 313166.06660000025
      },
      {
       "nombre": "Sin grupo",
       "pctEspera": 0.44425023973310396,
+      "pctTrabajo": 0.29782704613937155,
       "horas": 229341.5010000003
      },
      {
       "nombre": "Group 10",
       "pctEspera": 0.43576500684037534,
+      "pctTrabajo": 0.4159559380913687,
       "horas": 204824.49989999997
      },
      {
       "nombre": "Group 23",
       "pctEspera": 0.1570970273717217,
+      "pctTrabajo": 0.4058170402582952,
       "horas": 198875.4983000005
      },
      {
       "nombre": "Group 66",
       "pctEspera": 0.8143779949823394,
+      "pctTrabajo": 0.10825291474191413,
       "horas": 186474.11709999997
      },
      {
       "nombre": "Group 31",
       "pctEspera": 0.5826781919589599,
+      "pctTrabajo": 0.39257272466390586,
       "horas": 155450.90060000005
      },
      {
       "nombre": "Group 24",
       "pctEspera": 0.444586224719702,
+      "pctTrabajo": 0.3604697013845825,
       "horas": 144650.1164999999
      },
      {
       "nombre": "Group 3",
       "pctEspera": 0.05987692449337215,
+      "pctTrabajo": 0.4286801000725677,
       "horas": 129680.73369999998
      }
     ]
@@ -1985,119 +2215,356 @@
   {
    "mes": "2016-02",
    "esRepresentativo": false,
+   "abiertos": 207,
    "resueltos": 45,
    "enSla": 43,
    "pctSla": 0.9555555555555556,
    "medianaHoras": 1.1667,
-   "p90Horas": 8.543300000000002
+   "p90Horas": 8.543300000000002,
+   "promedioHoras": 2.871848888888889,
+   "reabiertos": 0
   },
   {
    "mes": "2016-03",
    "esRepresentativo": true,
+   "abiertos": 8995,
    "resueltos": 7650,
    "enSla": 3553,
    "pctSla": 0.46444444444444444,
    "medianaHoras": 26.6667,
-   "p90Horas": 288.42670000000004
+   "p90Horas": 288.42670000000004,
+   "promedioHoras": 91.18908311111112,
+   "reabiertos": 87
   },
   {
    "mes": "2016-04",
    "esRepresentativo": true,
+   "abiertos": 7934,
    "resueltos": 8240,
    "enSla": 6081,
    "pctSla": 0.7379854368932038,
    "medianaHoras": 3.7249999999999996,
-   "p90Horas": 309.86167000000006
+   "p90Horas": 309.86167000000006,
+   "promedioHoras": 95.7967075,
+   "reabiertos": 85
   },
   {
    "mes": "2016-05",
    "esRepresentativo": true,
+   "abiertos": 7508,
    "resueltos": 7460,
    "enSla": 5828,
    "pctSla": 0.7812332439678285,
    "medianaHoras": 1.9167,
-   "p90Horas": 247.22170000000003
+   "p90Horas": 247.22170000000003,
+   "promedioHoras": 90.82844721179625,
+   "reabiertos": 62
   },
   {
    "mes": "2016-06",
    "esRepresentativo": false,
+   "abiertos": 5,
    "resueltos": 881,
    "enSla": 120,
    "pctSla": 0.1362088535754824,
    "medianaHoras": 554.6667,
-   "p90Horas": 1945.6167
+   "p90Horas": 1945.6167,
+   "promedioHoras": 747.0143215664019,
+   "reabiertos": 25
   },
   {
    "mes": "2016-07",
    "esRepresentativo": false,
+   "abiertos": 14,
    "resueltos": 140,
    "enSla": 9,
    "pctSla": 0.06428571428571428,
    "medianaHoras": 1705.0666999999999,
-   "p90Horas": 2975.395
+   "p90Horas": 2975.395,
+   "promedioHoras": 1848.7626192857144,
+   "reabiertos": 5
   },
   {
    "mes": "2016-08",
    "esRepresentativo": false,
+   "abiertos": 15,
    "resueltos": 75,
    "enSla": 9,
    "pctSla": 0.12,
    "medianaHoras": 2623.35,
-   "p90Horas": 3759.73002
+   "p90Horas": 3759.73002,
+   "promedioHoras": 2489.981336,
+   "reabiertos": 2
   },
   {
    "mes": "2016-09",
    "esRepresentativo": false,
+   "abiertos": 12,
    "resueltos": 50,
    "enSla": 7,
    "pctSla": 0.14,
    "medianaHoras": 3163.725,
-   "p90Horas": 4407.20497
+   "p90Horas": 4407.20497,
+   "promedioHoras": 2884.121002,
+   "reabiertos": 1
   },
   {
    "mes": "2016-10",
    "esRepresentativo": false,
+   "abiertos": 16,
    "resueltos": 79,
    "enSla": 7,
    "pctSla": 0.08860759493670886,
    "medianaHoras": 4174.25,
-   "p90Horas": 5115.49336
+   "p90Horas": 5115.49336,
+   "promedioHoras": 3552.4780670886075,
+   "reabiertos": 3
   },
   {
    "mes": "2016-11",
    "esRepresentativo": false,
+   "abiertos": 26,
    "resueltos": 62,
    "enSla": 17,
    "pctSla": 0.27419354838709675,
    "medianaHoras": 4357.791649999999,
-   "p90Horas": 5847.201639999999
+   "p90Horas": 5847.201639999999,
+   "promedioHoras": 3137.8680112903226,
+   "reabiertos": 2
   },
   {
    "mes": "2016-12",
    "esRepresentativo": false,
+   "abiertos": 37,
    "resueltos": 54,
    "enSla": 22,
    "pctSla": 0.4074074074074074,
    "medianaHoras": 3087.9666500000003,
-   "p90Horas": 6282.01832
+   "p90Horas": 6282.01832,
+   "promedioHoras": 2915.465740740741,
+   "reabiertos": 1
   },
   {
    "mes": "2017-01",
    "esRepresentativo": false,
+   "abiertos": 94,
    "resueltos": 82,
    "enSla": 50,
    "pctSla": 0.6097560975609756,
    "medianaHoras": 45.61665,
-   "p90Horas": 1984.4166400000022
+   "p90Horas": 1984.4166400000022,
+   "promedioHoras": 702.7394365853658,
+   "reabiertos": 0
   },
   {
    "mes": "2017-02",
    "esRepresentativo": false,
+   "abiertos": 55,
    "resueltos": 87,
    "enSla": 44,
    "pctSla": 0.5057471264367817,
    "medianaHoras": 72.4667,
-   "p90Horas": 1108.3833400000003
+   "p90Horas": 1108.3833400000003,
+   "promedioHoras": 727.4128298850575,
+   "reabiertos": 2
+  }
+ ],
+ "porSemana": [
+  {
+   "desde": "2016-03-01",
+   "hasta": "2016-03-06",
+   "dias": 6,
+   "completa": false,
+   "abiertos": 1651,
+   "resueltos": 828,
+   "enSla": 761,
+   "pctSla": 0.9190821256038647,
+   "medianaHoras": 16.25835,
+   "p90Horas": 53.7,
+   "promedioHoras": 21.376509661835748,
+   "reabiertos": 0
+  },
+  {
+   "desde": "2016-03-07",
+   "hasta": "2016-03-13",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 2073,
+   "resueltos": 1436,
+   "enSla": 79,
+   "pctSla": 0.05501392757660167,
+   "medianaHoras": 29.424999999999997,
+   "p90Horas": 153.74165,
+   "promedioHoras": 55.464623328690806,
+   "reabiertos": 12
+  },
+  {
+   "desde": "2016-03-14",
+   "hasta": "2016-03-20",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1975,
+   "resueltos": 1821,
+   "enSla": 580,
+   "pctSla": 0.3185063152114223,
+   "medianaHoras": 43.3,
+   "p90Horas": 268.2167,
+   "promedioHoras": 93.34077622185613,
+   "reabiertos": 20
+  },
+  {
+   "desde": "2016-03-21",
+   "hasta": "2016-03-27",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1686,
+   "resueltos": 1845,
+   "enSla": 1058,
+   "pctSla": 0.5734417344173441,
+   "medianaHoras": 48.2,
+   "p90Horas": 357.23668000000004,
+   "promedioHoras": 125.50074119241192,
+   "reabiertos": 30
+  },
+  {
+   "desde": "2016-03-28",
+   "hasta": "2016-04-03",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 2174,
+   "resueltos": 2240,
+   "enSla": 1465,
+   "pctSla": 0.6540178571428571,
+   "medianaHoras": 9.866700000000002,
+   "p90Horas": 337.03997,
+   "promedioHoras": 106.38179272321429,
+   "reabiertos": 29
+  },
+  {
+   "desde": "2016-04-04",
+   "hasta": "2016-04-10",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 2008,
+   "resueltos": 2148,
+   "enSla": 1559,
+   "pctSla": 0.7257914338919925,
+   "medianaHoras": 17.8,
+   "p90Horas": 290.87500999999986,
+   "promedioHoras": 91.65482639664805,
+   "reabiertos": 22
+  },
+  {
+   "desde": "2016-04-11",
+   "hasta": "2016-04-17",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1995,
+   "resueltos": 2090,
+   "enSla": 1603,
+   "pctSla": 0.7669856459330143,
+   "medianaHoras": 3.80835,
+   "p90Horas": 265.3633300000004,
+   "promedioHoras": 87.2209252631579,
+   "reabiertos": 20
+  },
+  {
+   "desde": "2016-04-18",
+   "hasta": "2016-04-24",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1401,
+   "resueltos": 1390,
+   "enSla": 989,
+   "pctSla": 0.7115107913669064,
+   "medianaHoras": 2.81665,
+   "p90Horas": 360.94336000000004,
+   "promedioHoras": 111.08395741007193,
+   "reabiertos": 16
+  },
+  {
+   "desde": "2016-04-25",
+   "hasta": "2016-05-01",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 2046,
+   "resueltos": 2145,
+   "enSla": 1590,
+   "pctSla": 0.7412587412587412,
+   "medianaHoras": 1.0833,
+   "p90Horas": 308.6067000000001,
+   "promedioHoras": 101.51348955710955,
+   "reabiertos": 23
+  },
+  {
+   "desde": "2016-05-02",
+   "hasta": "2016-05-08",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 2064,
+   "resueltos": 2022,
+   "enSla": 1626,
+   "pctSla": 0.8041543026706232,
+   "medianaHoras": 1.375,
+   "p90Horas": 288.3916400000002,
+   "promedioHoras": 83.27809114737883,
+   "reabiertos": 13
+  },
+  {
+   "desde": "2016-05-09",
+   "hasta": "2016-05-15",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1736,
+   "resueltos": 1698,
+   "enSla": 1316,
+   "pctSla": 0.7750294464075382,
+   "medianaHoras": 2.8916500000000003,
+   "p90Horas": 241.73168999999996,
+   "promedioHoras": 97.18223380447584,
+   "reabiertos": 17
+  },
+  {
+   "desde": "2016-05-16",
+   "hasta": "2016-05-22",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1779,
+   "resueltos": 1848,
+   "enSla": 1450,
+   "pctSla": 0.7846320346320347,
+   "medianaHoras": 2.825,
+   "p90Horas": 272.35000999999977,
+   "promedioHoras": 98.71224696969698,
+   "reabiertos": 15
+  },
+  {
+   "desde": "2016-05-23",
+   "hasta": "2016-05-29",
+   "dias": 7,
+   "completa": true,
+   "abiertos": 1177,
+   "resueltos": 1172,
+   "enSla": 904,
+   "pctSla": 0.7713310580204779,
+   "medianaHoras": 1.625,
+   "p90Horas": 190.2167,
+   "promedioHoras": 79.73556629692833,
+   "reabiertos": 11
+  },
+  {
+   "desde": "2016-05-30",
+   "hasta": "2016-05-31",
+   "dias": 2,
+   "completa": false,
+   "abiertos": 672,
+   "resueltos": 667,
+   "enSla": 482,
+   "pctSla": 0.7226386806596702,
+   "medianaHoras": 1.85,
+   "p90Horas": 267.58997999999997,
+   "promedioHoras": 100.12518710644679,
+   "reabiertos": 6
   }
  ],
  "backlogDiario": [
@@ -3554,43 +4021,223 @@
   "porGrupo": [
    {
     "grupo": "Group 70",
-    "incidentes": 197
+    "incidentes": 197,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 43
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 21
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 115
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 18
+     }
+    ]
    },
    {
     "grupo": "Group 25",
-    "incidentes": 116
+    "incidentes": 116,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 33
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 16
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 23
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 44
+     }
+    ]
    },
    {
     "grupo": "Group 23",
-    "incidentes": 80
+    "incidentes": 80,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 7
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 0
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 23
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 50
+     }
+    ]
    },
    {
     "grupo": "Group 9",
-    "incidentes": 79
+    "incidentes": 79,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 3
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 2
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 14
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 60
+     }
+    ]
    },
    {
     "grupo": "Group 24",
-    "incidentes": 55
+    "incidentes": 55,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 9
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 7
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 22
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 17
+     }
+    ]
    },
    {
     "grupo": "Group 66",
-    "incidentes": 49
+    "incidentes": 49,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 6
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 8
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 17
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 18
+     }
+    ]
    },
    {
     "grupo": "Group 31",
-    "incidentes": 39
+    "incidentes": 39,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 5
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 1
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 5
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 28
+     }
+    ]
    },
    {
     "grupo": "Group 10",
-    "incidentes": 35
+    "incidentes": 35,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 5
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 5
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 14
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 11
+     }
+    ]
    },
    {
     "grupo": "Group 20",
-    "incidentes": 35
+    "incidentes": 35,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 6
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 5
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 19
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 5
+     }
+    ]
    },
    {
     "grupo": "Group 3",
-    "incidentes": 33
+    "incidentes": 33,
+    "antiguedad": [
+     {
+      "tramo": "0 a 1 días",
+      "incidentes": 2
+     },
+     {
+      "tramo": "2 a 7 días",
+      "incidentes": 0
+     },
+     {
+      "tramo": "8 a 30 días",
+      "incidentes": 9
+     },
+     {
+      "tramo": "Más de 30 días",
+      "incidentes": 22
+     }
+    ]
    }
   ]
  },
@@ -5999,6 +6646,148 @@
    "nombre": "Suma de reassignment_count",
    "esperado": 23414.0,
    "obtenido": 23414,
+   "cuadra": true
+  }
+ ],
+ "cuadreSeries": [
+  {
+   "serie": "porSemana",
+   "cifra": "abiertos",
+   "esperado": 24437,
+   "obtenido": 24437,
+   "cuadra": true
+  },
+  {
+   "serie": "porSemana",
+   "cifra": "resueltos",
+   "esperado": 23350,
+   "obtenido": 23350,
+   "cuadra": true
+  },
+  {
+   "serie": "porSemana",
+   "cifra": "enSla",
+   "esperado": 15462,
+   "obtenido": 15462,
+   "cuadra": true
+  },
+  {
+   "serie": "porSemana",
+   "cifra": "reabiertos",
+   "esperado": 234,
+   "obtenido": 234,
+   "cuadra": true
+  },
+  {
+   "serie": "porMes D4",
+   "cifra": "abiertos",
+   "esperado": 24437,
+   "obtenido": 24437,
+   "cuadra": true
+  },
+  {
+   "serie": "porMes D4",
+   "cifra": "resueltos",
+   "esperado": 23350,
+   "obtenido": 23350,
+   "cuadra": true
+  },
+  {
+   "serie": "porMes D4",
+   "cifra": "enSla",
+   "esperado": 15462,
+   "obtenido": 15462,
+   "cuadra": true
+  },
+  {
+   "serie": "porMes D4",
+   "cifra": "reabiertos",
+   "esperado": 234,
+   "obtenido": 234,
+   "cuadra": true
+  },
+  {
+   "serie": "histogramaHoras representativo",
+   "cifra": "incidentes",
+   "esperado": 23350,
+   "obtenido": 23350,
+   "cuadra": true
+  },
+  {
+   "serie": "histogramaHoras todo",
+   "cifra": "incidentes",
+   "esperado": 24905,
+   "obtenido": 24905,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 70",
+   "cifra": "incidentes",
+   "esperado": 197,
+   "obtenido": 197,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 25",
+   "cifra": "incidentes",
+   "esperado": 116,
+   "obtenido": 116,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 23",
+   "cifra": "incidentes",
+   "esperado": 80,
+   "obtenido": 80,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 9",
+   "cifra": "incidentes",
+   "esperado": 79,
+   "obtenido": 79,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 24",
+   "cifra": "incidentes",
+   "esperado": 55,
+   "obtenido": 55,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 66",
+   "cifra": "incidentes",
+   "esperado": 49,
+   "obtenido": 49,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 31",
+   "cifra": "incidentes",
+   "esperado": 39,
+   "obtenido": 39,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 10",
+   "cifra": "incidentes",
+   "esperado": 35,
+   "obtenido": 35,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 20",
+   "cifra": "incidentes",
+   "esperado": 35,
+   "obtenido": 35,
+   "cuadra": true
+  },
+  {
+   "serie": "antigüedad de Group 3",
+   "cifra": "incidentes",
+   "esperado": 33,
+   "obtenido": 33,
    "cuadra": true
   }
  ]

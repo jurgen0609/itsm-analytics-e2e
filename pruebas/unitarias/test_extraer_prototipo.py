@@ -14,11 +14,16 @@ from herramientas.extraer_prototipo import (
     PERIODO_TODO,
     armar_backlog_a_fecha,
     armar_distribucion_horas,
+    armar_histograma_horas,
+    armar_por_mes,
+    armar_por_semana,
+    armar_sla_por_prioridad,
     armar_tarjetas,
     armar_traspasos,
     calcular_backlog_diario,
     calcular_percentil,
     cuadrar,
+    cuadrar_series,
     nombrar_tramo_antiguedad,
 )
 
@@ -33,6 +38,7 @@ def crear_incidente(
     cierre: datetime | None = None,
     reaperturas: int = 0,
     grupo: str = "Grupo A",
+    prioridad: str = "3 - Moderate",
 ) -> dict:
     """Arma una fila con la forma de ``prototipo_incidentes.sql``."""
     if horas is None and resolucion is not None:
@@ -41,15 +47,18 @@ def crear_incidente(
         "FechaApertura": apertura,
         "FechaResolucion": resolucion,
         "FechaCierre": cierre or resolucion,
+        "AnioMesApertura": apertura.strftime("%Y-%m"),
+        "AnioMesResolucion": resolucion.strftime("%Y-%m") if resolucion else None,
         "EsAperturaRepresentativa": representativo,
         "EsResolucionRepresentativa": representativo if resolucion else None,
-        "NombrePrioridad": "3 - Moderate",
+        "NombrePrioridad": prioridad,
         "NombreGrupo": grupo,
         "CumpleSla": cumple_sla,
         "CantidadReaperturas": reaperturas,
         "CantidadReasignaciones": 1,
         "HorasAResolucion": horas,
         "HorasEnEspera": 0.0,
+        "HorasEnTrabajo": 0.0,
     }
 
 
@@ -197,3 +206,104 @@ def test_cuadre_compara_a_dos_decimales_y_omite_cifras_que_el_reporte_no_muestra
         ("mediana_horas_resolucion", True),
         ("incidentes", False),
     ]
+
+
+# Series del rediseño
+
+
+def test_semanas_van_de_lunes_a_domingo_recortadas_al_periodo():
+    incidentes = [
+        crear_incidente(datetime(2016, 3, 1), datetime(2016, 3, 6, 23)),
+        crear_incidente(datetime(2016, 3, 2), datetime(2016, 3, 7), cumple_sla=False),
+        crear_incidente(datetime(2016, 3, 30), datetime(2016, 3, 31)),
+    ]
+    semanas = armar_por_semana(incidentes)
+    assert [(fila["desde"], fila["dias"], fila["completa"]) for fila in semanas] == [
+        ("2016-03-01", 6, False),
+        ("2016-03-07", 7, True),
+        ("2016-03-14", 7, True),
+        ("2016-03-21", 7, True),
+        ("2016-03-28", 4, False),
+    ]
+    assert [fila["resueltos"] for fila in semanas] == [1, 1, 0, 0, 1]
+    assert [fila["abiertos"] for fila in semanas] == [2, 0, 0, 0, 1]
+    assert semanas[1]["pctSla"] == 0
+
+
+def test_mes_cuenta_volumen_por_apertura_y_resolucion_por_su_fecha():
+    incidentes = [
+        crear_incidente(datetime(2016, 3, 31), datetime(2016, 4, 1), reaperturas=1),
+        crear_incidente(datetime(2016, 9, 1), datetime(2016, 9, 2), representativo=False),
+    ]
+    meses = {fila["mes"]: fila for fila in armar_por_mes(incidentes)}
+    assert (meses["2016-03"]["abiertos"], meses["2016-03"]["resueltos"]) == (1, 0)
+    assert (meses["2016-04"]["abiertos"], meses["2016-04"]["resueltos"]) == (0, 1)
+    assert meses["2016-04"]["reabiertos"] == 1
+    assert (meses["2016-04"]["esRepresentativo"], meses["2016-09"]["esRepresentativo"]) == (
+        True,
+        False,
+    )
+
+
+def test_histograma_base_dos_ubica_los_bordes_en_el_tramo_que_empiezan():
+    incidentes = [
+        crear_incidente(datetime(2016, 3, 1), datetime(2016, 3, 2), horas=horas)
+        for horas in (0.1, 0.25, 2048)
+    ]
+    tramos = armar_histograma_horas(incidentes, PERIODO_TODO)
+    assert len(tramos) == 15
+    assert [tramos[indice]["incidentes"] for indice in (0, 1, 14)] == [1, 1, 1]
+    assert (tramos[1]["desdeHoras"], tramos[1]["hastaHoras"]) == (0.25, 0.5)
+    assert tramos[14]["hastaHoras"] is None
+
+
+def test_prioridad_mide_mediana_y_p90_de_sus_resueltos():
+    incidentes = [
+        crear_incidente(
+            datetime(2016, 3, 1), datetime(2016, 3, 2), horas=horas, prioridad="1 - Critical"
+        )
+        for horas in (10, 20, 30)
+    ] + [crear_incidente(datetime(2016, 3, 1), datetime(2016, 3, 2), horas=1, cumple_sla=False)]
+    filas = {fila["prioridad"]: fila for fila in armar_sla_por_prioridad(incidentes, PERIODO_TODO)}
+    assert filas["1 - Critical"]["medianaHoras"] == pytest.approx(20)
+    assert filas["1 - Critical"]["p90Horas"] == pytest.approx(28)
+    assert (filas["3 - Moderate"]["fueraSla"], filas["3 - Moderate"]["pctSla"]) == (1, 0)
+
+
+def test_reparto_por_antiguedad_suma_el_backlog_de_cada_grupo():
+    incidentes = [
+        crear_incidente(datetime(2016, 1, 1), datetime(2016, 6, 1), grupo="Grupo A"),
+        crear_incidente(datetime(2016, 5, 30), datetime(2016, 6, 1), grupo="Grupo A"),
+        crear_incidente(datetime(2016, 5, 20), datetime(2016, 6, 1), grupo="Grupo B"),
+    ]
+    corte = armar_backlog_a_fecha(incidentes, date(2016, 5, 31))
+    for grupo in corte["porGrupo"]:
+        assert sum(tramo["incidentes"] for tramo in grupo["antiguedad"]) == grupo["incidentes"]
+    grupo_a = corte["porGrupo"][0]["antiguedad"]
+    assert [tramo["incidentes"] for tramo in grupo_a] == [1, 0, 0, 1]
+
+
+def test_cuadre_de_series_cuadra_y_detecta_una_diferencia():
+    incidentes = [
+        crear_incidente(datetime(2016, 3, 1), datetime(2016, 3, 2), reaperturas=1),
+        crear_incidente(datetime(2016, 3, 10), datetime(2016, 3, 20), cumple_sla=False),
+        crear_incidente(datetime(2016, 9, 1), datetime(2016, 9, 2), representativo=False),
+    ]
+    periodos = {
+        periodo: {
+            "tarjetas": armar_tarjetas(incidentes, periodo),
+            "histogramaHoras": armar_histograma_horas(incidentes, periodo),
+        }
+        for periodo in (PERIODO_REPRESENTATIVO, PERIODO_TODO)
+    }
+    por_semana = armar_por_semana(incidentes)
+    por_mes = armar_por_mes(incidentes)
+    corte = armar_backlog_a_fecha(incidentes, date(2016, 3, 15))
+    assert all(fila["cuadra"] for fila in cuadrar_series(por_semana, por_mes, periodos, corte))
+    por_semana[0]["resueltos"] += 1
+    fallas = [
+        (fila["serie"], fila["cifra"])
+        for fila in cuadrar_series(por_semana, por_mes, periodos, corte)
+        if not fila["cuadra"]
+    ]
+    assert fallas == [("porSemana", "resueltos")]

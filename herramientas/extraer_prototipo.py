@@ -3,8 +3,9 @@
 Entradas  : la base ``itsm_dw`` (``DWH_*`` del ``.env``) y las consultas
             ``herramientas/sql/prototipo_*.sql``.
 Salidas   : ``reporte/diseno/prototipo/datos.json`` con las cifras de cada bloque del wireframe
-            para el período representativo (D4) y para todo el registro, y el cuadre contra
-            ``cfg.cifra_control``. Código de salida 1 si alguna cifra no cuadra.
+            para el período representativo (D4) y para todo el registro, las series por mes, por
+            semana de D4 y por día, el cuadre contra ``cfg.cifra_control`` y el de las series
+            contra las tarjetas. Código de salida 1 si alguna cifra o suma no cuadra.
 Ejecución : ``.venv/Scripts/python -m herramientas.extraer_prototipo``; solo lee la base y
             reescribe el archivo, así que es reejecutable.
 """
@@ -48,6 +49,17 @@ ETIQUETAS_HORAS = (
     "3 a 7 días",
     "7 a 30 días",
     "Más de 30 días",
+)
+# Bordes del histograma de K3 en horas: doblan desde 15 minutos hasta 2.048 h y el último tramo
+# queda abierto. En escala base 2 los tramos tienen el mismo ancho y se ven las dos modas (D5).
+BORDES_HISTOGRAMA_HORAS = tuple(0.25 * 2**potencia for potencia in range(14))
+DIAS_SEMANA = 7
+# Clases de estado en que se reparten las horas a resolución (K10), con su columna de gold.
+CLASES_ESTADO = (
+    ("Cola", "HorasEnCola"),
+    ("Trabajo", "HorasEnTrabajo"),
+    ("Espera", "HorasEnEspera"),
+    ("Resuelto antes de la resolución final", "HorasEnResueltoPrevio"),
 )
 PERCENTIL_ALTO = 0.9
 DECIMALES_CUADRE = 2
@@ -172,6 +184,67 @@ def filtrar_resueltos(incidentes: Iterable[dict], periodo: str) -> list[dict]:
     ]
 
 
+def medir_resueltos(resueltos: Sequence[dict]) -> dict:
+    """Mide SLA, tiempos y reapertura de un grupo de incidentes resueltos.
+
+    Args:
+        resueltos: incidentes con fecha de resolución, de una semana, un mes o una prioridad.
+
+    Returns:
+        Resueltos, en SLA, % en SLA, mediana, p90 y promedio de horas, y reabiertos.
+    """
+    horas = [incidente["HorasAResolucion"] for incidente in resueltos]
+    en_sla = sum(bool(incidente["CumpleSla"]) for incidente in resueltos)
+    return {
+        "resueltos": len(resueltos),
+        "enSla": en_sla,
+        "pctSla": dividir(en_sla, len(resueltos)),
+        "medianaHoras": calcular_percentil(horas, 0.5),
+        "p90Horas": calcular_percentil(horas, PERCENTIL_ALTO),
+        "promedioHoras": dividir(sum(horas), len(horas)),
+        "reabiertos": sum(incidente["CantidadReaperturas"] > 0 for incidente in resueltos),
+    }
+
+
+def calcular_limites_representativo(incidentes: Iterable[dict]) -> tuple[date, date]:
+    """Devuelve el primer y el último día del período representativo (D4).
+
+    Args:
+        incidentes: filas de ``prototipo_incidentes.sql``.
+
+    Returns:
+        El primer día del primer mes marcado y el último día del último mes marcado.
+
+    Raises:
+        ValueError: si ningún incidente cae en el período representativo.
+    """
+    meses = set()
+    for incidente in incidentes:
+        if incidente["EsAperturaRepresentativa"]:
+            meses.add(incidente["AnioMesApertura"])
+        if incidente["EsResolucionRepresentativa"]:
+            meses.add(incidente["AnioMesResolucion"])
+    meses.discard(None)
+    if not meses:
+        raise ValueError("Período representativo inválido en gold: ningún mes marcado")
+    ultimo_mes = date.fromisoformat(f"{max(meses)}-01")
+    # El día 28 más 4 días cae siempre en el mes siguiente, sea cual sea el largo del mes.
+    mes_siguiente = (ultimo_mes.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return date.fromisoformat(f"{min(meses)}-01"), mes_siguiente - timedelta(days=1)
+
+
+def calcular_lunes(dia: date) -> date:
+    """Devuelve el lunes de la semana de un día.
+
+    Args:
+        dia: cualquier día.
+
+    Returns:
+        El lunes de esa semana, que la identifica.
+    """
+    return dia - timedelta(days=dia.weekday())
+
+
 def armar_tarjetas(incidentes: Sequence[dict], periodo: str) -> dict:
     """Calcula las cifras de las tarjetas del Resumen.
 
@@ -207,60 +280,99 @@ def armar_tarjetas(incidentes: Sequence[dict], periodo: str) -> dict:
 
 
 def armar_por_mes(incidentes: Sequence[dict]) -> list[dict]:
-    """Calcula SLA y tiempos por mes de resolución, con la marca del período representativo.
+    """Calcula volumen, SLA, tiempos y reapertura por mes, con la marca del período representativo.
+
+    El volumen se cuenta por mes de apertura y el resto por mes de resolución, igual que las
+    tarjetas.
 
     Args:
         incidentes: filas de ``prototipo_incidentes.sql``.
 
     Returns:
-        Una fila por mes con resolución, en orden: resueltos, en SLA, % en SLA, mediana y p90.
+        Una fila por mes con aperturas o resoluciones, en orden, con los abiertos y las cifras de
+        ``medir_resueltos``.
     """
-    por_mes = defaultdict(list)
+    resueltos_por_mes = defaultdict(list)
     for incidente in filtrar_resueltos(incidentes, PERIODO_TODO):
-        por_mes[incidente["AnioMesResolucion"]].append(incidente)
+        resueltos_por_mes[incidente["AnioMesResolucion"]].append(incidente)
+    abiertos_por_mes = Counter(
+        incidente["AnioMesApertura"]
+        for incidente in incidentes
+        if incidente["AnioMesApertura"] is not None
+    )
+    inicio, fin = calcular_limites_representativo(incidentes)
+    return [
+        {
+            "mes": mes,
+            "esRepresentativo": inicio <= date.fromisoformat(f"{mes}-01") <= fin,
+            "abiertos": abiertos_por_mes[mes],
+            **medir_resueltos(resueltos_por_mes[mes]),
+        }
+        for mes in sorted(set(resueltos_por_mes) | set(abiertos_por_mes))
+    ]
+
+
+def armar_por_semana(incidentes: Sequence[dict]) -> list[dict]:
+    """Calcula volumen, SLA, tiempos y reapertura por semana del período representativo (D4).
+
+    Las semanas van de lunes a domingo y se recortan a los bordes del período, así que la primera
+    y la última pueden tener menos de 7 días: ``completa`` lo marca para las minilíneas.
+
+    Args:
+        incidentes: filas de ``prototipo_incidentes.sql``.
+
+    Returns:
+        Una fila por semana, en orden, con sus días, los abiertos y las cifras de
+        ``medir_resueltos``.
+    """
+    inicio, fin = calcular_limites_representativo(incidentes)
+    resueltos_por_semana = defaultdict(list)
+    for incidente in filtrar_resueltos(incidentes, PERIODO_REPRESENTATIVO):
+        resueltos_por_semana[calcular_lunes(incidente["FechaResolucion"].date())].append(incidente)
+    abiertos_por_semana = Counter(
+        calcular_lunes(incidente["FechaApertura"].date())
+        for incidente in filtrar_aperturas(incidentes, PERIODO_REPRESENTATIVO)
+    )
     filas = []
-    for mes in sorted(por_mes):
-        grupo = por_mes[mes]
-        horas = [incidente["HorasAResolucion"] for incidente in grupo]
-        en_sla = sum(bool(incidente["CumpleSla"]) for incidente in grupo)
+    lunes = calcular_lunes(inicio)
+    while lunes <= fin:
+        desde = max(lunes, inicio)
+        hasta = min(lunes + timedelta(days=DIAS_SEMANA - 1), fin)
+        dias = (hasta - desde).days + 1
         filas.append(
             {
-                "mes": mes,
-                "esRepresentativo": bool(grupo[0]["EsResolucionRepresentativa"]),
-                "resueltos": len(grupo),
-                "enSla": en_sla,
-                "pctSla": dividir(en_sla, len(grupo)),
-                "medianaHoras": calcular_percentil(horas, 0.5),
-                "p90Horas": calcular_percentil(horas, PERCENTIL_ALTO),
+                "desde": desde.isoformat(),
+                "hasta": hasta.isoformat(),
+                "dias": dias,
+                "completa": dias == DIAS_SEMANA,
+                "abiertos": abiertos_por_semana[lunes],
+                **medir_resueltos(resueltos_por_semana[lunes]),
             }
         )
+        lunes += timedelta(days=DIAS_SEMANA)
     return filas
 
 
 def armar_sla_por_prioridad(incidentes: Sequence[dict], periodo: str) -> list[dict]:
-    """Cuenta resueltos, en SLA y fuera de SLA por prioridad (K1 y K2).
+    """Mide SLA y tiempos por prioridad (K1, K2 y K3).
 
     Args:
         incidentes: filas de ``prototipo_incidentes.sql``.
         periodo: ``representativo`` o ``todo``.
 
     Returns:
-        Una fila por prioridad, en el orden de su nombre (que empieza por el nivel).
+        Una fila por prioridad, en el orden de su nombre (que empieza por el nivel), con los fuera
+        de SLA y las cifras de ``medir_resueltos``.
     """
-    conteo = defaultdict(lambda: [0, 0])
+    por_prioridad = defaultdict(list)
     for incidente in filtrar_resueltos(incidentes, periodo):
-        conteo[incidente["NombrePrioridad"]][0] += 1
-        conteo[incidente["NombrePrioridad"]][1] += bool(incidente["CumpleSla"])
-    return [
-        {
-            "prioridad": prioridad,
-            "resueltos": resueltos,
-            "enSla": en_sla,
-            "fueraSla": resueltos - en_sla,
-            "pctSla": dividir(en_sla, resueltos),
-        }
-        for prioridad, (resueltos, en_sla) in sorted(conteo.items())
-    ]
+        por_prioridad[incidente["NombrePrioridad"]].append(incidente)
+    filas = []
+    for prioridad, resueltos in sorted(por_prioridad.items()):
+        medidas = medir_resueltos(resueltos)
+        fuera_sla = medidas["resueltos"] - medidas["enSla"]
+        filas.append({"prioridad": prioridad, "fueraSla": fuera_sla, **medidas})
+    return filas
 
 
 def armar_matriz_sla(incidentes: Sequence[dict], periodo: str) -> dict:
@@ -312,6 +424,28 @@ def armar_distribucion_horas(incidentes: Sequence[dict], periodo: str) -> list[d
     return [
         {"tramo": etiqueta, "incidentes": cantidad}
         for etiqueta, cantidad in zip(ETIQUETAS_HORAS, cantidades, strict=True)
+    ]
+
+
+def armar_histograma_horas(incidentes: Sequence[dict], periodo: str) -> list[dict]:
+    """Reparte las horas a resolución en tramos de escala base 2 desde 15 minutos (K3, D5).
+
+    Args:
+        incidentes: filas de ``prototipo_incidentes.sql``.
+        periodo: ``representativo`` o ``todo``.
+
+    Returns:
+        Un tramo por fila con sus bordes en horas (el último sin borde superior) y la cantidad de
+        incidentes; un valor igual a un borde cae en el tramo que empieza en él.
+    """
+    cantidades = [0] * (len(BORDES_HISTOGRAMA_HORAS) + 1)
+    for incidente in filtrar_resueltos(incidentes, periodo):
+        horas = incidente["HorasAResolucion"]
+        cantidades[sum(horas >= borde for borde in BORDES_HISTOGRAMA_HORAS)] += 1
+    limites = (0.0, *BORDES_HISTOGRAMA_HORAS, None)
+    return [
+        {"desdeHoras": limites[indice], "hastaHoras": limites[indice + 1], "incidentes": cantidad}
+        for indice, cantidad in enumerate(cantidades)
     ]
 
 
@@ -382,7 +516,8 @@ def armar_backlog_a_fecha(incidentes: Sequence[dict], fecha_corte: date) -> dict
         fecha_corte: día de corte; cuenta lo abierto al cierre de ese día.
 
     Returns:
-        El total, los incidentes por tramo de antigüedad y los grupos con más backlog.
+        El total, los incidentes por tramo de antigüedad y los grupos con más backlog, cada uno
+        con su reparto por tramo.
     """
     abiertos = [
         incidente
@@ -391,20 +526,27 @@ def armar_backlog_a_fecha(incidentes: Sequence[dict], fecha_corte: date) -> dict
         and incidente["FechaApertura"].date() <= fecha_corte
         and (calcular_fin(incidente) is None or calcular_fin(incidente).date() > fecha_corte)
     ]
-    tramos = Counter(
-        nombrar_tramo_antiguedad((fecha_corte - incidente["FechaApertura"].date()).days)
-        for incidente in abiertos
-    )
+    tramos_por_grupo = defaultdict(Counter)
+    for incidente in abiertos:
+        tramo = nombrar_tramo_antiguedad((fecha_corte - incidente["FechaApertura"].date()).days)
+        tramos_por_grupo[incidente["NombreGrupo"]][tramo] += 1
+    tramos = sum(tramos_por_grupo.values(), Counter())
     etiquetas = [etiqueta for _, _, etiqueta in TRAMOS_ANTIGUEDAD] + [ETIQUETA_TRAMO_ABIERTO]
     por_grupo = Counter(incidente["NombreGrupo"] for incidente in abiertos)
+
+    def repartir(conteo: Counter) -> list[dict]:
+        return [{"tramo": etiqueta, "incidentes": conteo[etiqueta]} for etiqueta in etiquetas]
+
     return {
         "fechaCorte": fecha_corte.isoformat(),
         "backlog": len(abiertos),
-        "antiguedad": [
-            {"tramo": etiqueta, "incidentes": tramos[etiqueta]} for etiqueta in etiquetas
-        ],
+        "antiguedad": repartir(tramos),
         "porGrupo": [
-            {"grupo": grupo, "incidentes": cantidad}
+            {
+                "grupo": grupo,
+                "incidentes": cantidad,
+                "antiguedad": repartir(tramos_por_grupo[grupo]),
+            }
             for grupo, cantidad in por_grupo.most_common(CANTIDAD_GRUPOS_VISIBLES)
         ],
     }
@@ -462,37 +604,41 @@ def armar_espera(incidentes: Sequence[dict], periodo: str) -> dict:
         periodo: ``representativo`` o ``todo``.
 
     Returns:
-        La composición de las horas, el % en espera por prioridad y por los grupos con más horas.
+        La composición de las horas, con la mediana y el promedio por incidente de cada clase, y
+        el % en espera y en trabajo por prioridad y por los grupos con más horas.
     """
     resueltos = filtrar_resueltos(incidentes, periodo)
-    clases = (
-        ("Cola", "HorasEnCola"),
-        ("Trabajo", "HorasEnTrabajo"),
-        ("Espera", "HorasEnEspera"),
-        ("Resuelto antes de la resolución final", "HorasEnResueltoPrevio"),
-    )
     total = sum(incidente["HorasAResolucion"] for incidente in resueltos)
 
     def medir(atributo: str, limite: int | None) -> list[dict]:
-        horas = defaultdict(lambda: [0.0, 0.0])
+        horas = defaultdict(lambda: [0.0, 0.0, 0.0])
         for incidente in resueltos:
             horas[incidente[atributo]][0] += incidente["HorasEnEspera"]
-            horas[incidente[atributo]][1] += incidente["HorasAResolucion"]
-        orden = sorted(horas.items(), key=lambda par: par[1][1], reverse=True)
+            horas[incidente[atributo]][1] += incidente["HorasEnTrabajo"]
+            horas[incidente[atributo]][2] += incidente["HorasAResolucion"]
+        orden = sorted(horas.items(), key=lambda par: par[1][2], reverse=True)
         return [
-            {"nombre": nombre, "pctEspera": dividir(espera, total_nombre), "horas": total_nombre}
-            for nombre, (espera, total_nombre) in orden[:limite]
+            {
+                "nombre": nombre,
+                "pctEspera": dividir(espera, total_nombre),
+                "pctTrabajo": dividir(trabajo, total_nombre),
+                "horas": total_nombre,
+            }
+            for nombre, (espera, trabajo, total_nombre) in orden[:limite]
         ]
 
+    def componer(nombre: str, columna: str) -> dict:
+        horas = [incidente[columna] for incidente in resueltos]
+        return {
+            "clase": nombre,
+            "horas": sum(horas),
+            "pct": dividir(sum(horas), total),
+            "medianaHoras": calcular_percentil(horas, 0.5),
+            "promedioHoras": dividir(sum(horas), len(horas)),
+        }
+
     return {
-        "composicion": [
-            {
-                "clase": nombre,
-                "horas": sum(incidente[columna] for incidente in resueltos),
-                "pct": dividir(sum(incidente[columna] for incidente in resueltos), total),
-            }
-            for nombre, columna in clases
-        ],
+        "composicion": [componer(nombre, columna) for nombre, columna in CLASES_ESTADO],
         "porPrioridad": sorted(medir("NombrePrioridad", None), key=lambda fila: fila["nombre"]),
         "porGrupo": medir("NombreGrupo", CANTIDAD_GRUPOS_VISIBLES),
     }
@@ -586,6 +732,82 @@ def cuadrar(cifras: Sequence[dict], tarjetas_todo: Mapping) -> list[dict]:
     return filas
 
 
+def comparar_suma(serie: str, cifra: str, esperado: int, filas: Iterable[dict]) -> dict:
+    """Compara la suma de una cifra en las filas de una serie con su total esperado.
+
+    Args:
+        serie: nombre de la serie, para el reporte.
+        cifra: clave que se suma en cada fila.
+        esperado: total contra el que se cuadra.
+        filas: filas de la serie.
+
+    Returns:
+        La serie, la cifra, el esperado, el obtenido y si cuadran.
+    """
+    obtenido = sum(fila[cifra] for fila in filas)
+    return {
+        "serie": serie,
+        "cifra": cifra,
+        "esperado": esperado,
+        "obtenido": obtenido,
+        "cuadra": obtenido == esperado,
+    }
+
+
+def cuadrar_series(
+    por_semana: Sequence[dict],
+    por_mes: Sequence[dict],
+    periodos: Mapping,
+    backlog_a_corte: Mapping,
+) -> list[dict]:
+    """Cuadra las series del prototipo contra las tarjetas del período y el backlog por grupo.
+
+    Las semanas y los meses del período representativo suman las tarjetas de D4; cada histograma
+    suma los resueltos de su período, y el reparto por antigüedad suma el backlog de su grupo.
+
+    Args:
+        por_semana: filas de ``armar_por_semana``.
+        por_mes: filas de ``armar_por_mes``.
+        periodos: bloques por período de ``armar_datos``, con tarjetas e histograma.
+        backlog_a_corte: bloque de ``armar_backlog_a_fecha``.
+
+    Returns:
+        Una fila por comparación, de ``comparar_suma``.
+    """
+    tarjetas = periodos[PERIODO_REPRESENTATIVO]["tarjetas"]
+    esperadas = {
+        "abiertos": tarjetas["incidentes"],
+        "resueltos": tarjetas["conResolucion"],
+        "enSla": tarjetas["enSla"],
+        "reabiertos": tarjetas["reabiertos"],
+    }
+    meses_representativos = [fila for fila in por_mes if fila["esRepresentativo"]]
+    filas = [
+        comparar_suma(nombre, cifra, esperado, serie)
+        for nombre, serie in (("porSemana", por_semana), ("porMes D4", meses_representativos))
+        for cifra, esperado in esperadas.items()
+    ]
+    filas += [
+        comparar_suma(
+            f"histogramaHoras {periodo}",
+            "incidentes",
+            periodos[periodo]["tarjetas"]["conResolucion"],
+            periodos[periodo]["histogramaHoras"],
+        )
+        for periodo in PERIODOS
+    ]
+    filas += [
+        comparar_suma(
+            f"antigüedad de {grupo['grupo']}",
+            "incidentes",
+            grupo["incidentes"],
+            grupo["antiguedad"],
+        )
+        for grupo in backlog_a_corte["porGrupo"]
+    ]
+    return filas
+
+
 def armar_datos(
     incidentes: Sequence[dict],
     traspasos: Sequence[dict],
@@ -617,20 +839,26 @@ def armar_datos(
             "slaPorPrioridad": armar_sla_por_prioridad(incidentes, periodo),
             "matrizSla": armar_matriz_sla(incidentes, periodo),
             "distribucionHoras": armar_distribucion_horas(incidentes, periodo),
+            "histogramaHoras": armar_histograma_horas(incidentes, periodo),
             "traspasos": armar_traspasos(traspasos, periodo),
             "vueltasDesdeResuelto": vueltas[claves_vueltas[periodo]],
             "espera": armar_espera(incidentes, periodo),
         }
         for periodo in PERIODOS
     }
+    por_semana = armar_por_semana(incidentes)
+    por_mes = armar_por_mes(incidentes)
+    backlog_a_corte = armar_backlog_a_fecha(incidentes, FECHA_CORTE_POR_DEFECTO)
     return {
         "fechaDato": calidad["ultimoLote"]["relojApi"],
         "periodos": periodos,
-        "porMes": armar_por_mes(incidentes),
+        "porMes": por_mes,
+        "porSemana": por_semana,
         "backlogDiario": calcular_backlog_diario(incidentes, min(aperturas), hasta),
-        "backlogACorte": armar_backlog_a_fecha(incidentes, FECHA_CORTE_POR_DEFECTO),
+        "backlogACorte": backlog_a_corte,
         "calidad": calidad,
         "cuadre": cuadrar(cifras, periodos[PERIODO_TODO]["tarjetas"]),
+        "cuadreSeries": cuadrar_series(por_semana, por_mes, periodos, backlog_a_corte),
     }
 
 
@@ -678,7 +906,21 @@ def main(argumentos: list[str] | None = None) -> int:
     logger.info(
         "Cuadradas %d de %d cifras", len(datos["cuadre"]) - len(sin_cuadre), len(datos["cuadre"])
     )
-    return 1 if sin_cuadre else 0
+    series_sin_cuadre = [fila for fila in datos["cuadreSeries"] if not fila["cuadra"]]
+    for fila in series_sin_cuadre:
+        logger.warning(
+            "Serie %s sin cuadre en %s: esperado %s, obtenido %s",
+            fila["serie"],
+            fila["cifra"],
+            fila["esperado"],
+            fila["obtenido"],
+        )
+    logger.info(
+        "Cuadradas %d de %d sumas de series",
+        len(datos["cuadreSeries"]) - len(series_sin_cuadre),
+        len(datos["cuadreSeries"]),
+    )
+    return 1 if sin_cuadre or series_sin_cuadre else 0
 
 
 if __name__ == "__main__":
