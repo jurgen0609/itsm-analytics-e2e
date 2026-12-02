@@ -34,8 +34,10 @@ falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra 
 - **Chrome:** por página, dos visuales de imagen a 1920x1080 en el fondo (`FON Chrome claro` en
   z 0 y `FON Chrome oscuro` en z 1), con los SVG registrados en `RegisteredResources`, `padding` en
   0 y ajuste "Rellenar": con el relleno por defecto, la imagen se encogía y los íconos del riel no
-  caían bajo sus botones (pbi-toolkit#17). La página queda sin imagen de fondo. Abre en claro: el
-  oscuro va con `isHidden`.
+  caían bajo sus botones (pbi-toolkit#17). Llevan además "Mantener el orden de las capas"
+  (`keepLayerOrder`): sin él, un clic en una zona vacía del lienzo trae el chrome al frente y tapa
+  los controles, en el servicio y en Desktop (pbi-toolkit#18). La página queda sin imagen de fondo.
+  Abre en claro: el oscuro va con `isHidden`.
 - **Interruptor:** en `huecoCabecera`, dos botones superpuestos, cada uno con un SVG completo como
   relleno (`reporte/diseno/controles/interruptor-<modo>.svg`, perilla sobre el modo activo). El
   visible lleva al otro modo.
@@ -75,11 +77,10 @@ falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra 
 - Validado a mano en Desktop el 2026-12-02: el interruptor alterna el modo, las 6 páginas abren en
   el modo elegido al navegar por el riel, y "Limpiar" devuelve los segmentadores de la página a su
   valor por defecto sin cambiar el modo.
-- En modo edición, un clic en una zona vacía del lienzo selecciona el chrome, que es un visual a
-  lienzo completo, y Desktop lo trae al frente: tapa el resto hasta quitar la selección (Esc) o
-  elegir otro objeto en el panel Selección. Falta comprobar en la vista de lectura del servicio que
-  no pase (pbi-toolkit#16); si pasa, el chrome claro se lleva al fondo de la página y solo el oscuro
-  queda como visual.
+- Validado en la vista de lectura del servicio el 2026-12-02, publicado en "Mi área de trabajo": el
+  interruptor alterna el modo con un clic, el riel navega conservándolo y un clic en el lienzo vacío
+  ya no tapa nada, en los dos modos. El servicio muestra la fecha de corte con el idioma del
+  navegador (`5/31/2016`), no con la cultura del modelo; se revisa en el paso 6.
 - El valor por defecto de Período y de Fecha de corte vive en dos lugares: el filtro del
   segmentador (que no puede leer una medida) y `PA Periodo Por Defecto` y `PA Fecha Corte Por
   Defecto`, que usa `CO Limpiar`. Cambiar uno obliga a cambiar el otro.
@@ -92,6 +93,5 @@ falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra 
   fondo por medida (paso 6). El contador no tiene la píldora del prototipo: un botón no compone
   número y texto con fondos distintos; va con HTML Content en el paso 6. El recuadro del desplegable
   de los segmentadores toma el color del texto; se pule con los chips en el paso 6.
-- Disparadores de revisión: si en el servicio el modo no se mantiene al navegar, se pasa a la
-  alternativa de un bookmark por página y modo; si el chrome se selecciona con un clic en la vista
-  de lectura, se lleva el claro al fondo de la página.
+- Disparador de revisión: si Publish to Web (paso 9) no conserva el modo al navegar, se pasa a la
+  alternativa de un bookmark por página y modo.
