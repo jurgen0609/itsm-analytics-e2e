@@ -30,7 +30,7 @@ ref table CifraControl
 ref table FechaCorte
 ref table Periodo
 ref table Modo
+ref table Medidas
 ref table TramoAntiguedad
 ref table BaldeSla
-ref table Medidas
 

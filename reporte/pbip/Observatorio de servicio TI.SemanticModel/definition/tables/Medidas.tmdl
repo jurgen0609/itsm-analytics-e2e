@@ -113,72 +113,61 @@ table Medidas
 		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
 
 	/// Propósito : locale de los textos: punto de miles y coma decimal, como el prototipo.
-	measure 'PA Locale' =
-			"es-ES"
+	measure 'PA Locale' = "es-ES"
 		displayFolder: Parámetros
 		lineageTag: f8b80b24-e696-508b-816f-b10f812ed987
 
 	/// Propósito : formato de un entero con separador de miles.
-	measure 'PA Formato Entero' =
-			"#,0"
+	measure 'PA Formato Entero' = "#,0"
 		displayFolder: Parámetros
 		lineageTag: fd1adc3a-ba8b-53e9-98e1-3663d55d2317
 
 	/// Propósito : formato de un número con un decimal.
-	measure 'PA Formato Un Decimal' =
-			"#,0.0"
+	measure 'PA Formato Un Decimal' = "#,0.0"
 		displayFolder: Parámetros
 		lineageTag: c2111f27-34ab-5e4f-93d8-5ae1e6834038
 
 	/// Propósito : formato de un número con dos decimales.
-	measure 'PA Formato Dos Decimales' =
-			"#,0.00"
+	measure 'PA Formato Dos Decimales' = "#,0.00"
 		displayFolder: Parámetros
 		lineageTag: 0bef33a5-8ab6-5212-b59f-7888cc8ce404
 
 	/// Propósito : formato de una fecha en los textos.
-	measure 'PA Formato Fecha' =
-			"dd/MM/yyyy"
+	measure 'PA Formato Fecha' = "dd/MM/yyyy"
 		displayFolder: Parámetros
 		lineageTag: dff70974-d3a2-54ef-9ef6-ff509ad8c89f
 
 	/// Propósito : percentil alto del tiempo de resolución (K3).
-	measure 'PA Percentil Alto' =
-			0.9
+	measure 'PA Percentil Alto' = 0.9
 		formatString: 0.0
 		displayFolder: Parámetros
 		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
 
 	/// Propósito : decimales con que se cuadra la cifra de control (CC01).
-	measure 'PA Decimales Cuadre' =
-			2
+	measure 'PA Decimales Cuadre' = 2
 		formatString: 0
 		displayFolder: Parámetros
 		lineageTag: eeb44977-1ed7-52ff-9480-1221c47cc04b
 
 	/// Propósito : nombre del estado resuelto en la fuente.
-	measure 'PA Estado Resuelto' =
-			"Resolved"
+	measure 'PA Estado Resuelto' = "Resolved"
 		displayFolder: Parámetros
 		lineageTag: 7e3465b7-5677-509a-ae96-e29355bf5340
 
 	/// Propósito : nivel más bajo que cuenta como prioridad alta.
-	measure 'PA Nivel Prioridad Alta Maximo' =
-			2
+	measure 'PA Nivel Prioridad Alta Maximo' = 2
 		formatString: 0
 		displayFolder: Parámetros
 		lineageTag: b80092d4-9660-5360-8d4e-9187d7534466
 
 	/// Propósito : nivel de la prioridad contra la que se comparan las altas.
-	measure 'PA Nivel Prioridad Referencia' =
-			3
+	measure 'PA Nivel Prioridad Referencia' = 3
 		formatString: 0
 		displayFolder: Parámetros
 		lineageTag: a7122f79-d539-55aa-b81c-2a99a66eeaed
 
 	/// Propósito : nombre del período con todo el registro.
-	measure 'PA Periodo Todo' =
-			"Todo el registro"
+	measure 'PA Periodo Todo' = "Todo el registro"
 		displayFolder: Parámetros
 		lineageTag: 7dce5f23-9bd9-51bb-a1a7-a7d5d26119ea
 
@@ -1323,110 +1312,92 @@ table Medidas
 		lineageTag: e52266c2-a0e5-58e1-8b75-5c4d3c9a8b8c
 
 	/// Propósito : color lienzo según el modo, de tokens.json.
-	measure 'CO Lienzo' =
-			IF( [PA Modo] = "Oscuro", "#11151B", "#F3F4F6" )
+	measure 'CO Lienzo' = IF( [PA Modo] = "Oscuro", "#11151B", "#F3F4F6" )
 		displayFolder: Diseño
 		lineageTag: 251f3bc1-36ae-574e-bfcb-e05ff178a6b7
 
 	/// Propósito : color panel según el modo, de tokens.json.
-	measure 'CO Panel' =
-			IF( [PA Modo] = "Oscuro", "#1A2028", "#FFFFFF" )
+	measure 'CO Panel' = IF( [PA Modo] = "Oscuro", "#1A2028", "#FFFFFF" )
 		displayFolder: Diseño
 		lineageTag: 246ba70b-43df-5db7-8117-db54277d6903
 
 	/// Propósito : color panel alto según el modo, de tokens.json.
-	measure 'CO Panel Alto' =
-			IF( [PA Modo] = "Oscuro", "#232A34", "#FFFFFF" )
+	measure 'CO Panel Alto' = IF( [PA Modo] = "Oscuro", "#232A34", "#FFFFFF" )
 		displayFolder: Diseño
 		lineageTag: 8681c77a-c7da-5d34-a00e-90a8b61ce6ca
 
 	/// Propósito : color borde según el modo, de tokens.json.
-	measure 'CO Borde' =
-			IF( [PA Modo] = "Oscuro", "#2E3642", "#D5D9E0" )
+	measure 'CO Borde' = IF( [PA Modo] = "Oscuro", "#2E3642", "#D5D9E0" )
 		displayFolder: Diseño
 		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
 
 	/// Propósito : color borde de panel según el modo, de tokens.json.
-	measure 'CO Borde Panel' =
-			IF( [PA Modo] = "Oscuro", "#1A202800", "#D5D9E0" )
+	measure 'CO Borde Panel' = IF( [PA Modo] = "Oscuro", "#1A202800", "#D5D9E0" )
 		displayFolder: Diseño
 		lineageTag: bf789bc0-22dd-5446-812f-6bc6ea166f04
 
 	/// Propósito : color reja de los gráficos según el modo, de tokens.json.
-	measure 'CO Reja' =
-			IF( [PA Modo] = "Oscuro", "#262D37", "#E6E9EE" )
+	measure 'CO Reja' = IF( [PA Modo] = "Oscuro", "#262D37", "#E6E9EE" )
 		displayFolder: Diseño
 		lineageTag: e66ee9e4-020e-530d-ae0b-6ef7932857e9
 
 	/// Propósito : color chip según el modo, de tokens.json.
-	measure 'CO Chip' =
-			IF( [PA Modo] = "Oscuro", "#232A34", "#F3F4F6" )
+	measure 'CO Chip' = IF( [PA Modo] = "Oscuro", "#232A34", "#F3F4F6" )
 		displayFolder: Diseño
 		lineageTag: fa5466bd-9d43-52fa-8280-fda676f5b299
 
 	/// Propósito : color borde de filtro y serie secundaria según el modo, de tokens.json.
-	measure 'CO Filtro Borde' =
-			IF( [PA Modo] = "Oscuro", "#68737F", "#848D9A" )
+	measure 'CO Filtro Borde' = IF( [PA Modo] = "Oscuro", "#68737F", "#848D9A" )
 		displayFolder: Diseño
 		lineageTag: 8346dbc0-df56-5e64-b674-3ae777faa8ca
 
 	/// Propósito : color gris tenue según el modo, de tokens.json.
-	measure 'CO Gris Tenue' =
-			IF( [PA Modo] = "Oscuro", "#68737F52", "#848D9A38" )
+	measure 'CO Gris Tenue' = IF( [PA Modo] = "Oscuro", "#68737F52", "#848D9A38" )
 		displayFolder: Diseño
 		lineageTag: ad1792bf-e73b-59d3-ac70-165b0193c6ed
 
 	/// Propósito : color principal tenue según el modo, de tokens.json.
-	measure 'CO Principal Tenue' =
-			IF( [PA Modo] = "Oscuro", "#6FA3FF24", "#2952B81A" )
+	measure 'CO Principal Tenue' = IF( [PA Modo] = "Oscuro", "#6FA3FF24", "#2952B81A" )
 		displayFolder: Diseño
 		lineageTag: aae571b9-564f-5fae-9725-a2cc390fb933
 
 	/// Propósito : color texto sobre el principal según el modo, de tokens.json.
-	measure 'CO Sobre Principal' =
-			IF( [PA Modo] = "Oscuro", "#0B0E13", "#FFFFFF" )
+	measure 'CO Sobre Principal' = IF( [PA Modo] = "Oscuro", "#0B0E13", "#FFFFFF" )
 		displayFolder: Diseño
 		lineageTag: aa17ec9d-755d-5be4-9eb7-d5bb40aad5c2
 
 	/// Propósito : color aviso según el modo, de tokens.json.
-	measure 'CO Aviso' =
-			IF( [PA Modo] = "Oscuro", "#E2B04B", "#946000" )
+	measure 'CO Aviso' = IF( [PA Modo] = "Oscuro", "#E2B04B", "#946000" )
 		displayFolder: Diseño
 		lineageTag: ece22da5-4780-5ddb-b9fe-c592acf2f13c
 
 	/// Propósito : color bien según el modo, de tokens.json.
-	measure 'CO Bien' =
-			IF( [PA Modo] = "Oscuro", "#43B98E", "#1C7355" )
+	measure 'CO Bien' = IF( [PA Modo] = "Oscuro", "#43B98E", "#1C7355" )
 		displayFolder: Diseño
 		lineageTag: 224c9c3d-9e8c-5ab7-b6d0-f4bc7403b13c
 
 	/// Propósito : color falla según el modo, de tokens.json.
-	measure 'CO Falla' =
-			IF( [PA Modo] = "Oscuro", "#FF7B66", "#B83A28" )
+	measure 'CO Falla' = IF( [PA Modo] = "Oscuro", "#FF7B66", "#B83A28" )
 		displayFolder: Diseño
 		lineageTag: 32438cde-c3a0-5021-abdc-926811e01b8e
 
 	/// Propósito : color texto de la cabecera según el modo, de tokens.json.
-	measure 'CO Cabecera Texto' =
-			IF( [PA Modo] = "Oscuro", "#E8ECF1", "#FFFFFF" )
+	measure 'CO Cabecera Texto' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#FFFFFF" )
 		displayFolder: Diseño
 		lineageTag: 2f46640d-d194-5b1d-846c-64876f6b1d88
 
 	/// Propósito : color texto suave de la cabecera según el modo, de tokens.json.
-	measure 'CO Cabecera Suave' =
-			IF( [PA Modo] = "Oscuro", "#8FB4FF", "#A9BCEB" )
+	measure 'CO Cabecera Suave' = IF( [PA Modo] = "Oscuro", "#8FB4FF", "#A9BCEB" )
 		displayFolder: Diseño
 		lineageTag: cfb290b6-e4ae-5749-9797-fa79bad3e416
 
 	/// Propósito : explicación del aviso D1: la meta de SLA de la fuente no es pública.
-	measure 'LA Explicacion D1' =
-			"La meta de SLA de la fuente no es pública; el dato es made_sla del último evento"
+	measure 'LA Explicacion D1' = "La meta de SLA de la fuente no es pública; el dato es made_sla del último evento"
 		displayFolder: Avisos
 		lineageTag: 8a421ea1-904e-5759-855a-93469504ef21
 
 	/// Propósito : explicación del aviso D4: fuera de marzo a mayo de 2016 los meses no son representativos.
-	measure 'LA Explicacion D4' =
-			"Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: esos meses no son representativos"
+	measure 'LA Explicacion D4' = "Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: esos meses no son representativos"
 		displayFolder: Avisos
 		lineageTag: 0660ab94-2a22-5c51-b8c5-acac156ad32b
 

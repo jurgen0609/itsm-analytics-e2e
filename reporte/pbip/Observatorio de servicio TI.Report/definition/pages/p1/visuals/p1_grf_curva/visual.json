@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p1_grf_curva",
   "position": {
     "x": 96,
@@ -310,7 +310,7 @@
             "version": {
               "expr": {
                 "Literal": {
-                  "Value": "'2.0.0.0'"
+                  "Value": "'2.0.1.0'"
                 }
               }
             }

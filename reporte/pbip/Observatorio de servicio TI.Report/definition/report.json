@@ -60,33 +60,18 @@
       "type": "RegisteredResources",
       "items": [
         {
+          "name": "interruptor-claro.svg",
+          "path": "interruptor-claro.svg",
+          "type": "Image"
+        },
+        {
+          "name": "interruptor-oscuro.svg",
+          "path": "interruptor-oscuro.svg",
+          "type": "Image"
+        },
+        {
           "name": "p1-claro.svg",
           "path": "p1-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "p2-claro.svg",
-          "path": "p2-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "p3-claro.svg",
-          "path": "p3-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "p4-claro.svg",
-          "path": "p4-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "p5-claro.svg",
-          "path": "p5-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "p6-claro.svg",
-          "path": "p6-claro.svg",
           "type": "Image"
         },
         {
@@ -95,8 +80,18 @@
           "type": "Image"
         },
         {
+          "name": "p2-claro.svg",
+          "path": "p2-claro.svg",
+          "type": "Image"
+        },
+        {
           "name": "p2-oscuro.svg",
           "path": "p2-oscuro.svg",
+          "type": "Image"
+        },
+        {
+          "name": "p3-claro.svg",
+          "path": "p3-claro.svg",
           "type": "Image"
         },
         {
@@ -105,8 +100,18 @@
           "type": "Image"
         },
         {
+          "name": "p4-claro.svg",
+          "path": "p4-claro.svg",
+          "type": "Image"
+        },
+        {
           "name": "p4-oscuro.svg",
           "path": "p4-oscuro.svg",
+          "type": "Image"
+        },
+        {
+          "name": "p5-claro.svg",
+          "path": "p5-claro.svg",
           "type": "Image"
         },
         {
@@ -115,18 +120,13 @@
           "type": "Image"
         },
         {
+          "name": "p6-claro.svg",
+          "path": "p6-claro.svg",
+          "type": "Image"
+        },
+        {
           "name": "p6-oscuro.svg",
           "path": "p6-oscuro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "interruptor-claro.svg",
-          "path": "interruptor-claro.svg",
-          "type": "Image"
-        },
-        {
-          "name": "interruptor-oscuro.svg",
-          "path": "interruptor-oscuro.svg",
           "type": "Image"
         }
       ]
