@@ -3265,6 +3265,764 @@ table Medidas
 		displayFolder: Ayuda
 		lineageTag: aab3df5a-8c9c-56d8-8790-470c0b16aed4
 
+	/// Propósito : 1 si la prioridad de la fila es alta (Critical o High), 0 si no; vacío sin resueltos.
+	measure 'PA Es Prioridad Alta' =
+			VAR _Nivel =
+			    SELECTEDVALUE( Prioridad[NivelPrioridad] )
+			
+			VAR _Valor =
+			    IF( NOT ISBLANK( [Incidentes Resueltos] ), IF( _Nivel <= [PA Nivel Prioridad Alta Maximo], 1, 0 ) )
+			
+			RETURN _Valor
+		formatString: 0
+		displayFolder: Prioridad Sla
+		lineageTag: 8757d835-6b27-513a-83e6-f2c15e77f940
+
+	/// Propósito : % en SLA de todas las prioridades que deja la página, repetido en cada fila; vacío sin resueltos.
+	measure '% En Sla Total Prioridad' =
+			VAR _Porcentaje =
+			    IF( NOT ISBLANK( [Incidentes Resueltos] ), CALCULATE( [% En Sla], ALLSELECTED( Prioridad ) ) )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Prioridad Sla
+		lineageTag: 37f4625a-77c0-5f26-9024-92bdbb7c25c9
+
+	/// Propósito : los 5 grupos con más fuera de SLA en la prioridad de la fila, entre los 10 de la matriz, separados por barra vertical.
+	measure 'LA Grupos Fuera Prioridad' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Prioridad =
+			    ADDCOLUMNS(
+			        SELECTCOLUMNS( _Top, "@Grupo", Grupo[NombreGrupo] )
+			        , "@FueraPrioridad", CALCULATE( [Incidentes Fuera De Sla], TREATAS( { [@Grupo] }, Grupo[NombreGrupo] ) )
+			    )
+			
+			VAR _Primeros =
+			    TOPN(
+			        5
+			        , FILTER( _Prioridad, [@FueraPrioridad] > 0 )
+			        , [@FueraPrioridad], DESC
+			        , [@Grupo], ASC
+			    )
+			
+			VAR _Texto =
+			    IF(
+			        NOT ISBLANK( [Incidentes Resueltos] )
+			        , CONCATENATEX(
+			            _Primeros
+			            , [@Grupo] & ": " & FORMAT( [@FueraPrioridad], _FormatoEntero, _Locale ) & " fuera"
+			            , "|"
+			            , [@FueraPrioridad], DESC
+			            , [@Grupo], ASC
+			        )
+			    )
+			
+			RETURN _Texto
+		displayFolder: Prioridad Sla
+		lineageTag: 68ccb7ec-c5e2-5353-8f5c-58d6a25d054c
+
+	/// Propósito : colores del modo para el spec de prioridad, separados por punto y coma; vacío sin resueltos.
+	measure 'LA Colores Prioridad' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Incidentes Resueltos] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
+			
+			RETURN _Texto
+		displayFolder: Prioridad Sla
+		lineageTag: 8550a874-bf22-5376-8108-00e227ffe4a4
+
+	/// Propósito : fondo y cabecera de los chupetines por prioridad: qué es, insignias D1 y D4, qué dice el dato y la leyenda.
+	measure 'HTML Panel Prioridad' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _NivelAltoMaximo =
+			    [PA Nivel Prioridad Alta Maximo]
+			
+			VAR _Prioridades =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(
+			            SUMMARIZE( Prioridad, Prioridad[NivelPrioridad], Prioridad[NombrePrioridad] )
+			            , ALLSELECTED( Prioridad )
+			        )
+			        , "@Nombre", MID( Prioridad[NombrePrioridad], SEARCH( " - ", Prioridad[NombrePrioridad] ) + 3, 100 )
+			        , "@Porcentaje", [% En Sla]
+			        , "@EnSla", [Incidentes En Sla]
+			        , "@Resueltos", [Incidentes Resueltos]
+			    )
+			
+			VAR _Altas =
+			    FILTER( _Prioridades, Prioridad[NivelPrioridad] <= _NivelAltoMaximo && NOT ISBLANK( [@Resueltos] ) )
+			
+			VAR _Primera =
+			    TOPN( 1, _Altas, Prioridad[NivelPrioridad], ASC )
+			
+			VAR _NivelPrimera =
+			    MAXX( _Primera, Prioridad[NivelPrioridad] )
+			
+			VAR _Segunda =
+			    TOPN( 1, FILTER( _Altas, Prioridad[NivelPrioridad] > _NivelPrimera ), Prioridad[NivelPrioridad], ASC )
+			
+			VAR _TextoPrimera =
+			    MAXX(
+			        _Primera
+			        , [@Nombre] & " cumple el SLA en " & FORMAT( [@Porcentaje] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			            & " (" & FORMAT( [@EnSla] + 0, _FormatoEntero, _Locale ) & " de " & FORMAT( [@Resueltos], _FormatoEntero, _Locale ) & ")"
+			    )
+			
+			VAR _TextoSegunda =
+			    MAXX(
+			        _Segunda
+			        , " y " & [@Nombre] & " en " & FORMAT( [@Porcentaje] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			            & " (" & FORMAT( [@EnSla] + 0, _FormatoEntero, _Locale ) & " de " & FORMAT( [@Resueltos], _FormatoEntero, _Locale ) & ")"
+			    )
+			
+			// Si los segmentadores dejan fuera las prioridades altas, el titular del panel cita el total.
+			VAR _Dice =
+			    IF(
+			        ISEMPTY( _Altas )
+			        , "El período cumple el SLA en " & FORMAT( [% En Sla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        , _TextoPrimera & _TextoSegunda
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><circle cx='6' cy='6' r='5' fill='" & [CO Principal] & "'/></svg>Prioridad alta</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><circle cx='6' cy='6' r='5' fill='" & [CO Filtro Borde] & "'/></svg>Resto</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:432px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>% en SLA por prioridad; el punto crece con los incidentes resueltos" & [HTML Insignia D1 Larga] & [HTML Insignia D4 Larga] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:22px;line-height:30px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Prioridad Sla
+		lineageTag: a8af16cd-b989-511d-8519-36fa12916c5a
+
+	/// Propósito : resueltos cuyas horas a resolución caen en el tramo de la fila de TramoHoras; 0 si el tramo no tiene.
+	measure 'Incidentes Tramo Horas' =
+			VAR _Desde =
+			    SELECTEDVALUE( TramoHoras[Desde] )
+			
+			VAR _Hasta =
+			    SELECTEDVALUE( TramoHoras[Hasta] )
+			
+			// El último tramo no tiene tope: Hasta vacío.
+			VAR _Cantidad =
+			    IF(
+			        HASONEVALUE( TramoHoras[Orden] )
+			        , CALCULATE(
+			            [Incidentes Resueltos]
+			            , KEEPFILTERS(
+			                FILTER(
+			                    ALL( Incidente[HorasAResolucion] )
+			                    , Incidente[HorasAResolucion] >= _Desde
+			                        && ( ISBLANK( _Hasta ) || Incidente[HorasAResolucion] < _Hasta )
+			                )
+			            )
+			        ) + 0
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Histograma Sla
+		lineageTag: 2a730a82-5c55-5034-ad85-36d16145bfde
+
+	/// Propósito : colores del modo para el spec del histograma, separados por punto y coma; vacío fuera de la tabla de tramos.
+	measure 'LA Colores Histograma' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Incidentes Tramo Horas] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
+			
+			RETURN _Texto
+		displayFolder: Histograma Sla
+		lineageTag: 6c5b6ab1-7e78-56a3-bff0-9db1d7666c5f
+
+	/// Propósito : fondo y cabecera del histograma de horas a resolución: qué es, insignia D4, qué dice el dato y la leyenda.
+	measure 'HTML Panel Histograma' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _PorcentajeCola =
+			    ( 1 - [PA Percentil Alto] ) * 100
+			
+			VAR _Dice =
+			    "La mitad se resuelve en menos de "
+			        & FORMAT( [Mediana Horas A Resolucion], _FormatoDecimal, _Locale ) & " h y el "
+			        & FORMAT( _PorcentajeCola, _FormatoEntero, _Locale ) & _SufijoPorcentaje & " tarda más de "
+			        & FORMAT( [P90 Horas A Resolucion] / 24, _FormatoEntero, _Locale ) & " días"
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Principal] & "' stroke-width='2.5' stroke-linecap='round'/><circle cx='11' cy='5' r='3.5' fill='" & [CO Principal] & "'/></svg>Mediana</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Principal] & "' stroke-width='2' stroke-dasharray='4 3'/></svg>p90</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:432px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Horas a resolución en escala base 2, desde 15 minutos (K3, D5)" & [HTML Insignia D4 Larga] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:22px;line-height:30px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Histograma Sla
+		lineageTag: 4c6383fc-6257-556c-8480-f7d91437b432
+
+	/// Propósito : mediana de horas a resolución del mes de la fila de BaldeSla; vacía en los baldes de semana.
+	measure 'Mediana Horas Mes' =
+			VAR _Inicio =
+			    SELECTEDVALUE( BaldeSla[Inicio] )
+			
+			VAR _Fin =
+			    SELECTEDVALUE( BaldeSla[Fin] )
+			
+			// Solo los baldes de mes; los de semana son de la curva de Resumen.
+			VAR _EsMes =
+			    SELECTEDVALUE( BaldeSla[Grano] ) = "Mes"
+			
+			VAR _Valor =
+			    IF(
+			        _EsMes
+			        , CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			    )
+			
+			RETURN _Valor
+		formatString: #,0.00
+		displayFolder: Tendencia Sla
+		lineageTag: 74cd2b69-b4a9-5886-938a-30caa8aa44b5
+
+	/// Propósito : p90 de horas a resolución del mes de la fila de BaldeSla; vacío en los baldes de semana.
+	measure 'P90 Horas Mes' =
+			VAR _Inicio =
+			    SELECTEDVALUE( BaldeSla[Inicio] )
+			
+			VAR _Fin =
+			    SELECTEDVALUE( BaldeSla[Fin] )
+			
+			// Solo los baldes de mes; los de semana son de la curva de Resumen.
+			VAR _EsMes =
+			    SELECTEDVALUE( BaldeSla[Grano] ) = "Mes"
+			
+			VAR _Valor =
+			    IF(
+			        _EsMes
+			        , CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			    )
+			
+			RETURN _Valor
+		formatString: #,0.00
+		displayFolder: Tendencia Sla
+		lineageTag: c9f27838-34de-5218-b0d2-0d1b1badaa04
+
+	/// Propósito : mes de la fila de BaldeSla como «marzo», «mar 16» y «marzo de 2016», separados por punto y coma.
+	measure 'LA Mes Tendencia' =
+			VAR _Inicio =
+			    SELECTEDVALUE( BaldeSla[Inicio] )
+			
+			VAR _Nombre =
+			    FORMAT( _Inicio, "MMMM", [PA Locale] )
+			
+			VAR _Texto =
+			    IF(
+			        NOT ISBLANK( [Mediana Horas Mes] )
+			        , _Nombre & ";" & LEFT( _Nombre, 3 ) & " " & FORMAT( _Inicio, "yy" ) & ";" & _Nombre & " de " & YEAR( _Inicio )
+			    )
+			
+			RETURN _Texto
+		displayFolder: Tendencia Sla
+		lineageTag: d9cec041-e49f-50bc-9422-e2d878abbbb1
+
+	/// Propósito : colores del modo para el spec de la tendencia, separados por punto y coma; vacío sin mediana.
+	measure 'LA Colores Tendencia' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Mediana Horas Mes] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
+			
+			RETURN _Texto
+		displayFolder: Tendencia Sla
+		lineageTag: 03657c41-5007-5400-af4d-b9471953ee5a
+
+	/// Propósito : fondo y cabecera de la tendencia de mediana y p90 por mes: qué es, qué dice el dato y la leyenda.
+	measure 'HTML Panel Tendencia' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Serie =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER( ALL( BaldeSla ), BaldeSla[Grano] = "Mes" )
+			            , "@Mediana"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			            , "@P90"
+			            , VAR _Inicio = BaldeSla[Inicio]
+			            VAR _Fin = BaldeSla[Fin]
+			            RETURN
+			                CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        )
+			        , NOT ISBLANK( [@Mediana] )
+			    )
+			
+			VAR _Primera =
+			    MAXX( TOPN( 1, _Serie, BaldeSla[Inicio], ASC ), [@Mediana] )
+			
+			VAR _Ultima =
+			    MAXX( TOPN( 1, _Serie, BaldeSla[Inicio], DESC ), [@Mediana] )
+			
+			VAR _Verbo =
+			    IF( _Ultima < _Primera, "cayó", "subió" )
+			
+			VAR _Dice =
+			    IF(
+			        NOT ISEMPTY( _Serie )
+			        , "La mediana " & _Verbo & " de " & FORMAT( _Primera, _FormatoDecimal, _Locale ) & " h a "
+			            & FORMAT( _Ultima, _FormatoDecimal, _Locale ) & " h; el p90 no bajó de "
+			            & FORMAT( MINX( _Serie, [@P90] ), _FormatoEntero, _Locale ) & " h"
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Principal] & "' stroke-width='2.5' stroke-linecap='round'/><circle cx='11' cy='5' r='3.5' fill='" & [CO Principal] & "'/></svg>Mediana</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Filtro Borde] & "' stroke-width='2' stroke-dasharray='4 3'/></svg>p90</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:300px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Mediana y p90 de horas a resolución por mes (K3)" & "" & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tendencia Sla
+		lineageTag: e20c395e-77f6-557a-a88d-b4b97b525e8a
+
+	/// Propósito : resueltos de la celda de grupo y prioridad, solo para los 10 grupos con más fuera de SLA.
+	measure 'Incidentes Resueltos Matriz' =
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Grupo =
+			    SELECTEDVALUE( Grupo[NombreGrupo] )
+			
+			VAR _EnTop =
+			    _Grupo IN SELECTCOLUMNS( _Top, "@Grupo", Grupo[NombreGrupo] )
+			
+			VAR _Resueltos =
+			    [Incidentes Resueltos]
+			
+			VAR _Valor =
+			    IF( _EnTop && NOT ISBLANK( _Resueltos ), _Resueltos )
+			
+			RETURN _Valor
+		formatString: #,0
+		displayFolder: Matriz Sla
+		lineageTag: 40e8a573-5efb-54e7-8b10-91135873db3c
+
+	/// Propósito : fuera de SLA de la celda de grupo y prioridad, 0 si la celda tiene resueltos y ninguno fuera.
+	measure 'Incidentes Fuera Matriz' =
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Grupo =
+			    SELECTEDVALUE( Grupo[NombreGrupo] )
+			
+			VAR _EnTop =
+			    _Grupo IN SELECTCOLUMNS( _Top, "@Grupo", Grupo[NombreGrupo] )
+			
+			VAR _Resueltos =
+			    [Incidentes Resueltos]
+			
+			VAR _Valor =
+			    IF( _EnTop && NOT ISBLANK( _Resueltos ), [Incidentes Fuera De Sla] + 0 )
+			
+			RETURN _Valor
+		formatString: #,0
+		displayFolder: Matriz Sla
+		lineageTag: cca62d05-3613-59bf-b90b-73fe1146221b
+
+	/// Propósito : posición del grupo de la fila entre los que más fallan: 1 es el de más fuera de SLA.
+	measure 'Orden Grupo Matriz' =
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Grupo =
+			    SELECTEDVALUE( Grupo[NombreGrupo] )
+			
+			VAR _EnTop =
+			    _Grupo IN SELECTCOLUMNS( _Top, "@Grupo", Grupo[NombreGrupo] )
+			
+			VAR _Resueltos =
+			    [Incidentes Resueltos]
+			
+			VAR _FueraGrupo =
+			    MAXX( FILTER( _Top, Grupo[NombreGrupo] = _Grupo ), [@Fuera] )
+			
+			VAR _Orden =
+			    COUNTROWS(
+			        FILTER( _Top, [@Fuera] > _FueraGrupo || ( [@Fuera] = _FueraGrupo && Grupo[NombreGrupo] < _Grupo ) )
+			    ) + 1
+			
+			VAR _Valor =
+			    IF( _EnTop && NOT ISBLANK( _Resueltos ), _Orden )
+			
+			RETURN _Valor
+		formatString: 0
+		displayFolder: Matriz Sla
+		lineageTag: 49a36ba2-d172-5237-a0dd-636f69f30d52
+
+	/// Propósito : % en SLA del grupo de la fila en todas las prioridades que deja la página; vacío fuera del top.
+	measure '% Cumple Grupo Matriz' =
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Grupo =
+			    SELECTEDVALUE( Grupo[NombreGrupo] )
+			
+			VAR _EnTop =
+			    _Grupo IN SELECTCOLUMNS( _Top, "@Grupo", Grupo[NombreGrupo] )
+			
+			VAR _Resueltos =
+			    [Incidentes Resueltos]
+			
+			VAR _Porcentaje =
+			    CALCULATE( [% En Sla], ALLSELECTED( Prioridad ) )
+			
+			VAR _Valor =
+			    IF( _EnTop && NOT ISBLANK( _Resueltos ), _Porcentaje )
+			
+			RETURN _Valor
+		formatString: 0.0 %
+		displayFolder: Matriz Sla
+		lineageTag: adbcafb6-4ac8-548e-bf38-f497ed5d5a1f
+
+	/// Propósito : colores del modo para el spec de la matriz, separados por punto y coma; vacío fuera del top.
+	measure 'LA Colores Matriz' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Incidentes Resueltos Matriz] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] & ";" & [CO Chip] )
+			
+			RETURN _Texto
+		displayFolder: Matriz Sla
+		lineageTag: 3617040a-3c79-58b9-8a4d-248482fc2056
+
+	/// Propósito : fondo y cabecera de la matriz de fuera de SLA: qué es y qué dice el dato.
+	measure 'HTML Panel Matriz' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _FueraPorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ), ALLSELECTED( Prioridad ) )
+			        , "@Fuera", CALCULATE( [Incidentes Fuera De Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			// El nombre desempata: así el top tiene siempre 10 grupos.
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _FueraPorGrupo, [@Fuera] > 0 )
+			        , [@Fuera], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Resumen =
+			    ADDCOLUMNS(
+			        _Top
+			        , "@Resueltos", CALCULATE( [Incidentes Resueltos], ALLSELECTED( Prioridad ) )
+			        , "@Porcentaje", CALCULATE( [% En Sla], ALLSELECTED( Prioridad ) )
+			    )
+			
+			VAR _MayorVolumen =
+			    TOPN( 1, _Resumen, [@Resueltos], DESC, Grupo[NombreGrupo], ASC )
+			
+			VAR _Peor =
+			    TOPN( 1, _Resumen, [@Porcentaje], ASC, Grupo[NombreGrupo], ASC )
+			
+			VAR _Dice =
+			    IF(
+			        NOT ISEMPTY( _Resumen )
+			        , MAXX( _MayorVolumen, Grupo[NombreGrupo] ) & " cumple "
+			            & FORMAT( MAXX( _MayorVolumen, [@Porcentaje] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			            & " con " & FORMAT( MAXX( _MayorVolumen, [@Resueltos] ), _FormatoEntero, _Locale ) & " resueltos; "
+			            & MAXX( _Peor, Grupo[NombreGrupo] ) & ", "
+			            & FORMAT( MAXX( _Peor, [@Porcentaje] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    ""
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:564px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Fuera de SLA por grupo y prioridad: los 10 grupos que más fallan (K2)" & "" & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Matriz Sla
+		lineageTag: 377ba51c-1c71-57f3-9cee-48bfc417e4f7
+
+	/// Propósito : titular de SLA y resolución con las cifras de las prioridades altas resaltadas, y su contexto.
+	measure 'HTML Titular Sla' =
+			VAR _ColorTexto =
+			    [CO Cabecera Texto]
+			
+			VAR _ColorSuave =
+			    [CO Cabecera Suave]
+			
+			VAR _Titular =
+			    [LA Titular Sla]
+			
+			// El resalte va de los dos puntos a la coma: las cifras de las prioridades altas, como en el prototipo.
+			VAR _FinIntro =
+			    SEARCH( ": ", _Titular, 1, 0 )
+			
+			VAR _InicioResto =
+			    SEARCH( ", contra ", _Titular, 1, 0 )
+			
+			VAR _Lead =
+			    IF(
+			        _FinIntro > 0 && _InicioResto > _FinIntro
+			        , LEFT( _Titular, _FinIntro + 1 )
+			            & "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			            & MID( _Titular, _FinIntro + 2, _InicioResto - _FinIntro - 2 ) & "</b>"
+			            & MID( _Titular, _InicioResto, 500 )
+			        , _Titular
+			    )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			        & _Lead & "</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+			        & "color:" & _ColorSuave & "'>" & [LA Contexto Sla] & "</div></div>"
+			
+			RETURN _Html
+		displayFolder: Titular SLA y resolución
+		lineageTag: 37dd8951-986a-548d-8cf9-63e1c18c40c2
+
+	/// Propósito : panel «¿Cómo leer esta página?» de SLA y resolución, con sus entradas numeradas y la nota del período.
+	measure 'HTML Ayuda Sla' =
+			VAR _ColorPanelAlto =
+			    [CO Panel Alto]
+			
+			VAR _ColorBorde =
+			    [CO Borde]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorSobrePrincipal =
+			    [CO Sobre Principal]
+			
+			VAR _Entradas =
+			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>% en SLA por prioridad (K1)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes con CumpleSla = 1 entre los resueltos de cada prioridad. El punto crece con el volumen resuelto; la línea punteada es el total. Pase el cursor por una fila para ver tiempos y grupos.</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Distribución (K3, D5)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Cada barra es un tramo de horas que dobla al anterior, desde 15 minutos. Hay dos modas, una de horas y otra de semanas: por eso la mediana es la cifra principal y el promedio (MTTR) es secundario.</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tendencia</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Mediana y p90 por mes de resolución, en escala logarítmica para ver los dos en el mismo eje.</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>4</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Matriz (K2)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes fuera de SLA por grupo final y prioridad. El tono crece con la proporción fuera de SLA de la celda.</div></div></div>"
+			
+			VAR _Nota =
+			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
+			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Período: SLA y tiempos se cuentan por fecha de "
+			        & "resolución. Fuera de marzo a mayo de 2016 aparece la insignia D4. D1: la meta de SLA de la fuente no es "
+			        & "pública; el dato es made_sla del último evento.</div>"
+			
+			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
+			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
+			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
+			        & "Los números coinciden con los marcadores sobre la página.</div>"
+			        & _Entradas
+			        & _Nota
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
+
 	column Columna1
 		dataType: string
 		isHidden

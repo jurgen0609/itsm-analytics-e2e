@@ -1,0 +1,72 @@
+/// Propósito : tramos de horas a resolución del histograma de SLA y resolución: 0 a 15 minutos y luego el doble.
+table TramoHoras
+	lineageTag: 19b11f6b-c48d-5737-8084-11a3db82f571
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: d4b24db2-4923-5b14-8705-a99d187e844c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Desde
+		dataType: double
+		lineageTag: 3653f85f-2d86-57d3-b09b-02a5633246d6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Desde]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hasta
+		dataType: double
+		lineageTag: a717dc0f-acca-51c9-ae05-59cd00b75ea2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hasta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Etiqueta
+		dataType: string
+		lineageTag: d62c227c-7a5e-55c5-b641-afacd5d89559
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Etiqueta]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TramoHoras = calculated
+		mode: import
+		source =
+				// Desde en horas; Hasta vacío en el último tramo. Etiqueta es el borde inferior, como en el eje.
+				SELECTCOLUMNS(
+				    {
+				          ( 1, 0, 0.25, "0" )
+				        , ( 2, 0.25, 0.5, "15 min" )
+				        , ( 3, 0.5, 1, "30 min" )
+				        , ( 4, 1, 2, "1 h" )
+				        , ( 5, 2, 4, "2 h" )
+				        , ( 6, 4, 8, "4 h" )
+				        , ( 7, 8, 16, "8 h" )
+				        , ( 8, 16, 32, "16 h" )
+				        , ( 9, 32, 64, "32 h" )
+				        , ( 10, 64, 128, "64 h" )
+				        , ( 11, 128, 256, "128 h" )
+				        , ( 12, 256, 512, "256 h" )
+				        , ( 13, 512, 1024, "512 h" )
+				        , ( 14, 1024, 2048, "1.024 h" )
+				        , ( 15, 2048, BLANK(), "2.048 h" )
+				    }
+				    , "Orden", [Value1]
+				    , "Desde", [Value2]
+				    , "Hasta", [Value3]
+				    , "Etiqueta", [Value4]
+				)
+
+	annotation PBI_Id = caaf4d65199d556396bb5f0fd0e6bf41
+

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Cómo leer SLA y resolución, abrir",
+  "name": "ComoLeerAbrirP2",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "p2_btn_fondo_ayuda",
+      "p2_txt_marca_1",
+      "p2_txt_marca_2",
+      "p2_txt_marca_3",
+      "p2_txt_marca_4",
+      "p2_pnl_ayuda",
+      "p2_btn_cerrar_ayuda"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "p2",
+    "sections": {
+      "p2": {
+        "visualContainers": {
+          "p2_btn_fondo_ayuda": {
+            "singleVisual": {}
+          },
+          "p2_txt_marca_1": {
+            "singleVisual": {}
+          },
+          "p2_txt_marca_2": {
+            "singleVisual": {}
+          },
+          "p2_txt_marca_3": {
+            "singleVisual": {}
+          },
+          "p2_txt_marca_4": {
+            "singleVisual": {}
+          },
+          "p2_pnl_ayuda": {
+            "singleVisual": {}
+          },
+          "p2_btn_cerrar_ayuda": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

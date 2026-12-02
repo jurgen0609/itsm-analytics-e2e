@@ -30,6 +30,12 @@
     },
     {
       "name": "ComoLeerCerrarP1"
+    },
+    {
+      "name": "ComoLeerAbrirP2"
+    },
+    {
+      "name": "ComoLeerCerrarP2"
     }
   ]
 }

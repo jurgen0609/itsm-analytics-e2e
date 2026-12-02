@@ -220,8 +220,19 @@ en visuales; la validación del reporte se suma al gate en T7.
      vivo, tooltip, insignias D4, Limpiar, navegación de las historias y "Ver SLA"). En el servicio se
      corrigieron el tooltip "Resueltos" (pbi-toolkit#24) y la fecha de corte de p3, que salía
      `5/31/2016` con `Short Date` y ahora va con `dd/mm/yyyy` (pbi-toolkit#25).
-   - **Pendientes:** p2 SLA y resolución, p3 Backlog, p4 Flujo, p5 Tiempo en espera y p6 Calidad de
-     datos, en ese orden, cada una con su overlay.
+   - **p2 SLA y resolución: hecha (2026-12-02).** Tabla calculada `TramoHoras` (15 tramos de horas en
+     escala base 2, desde 15 minutos), 21 medidas (prioridad, histograma, tendencia, matriz del top 10
+     de grupos, cabeceras, titular y ayuda) y 19 visuales nuevos en p2, con el mismo patrón de panel
+     de Resumen; `p2_txt_filtros` pasa al contador HTML. Overlay con los bookmarks `ComoLeerAbrirP2` y
+     `ComoLeerCerrarP2`. Verificado: cifras por ADOMD contra `prototipo/datos.json` en D4 y todo el
+     registro (4 prioridades, 15 tramos, mediana y p90 por mes, 38 celdas de la matriz y su orden),
+     specs compilados en Node en claro y oscuro, captura en Desktop, `pbir-lint` con 0 errores, gate
+     GO y pruebas funcionales en el servicio sobre p2 y Resumen (tooltips de los 4 gráficos,
+     overlay con ✕ y fondo, capas, modo oscuro, insignia D4 con "Todo el registro", Limpiar y
+     navegación).
+   - **Pendientes:** p3 Backlog, p4 Flujo, p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
+     cada una con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
+     fondo blanco y texto gris claro, poco legible, en todas las páginas.
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.
 8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
