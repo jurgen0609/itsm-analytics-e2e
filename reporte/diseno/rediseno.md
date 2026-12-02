@@ -15,6 +15,33 @@ los [tokens](tokens.json), el contraste medido y las cifras de [prototipo/datos.
 Cada pieza tiene que poder construirse en Power BI con un visual nativo, Deneb o HTML Content,
 alimentado por medidas. Fuente: Segoe UI, porque es la que Power BI garantiza en el servicio.
 
+## Canvas firmado
+
+Paso 1 **firmado** por Jurgen el 2026-12-01: https://claude.ai/artifact/FoBQmHXupkTC9k3hq33vaC
+(Resumen y SLA y resolución, claro y oscuro, y el Resumen con "¿Cómo leer?" abierto y tooltip).
+Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
+
+1. **Las cifras de la historia son las del filtro por defecto (D4)**, no las del registro completo.
+   En SLA y resolución: Critical cumple 1,7 % (4 de 234), High 0,5 % (2 de 381), Moderate 67,3 %.
+   La tabla "Historia por página" de abajo conserva las cifras del registro completo como referencia.
+2. **La historia de Tiempo en espera cambia**: en D4 la espera (35,7 %) no supera al trabajo
+   (37,0 %); solo pasa en el registro completo (38,6 % contra 34,0 %). Lo que sí se cumple en D4: cola
+   y espera suman 62,2 % de las horas a resolución.
+3. **`extraer_prototipo` suma series** que el canvas sacó de gold con consultas de solo lectura:
+   % en SLA, abiertos, mediana, MTTR y reaperturas por semana de D4 (lunes a domingo, recortadas al
+   período); abiertos, MTTR y reaperturas por mes; histograma de horas en tramos base 2 desde 15
+   minutos; mediana y p90 por prioridad. Las minilíneas usan solo semanas completas (las de los
+   bordes tienen 6 y 2 días). Todo cuadra: 23.350 resueltos, 15.462 en SLA, 24.437 abiertos, 234
+   reabiertos.
+4. **Variación de las tarjetas**: último mes del período contra el anterior, rotulado ("mayo vs
+   abril"); verde si mejora, rojo si empeora y gris si no es bueno ni malo (volumen).
+5. **`tokens.json` suma derivados** sin cambiar los existentes: `panelAlto` (oscuro #232A34),
+   `reja`, `chip` y los tenues de `principal` y del gris; el gris de las series secundarias es
+   `filtroBorde`. El radio pasa de 6 a 12 px. En oscuro, `bordePanel` transparente. Los pares nuevos
+   de texto se miden con `medir_contraste` antes de firmar el prototipo.
+6. **El aviso D4 no se dibujó**: con el período por defecto no corresponde. Se muestra en el
+   prototipo al salir del rango.
+
 ## Lenguaje común
 
 | # | Decisión | En Power BI |
