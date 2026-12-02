@@ -230,7 +230,21 @@ en visuales; la validación del reporte se suma al gate en T7.
      GO y pruebas funcionales en el servicio sobre p2 y Resumen (tooltips de los 4 gráficos,
      overlay con ✕ y fondo, capas, modo oscuro, insignia D4 con "Todo el registro", Limpiar y
      navegación).
-   - **Pendientes:** p3 Backlog, p4 Flujo, p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
+   - **p3 Backlog: hecha (2026-12-02).** 20 medidas (área del backlog diario, tarjetas al corte,
+     barras partidas por antigüedad del top 10 de grupos, aviso D4 del corte, titular y ayuda) y 17
+     visuales nuevos en p3, con el patrón de panel de Resumen; `p3_txt_filtros` pasa al contador HTML.
+     Overlay con los bookmarks `ComoLeerAbrirP3` y `ComoLeerCerrarP3`. `Fecha Pico Backlog` arma la
+     serie diaria en una sola consulta y `Pico Backlog` lee el backlog de ese día: bajaron de 8 y 17 s a
+     0,15 s cada una, y las medidas HTML que las usan, de 25 s a 0,25 s (también la historia de Backlog
+     en Resumen). El titular y las frases de los paneles concuerdan en singular y plural, y el tope del
+     eje es un múltiplo par de la potencia de 10 del máximo. Verificado: cifras por ADOMD contra
+     `prototipo/datos.json` (357 días día por día, máximo y cierre de 13 meses, 40 celdas del top 10 y su
+     orden, pico en 10 contextos de prioridad y canal igual al cálculo anterior, corte fuera de D4),
+     specs compilados en Node en claro y oscuro, `pbir-lint` con 0 errores, gate GO y pruebas
+     funcionales en el servicio (tooltips de los 2 gráficos, overlay con ✕ y fondo, capas, modo oscuro,
+     corte al 31/12/2016 con insignias D4, segmentadores de prioridad y grupo, Limpiar y navegación).
+     Aparte: la serie diaria del área (`Backlog Area`) tarda 9 s en Desktop y ~20 s en el servicio.
+   - **Pendientes:** p4 Flujo, p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
      cada una con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
      fondo blanco y texto gris claro, poco legible, en todas las páginas.
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.

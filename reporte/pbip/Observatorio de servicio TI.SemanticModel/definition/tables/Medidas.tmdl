@@ -730,26 +730,71 @@ table Medidas
 		displayFolder: Base\Backlog
 		lineageTag: 9e63c7e4-3181-5dda-89ce-11f118adad98
 
-	/// Propósito : backlog más alto de todo el registro, día por día.
+	/// Propósito : backlog más alto de todo el registro: el backlog del primer día en que llega a su pico.
 	measure 'Pico Backlog' =
-			VAR _Serie =
-			    ADDCOLUMNS( ALL( Fecha[Fecha] ), "@Backlog", [Backlog] )
-			
 			VAR _Pico =
-			    MAXX( _Serie, [@Backlog] )
+			    CALCULATE(
+			        [Backlog]
+			        , REMOVEFILTERS( Fecha )
+			        , TREATAS( { [Fecha Pico Backlog] }, Fecha[Fecha] )
+			    )
 			
 			RETURN _Pico
 		formatString: #,0
 		displayFolder: Base\Backlog
 		lineageTag: 4c3bad28-ce86-5cc8-8c2c-a2ba4ff4a0ba
 
-	/// Propósito : primer día en que el backlog llega a su pico.
+	/// Propósito : primer día en que el backlog llega a su pico, con la misma regla que Backlog (K5).
 	measure 'Fecha Pico Backlog' =
+			// Una sola consulta trae las combinaciones de fechas con su cantidad; la serie se acumula en memoria.
+			// Evaluar [Backlog] día por día cuesta una consulta por día y tarda decenas de segundos.
+			VAR _Filas =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            SUMMARIZE( Incidente, Incidente[FechaApertura], Incidente[FechaResolucion], Incidente[FechaCierre] )
+			            , "@Cantidad", CALCULATE( COUNTROWS( Incidente ) )
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , NOT ISBLANK( Incidente[FechaApertura] )
+			    )
+			
+			// Como en Backlog, el fin es la resolución y, sin ella, el cierre; un fin anterior a la apertura no abre nada.
+			VAR _Eventos =
+			    ADDCOLUMNS(
+			        _Filas
+			        , "@Entra", INT( Incidente[FechaApertura] )
+			        , "@Sale",
+			            VAR _Fin = COALESCE( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			            RETURN IF( NOT ISBLANK( _Fin ), MAX( INT( _Fin ), INT( Incidente[FechaApertura] ) ) )
+			    )
+			
+			VAR _Entradas =
+			    GROUPBY( _Eventos, [@Entra], "@Cantidad", SUMX( CURRENTGROUP(), [@Cantidad] ) )
+			
+			VAR _Salidas =
+			    GROUPBY(
+			        FILTER( _Eventos, NOT ISBLANK( [@Sale] ) )
+			        , [@Sale]
+			        , "@Cantidad", SUMX( CURRENTGROUP(), [@Cantidad] )
+			    )
+			
+			// Abiertos al cierre del día D: entraron hasta D y salen después de D. Un día en 0 queda vacío, como en Backlog.
+			VAR _Serie =
+			    ADDCOLUMNS(
+			        ALL( Fecha[Fecha] )
+			        , "@Backlog",
+			            VAR _Dia = INT( Fecha[Fecha] )
+			            VAR _Abiertos =
+			                SUMX( FILTER( _Entradas, [@Entra] <= _Dia ), [@Cantidad] )
+			                    - SUMX( FILTER( _Salidas, [@Sale] <= _Dia ), [@Cantidad] )
+			            RETURN IF( _Abiertos <> 0, _Abiertos )
+			    )
+			
 			VAR _Pico =
-			    [Pico Backlog]
+			    MAXX( _Serie, [@Backlog] )
 			
 			VAR _Fecha =
-			    MINX( FILTER( ALL( Fecha[Fecha] ), [Backlog] = _Pico ), Fecha[Fecha] )
+			    MINX( FILTER( _Serie, [@Backlog] = _Pico ), Fecha[Fecha] )
 			
 			RETURN _Fecha
 		formatString: Short Date
@@ -1100,14 +1145,22 @@ table Medidas
 			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
 			    )
 			
+			VAR _Backlog =
+			    [Backlog] + 0
+			
+			VAR _Viejos =
+			    [Backlog Mas De 30 Dias] + 0
+			
 			VAR _Texto =
 			    "Al "
 			        & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
-			        & " quedan "
-			        & FORMAT( [Backlog], _FormatoEntero, _Locale )
-			        & " incidentes abiertos; "
-			        & FORMAT( [Backlog Mas De 30 Dias], _FormatoEntero, _Locale )
-			        & " llevan "
+			        & IF(
+			            _Backlog = 1
+			            , " queda 1 incidente abierto; "
+			            , " quedan " & FORMAT( _Backlog, _FormatoEntero, _Locale ) & " incidentes abiertos; "
+			        )
+			        & FORMAT( _Viejos, _FormatoEntero, _Locale )
+			        & IF( _Viejos = 1, " lleva ", " llevan " )
 			        & LOWER( _TramoAbierto )
 			
 			RETURN _Texto
@@ -4022,6 +4075,664 @@ table Medidas
 			RETURN _Html
 		displayFolder: Ayuda
 		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
+
+	/// Propósito : verdadero si la fecha de corte de la página cae dentro del período representativo (D4).
+	measure 'PA Corte En D4' =
+			VAR _Corte =
+			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
+			
+			VAR _InicioD4 =
+			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			
+			VAR _FinD4 =
+			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			
+			VAR _EnD4 =
+			    _Corte >= _InicioD4 && _Corte <= _FinD4
+			
+			RETURN _EnD4
+		displayFolder: Avisos
+		lineageTag: 2aaeb7b2-c7bb-53e8-a0ce-649ef3136191
+
+	/// Propósito : insignia corta D4 para una tarjeta de Backlog, vacía con la fecha de corte dentro del período representativo.
+	measure 'HTML Insignia D4 Corte' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			// La página filtra por fecha de corte: el aviso sale cuando el corte cae fuera de marzo a mayo de 2016.
+			VAR _Html =
+			    IF(
+			        [PA Corte En D4]
+			        , ""
+			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4</span>"
+			    )
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: 166b382b-be59-5023-aad3-fb856044a334
+
+	/// Propósito : insignia larga D4 para la cabecera de un gráfico de Backlog, vacía con la fecha de corte dentro de D4.
+	measure 'HTML Insignia D4 Corte Larga' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			// La página filtra por fecha de corte: el aviso sale cuando el corte cae fuera de marzo a mayo de 2016.
+			VAR _Html =
+			    IF(
+			        [PA Corte En D4]
+			        , ""
+			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4: corte fuera del período representativo</span>"
+			    )
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: 457c293a-5416-5237-a658-9e73a94cbfac
+
+	/// Propósito : día del eje del área de backlog en ISO 8601, vacío fuera del registro para que la fila no llegue a Deneb.
+	measure 'LA Dia Area Backlog' =
+			VAR _Dia =
+			    SELECTEDVALUE( Fecha[Fecha] )
+			
+			VAR _EnRango =
+			    NOT ISBLANK( _Dia ) && _Dia >= [PA Primer Dia Dato] && _Dia <= [PA Ultimo Dia Dato]
+			
+			// Viaja en ISO con zona UTC: el spec lo lee con escala utc y no depende de la zona del lector.
+			VAR _Texto =
+			    IF( _EnRango, FORMAT( _Dia, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
+			
+			RETURN _Texto
+		displayFolder: Area Backlog
+		lineageTag: e474799c-8af1-5688-a5ba-e8ca6828a824
+
+	/// Propósito : backlog al cierre del día de la fila, con 0 en los días sin abiertos; vacío fuera del registro.
+	measure 'Backlog Area' =
+			VAR _Cantidad =
+			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), [Backlog] + 0 )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Area Backlog
+		lineageTag: 7b4d7a0d-854e-58d8-ac19-c62d3b72caa2
+
+	/// Propósito : 1 si el día de la fila está en el período representativo (D4), 0 si no; vacío fuera del registro.
+	measure 'PA Dia En D4 Area' =
+			VAR _EsRepresentativo =
+			    SELECTEDVALUE( Fecha[EsPeriodoRepresentativo] )
+			
+			VAR _Valor =
+			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), IF( _EsRepresentativo, 1, 0 ) )
+			
+			RETURN _Valor
+		formatString: 0
+		displayFolder: Area Backlog
+		lineageTag: 72c676bd-e8aa-538a-8b7a-47a581f1e89a
+
+	/// Propósito : fecha de corte en ISO 8601, repetida en cada día del registro para la regla del corte.
+	measure 'LA Corte Area Backlog' =
+			VAR _Corte =
+			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
+			
+			VAR _Texto =
+			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), FORMAT( _Corte, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
+			
+			RETURN _Texto
+		displayFolder: Area Backlog
+		lineageTag: a92f4472-b024-5951-b6f0-e23969f6c027
+
+	/// Propósito : backlog a la fecha de corte, repetido en cada día del registro para la pastilla del corte.
+	measure 'Backlog Corte Area' =
+			// Sin filtro de Fecha, el backlog se mide a la fecha de corte.
+			VAR _Cantidad =
+			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), CALCULATE( [Backlog], REMOVEFILTERS( Fecha ) ) + 0 )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Area Backlog
+		lineageTag: 00fca803-6b87-549a-9bb0-c3e1c2f3a42e
+
+	/// Propósito : colores del modo para el spec del área, separados por punto y coma; vacío fuera del registro.
+	measure 'LA Colores Area Backlog' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Backlog Area] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
+			
+			RETURN _Texto
+		displayFolder: Area Backlog
+		lineageTag: 4cd44c4f-fe57-5385-80cb-5562bca04992
+
+	/// Propósito : fondo y cabecera del área de backlog diario: qué es, qué dice el dato y la leyenda.
+	measure 'HTML Panel Area Backlog' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Pico =
+			    [Pico Backlog]
+			
+			VAR _FechaPico =
+			    [Fecha Pico Backlog]
+			
+			VAR _Corte =
+			    [PA Fecha Backlog]
+			
+			VAR _BacklogCorte =
+			    [Backlog] + 0
+			
+			VAR _Dice =
+			    IF(
+			        ISBLANK( _Pico )
+			        , "Sin incidentes abiertos con los filtros de la página"
+			        , "El backlog llegó a " & FORMAT( _Pico, _FormatoEntero, _Locale ) & " el " & FORMAT( _FechaPico, "d/M", _Locale )
+			            & " y al " & FORMAT( _Corte, _FormatoFecha, _Locale )
+			            & IF(
+			                _BacklogCorte = 1
+			                , " queda 1 abierto"
+			                , " quedan " & FORMAT( _BacklogCorte, _FormatoEntero, _Locale ) & " abiertos"
+			            )
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Principal] & "' stroke-width='2.5' stroke-linecap='round'/><circle cx='11' cy='5' r='3.5' fill='" & [CO Principal] & "'/></svg>Backlog diario</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.3'/></svg>Período D4</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:480px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Incidentes abiertos y sin resolver al cierre de cada día, en todo el registro (K5)" & "" & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:22px;line-height:30px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Area Backlog
+		lineageTag: 6109372a-4f79-58aa-b6c1-abb716674ee5
+
+	/// Propósito : tarjeta del backlog a la fecha de corte, con la insignia D4 si el corte cae fuera del período.
+	measure 'HTML Tarjeta Backlog Corte' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Etiqueta =
+			    "Backlog al " & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
+			
+			VAR _Valor =
+			    FORMAT( [Backlog] + 0, _FormatoEntero, _Locale )
+			
+			VAR _Nota =
+			    "abiertos y sin resolver al cierre del día de corte"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & _Etiqueta & [HTML Insignia D4 Corte] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & ""
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Backlog
+		lineageTag: 87f4bf89-bcb2-58b4-bcde-962569be2d40
+
+	/// Propósito : tarjeta de los abiertos del tramo de antigüedad abierto, con su peso en el backlog y la barra partida por tramo.
+	measure 'HTML Tarjeta Backlog Viejo' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _TramoAbierto =
+			    CALCULATE(
+			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
+			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
+			    )
+			
+			VAR _Total =
+			    [Backlog] + 0
+			
+			VAR _Viejos =
+			    [Backlog Mas De 30 Dias] + 0
+			
+			VAR _Etiqueta =
+			    "Con " & LOWER( _TramoAbierto )
+			
+			VAR _Valor =
+			    FORMAT( _Viejos, _FormatoEntero, _Locale )
+			
+			VAR _Nota =
+			    IF(
+			        _Total = 0
+			        , "sin backlog al corte"
+			        , FORMAT( DIVIDE( _Viejos, _Total ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & " del backlog al corte"
+			    )
+			
+			VAR _Tramos =
+			    ADDCOLUMNS( ALL( TramoAntiguedad ), "@Cantidad", [Backlog Por Antiguedad] + 0 )
+			
+			// Cada segmento mide su parte del total sobre 240 px; lo más viejo va en el color principal.
+			VAR _Segmentos =
+			    CONCATENATEX(
+			        _Tramos
+			        , "<span style='display:block;height:10px;width:"
+			            & FORMAT( DIVIDE( [@Cantidad], _Total ) * 240, "0.0", "en-US" ) & "px;background:"
+			            & SWITCH(
+			                TramoAntiguedad[Orden]
+			                , 1, [CO Filtro Borde] & ";opacity:0.25"
+			            , 2, [CO Filtro Borde] & ";opacity:0.55"
+			            , 3, [CO Filtro Borde] & ";opacity:1"
+			            , 4, [CO Principal] & ";opacity:1"
+			            )
+			            & "'></span>"
+			        , ""
+			        , TramoAntiguedad[Orden], ASC
+			    )
+			
+			VAR _Barra =
+			    IF(
+			        _Total = 0
+			        , ""
+			        , "<div style='position:absolute;right:24px;bottom:24px;display:flex;width:240px;height:10px;"
+			            & "border-radius:5px;overflow:hidden'>" & _Segmentos & "</div>"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & _Etiqueta & [HTML Insignia D4 Corte] & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & _Barra
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Backlog
+		lineageTag: c9a486cf-0baa-53fd-a797-57a3800034ab
+
+	/// Propósito : tarjeta del backlog más alto del registro y el día en que se alcanzó.
+	measure 'HTML Tarjeta Pico Backlog' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Pico =
+			    [Pico Backlog]
+			
+			VAR _Etiqueta =
+			    "Pico del registro"
+			
+			VAR _Valor =
+			    IF( ISBLANK( _Pico ), "s/d", FORMAT( _Pico, _FormatoEntero, _Locale ) )
+			
+			VAR _Nota =
+			    IF( ISBLANK( _Pico ), "sin abiertos con los filtros de la página", "abiertos el " & FORMAT( [Fecha Pico Backlog], _FormatoFecha, _Locale ) )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
+			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
+			        & _Etiqueta & "" & "</div>"
+			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
+			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & ""
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Tarjetas Backlog
+		lineageTag: 2b767c50-79c7-5c0e-b3fc-db1074c8b77c
+
+	/// Propósito : puesto del grupo de la fila entre los 10 con más backlog a la fecha de corte; vacío fuera del top.
+	measure 'Orden Grupo Backlog' =
+			VAR _Grupo =
+			    SELECTEDVALUE( Grupo[NombreGrupo] )
+			
+			VAR _PorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ) )
+			        , "@Backlog", [Backlog]
+			        , "@Viejos", [Backlog Mas De 30 Dias] + 0
+			    )
+			
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _PorGrupo, [@Backlog] > 0 )
+			        , [@Backlog], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _Mio =
+			    MAXX( FILTER( _Top, Grupo[NombreGrupo] = _Grupo ), [@Backlog] )
+			
+			VAR _Orden =
+			    IF(
+			        NOT ISBLANK( _Mio )
+			        , COUNTROWS(
+			            FILTER( _Top, [@Backlog] > _Mio || ( [@Backlog] = _Mio && Grupo[NombreGrupo] < _Grupo ) )
+			        ) + 1
+			    )
+			
+			RETURN _Orden
+		formatString: 0
+		displayFolder: Grupos Backlog
+		lineageTag: 28c54a51-5eef-5527-b92a-62128a46ba20
+
+	/// Propósito : backlog a la fecha de corte del grupo y el tramo de antigüedad de la fila, con 0 si no tiene; vacío fuera del top.
+	measure 'Backlog Grupo Tramo' =
+			VAR _Cantidad =
+			    IF( NOT ISBLANK( [Orden Grupo Backlog] ), [Backlog Por Antiguedad] + 0 )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Grupos Backlog
+		lineageTag: 5cfde545-20dd-593d-bcc6-12392ea52c73
+
+	/// Propósito : backlog a la fecha de corte del grupo de la fila, en todos los tramos; vacío fuera del top.
+	measure 'Backlog Grupo Total' =
+			VAR _Cantidad =
+			    IF( NOT ISBLANK( [Orden Grupo Backlog] ), [Backlog] )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Grupos Backlog
+		lineageTag: 4b7ce0a3-5d80-5189-884e-d76c6fd4b396
+
+	/// Propósito : colores del modo para el spec de las barras por grupo, separados por punto y coma; vacío fuera del top.
+	measure 'LA Colores Grupos Backlog' =
+			VAR _Texto =
+			    IF( NOT ISBLANK( [Backlog Grupo Tramo] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
+			
+			RETURN _Texto
+		displayFolder: Grupos Backlog
+		lineageTag: e8472e2c-678a-504f-a879-379433447e1c
+
+	/// Propósito : fondo y cabecera de las barras por grupo: qué es, insignia D4, qué dice el dato y los tramos.
+	measure 'HTML Panel Grupos Backlog' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoEntero =
+			    [PA Formato Entero]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _TextoCorte =
+			    FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
+			
+			VAR _TramoAbierto =
+			    CALCULATE(
+			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
+			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
+			    )
+			
+			VAR _PorGrupo =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ) )
+			        , "@Backlog", [Backlog]
+			        , "@Viejos", [Backlog Mas De 30 Dias] + 0
+			    )
+			
+			VAR _Top =
+			    TOPN(
+			        10
+			        , FILTER( _PorGrupo, [@Backlog] > 0 )
+			        , [@Backlog], DESC
+			        , Grupo[NombreGrupo], ASC
+			    )
+			
+			VAR _MasViejo =
+			    TOPN( 1, _Top, [@Viejos], DESC, [@Backlog], DESC, Grupo[NombreGrupo], ASC )
+			
+			VAR _TotalViejos =
+			    [Backlog Mas De 30 Dias] + 0
+			
+			VAR _Dice =
+			    SWITCH(
+			        TRUE()
+			        , ISEMPTY( _Top ), "Sin incidentes abiertos al " & _TextoCorte
+			        , _TotalViejos = 0, "Ningún incidente lleva " & LOWER( _TramoAbierto )
+			        , MAXX(
+			            _MasViejo
+			            , SWITCH(
+			                TRUE()
+			                , _TotalViejos = 1, Grupo[NombreGrupo] & " tiene el único incidente con " & LOWER( _TramoAbierto )
+			                , [@Viejos] = _TotalViejos
+			                    , Grupo[NombreGrupo] & " concentra los " & FORMAT( _TotalViejos, _FormatoEntero, _Locale )
+			                        & " incidentes con " & LOWER( _TramoAbierto )
+			                , Grupo[NombreGrupo] & " concentra " & FORMAT( [@Viejos], _FormatoEntero, _Locale ) & " de los "
+			                    & FORMAT( _TotalViejos, _FormatoEntero, _Locale ) & " incidentes con " & LOWER( _TramoAbierto )
+			            )
+			        )
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.25'/></svg>0 a 1 días</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.55'/></svg>2 a 7 días</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='1'/></svg>8 a 30 días</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Principal] & "' fill-opacity='1'/></svg>Más de 30 días</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1800px;height:384px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Backlog por grupo al " & _TextoCorte & ", partido por días desde la apertura: los 10 grupos con más incidentes (K5, K6)" & [HTML Insignia D4 Corte Larga] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Grupos Backlog
+		lineageTag: afb38670-645f-53d8-a6ce-47229770560a
+
+	/// Propósito : titular de Backlog con las dos cifras resaltadas, y su contexto.
+	measure 'HTML Titular Backlog' =
+			VAR _ColorTexto =
+			    [CO Cabecera Texto]
+			
+			VAR _ColorSuave =
+			    [CO Cabecera Suave]
+			
+			VAR _Titular =
+			    [LA Titular Backlog]
+			
+			VAR _AperturaResalte =
+			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			
+			// Las cifras resaltadas son el backlog y los abiertos del tramo más viejo, como en el prototipo.
+			// Las anclas sirven en singular y en plural: «queda 1 incidente abierto; 1 lleva» o «quedan 30 incidentes abiertos; 18 llevan».
+			VAR _AnclaQueda =
+			    SEARCH( " queda", _Titular, 1, 0 )
+			
+			VAR _InicioBacklog =
+			    SEARCH( " ", _Titular, _AnclaQueda + 1, 0 ) + 1
+			
+			VAR _FinBacklog =
+			    SEARCH( " incidente", _Titular, 1, 0 )
+			
+			VAR _InicioViejos =
+			    SEARCH( "; ", _Titular, 1, 0 ) + 2
+			
+			VAR _FinViejos =
+			    SEARCH( " lleva", _Titular, 1, 0 )
+			
+			VAR _Lead =
+			    IF(
+			        _AnclaQueda > 0 && _FinBacklog > _InicioBacklog && _InicioViejos > 2 && _FinViejos > _InicioViejos
+			        , LEFT( _Titular, _InicioBacklog - 1 )
+			            & _AperturaResalte & MID( _Titular, _InicioBacklog, _FinBacklog - _InicioBacklog ) & "</b>"
+			            & MID( _Titular, _FinBacklog, _InicioViejos - _FinBacklog )
+			            & _AperturaResalte & MID( _Titular, _InicioViejos, _FinViejos - _InicioViejos ) & "</b>"
+			            & MID( _Titular, _FinViejos, 500 )
+			        , _Titular
+			    )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			        & _Lead & "</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+			        & "color:" & _ColorSuave & "'>" & [LA Contexto Backlog] & "</div></div>"
+			
+			RETURN _Html
+		displayFolder: Titular Backlog
+		lineageTag: 14ef18ce-6174-59e9-848c-6fd1ba035527
+
+	/// Propósito : panel «¿Cómo leer esta página?» de Backlog, con sus entradas numeradas y la nota de la fecha de corte.
+	measure 'HTML Ayuda Backlog' =
+			VAR _ColorPanelAlto =
+			    [CO Panel Alto]
+			
+			VAR _ColorBorde =
+			    [CO Borde]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorSobrePrincipal =
+			    [CO Sobre Principal]
+			
+			VAR _Entradas =
+			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Backlog a una fecha (K5)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes abiertos hasta el fin del día cuya resolución (o cierre, si no hay resolución) es posterior. Todos los incidentes terminan cerrados, por eso se reconstruye a cada fecha (H3). La banda marca el período D4. Pase el cursor por un día para ver su cifra y el máximo de su mes.</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tarjetas</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Cifras a la fecha de corte, que reemplaza al Período en esta página. La barra parte el backlog por antigüedad.</div></div></div>"
+			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
+			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
+			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Antigüedad (K6)</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Días desde la apertura hasta la fecha de corte, en tramos de 0 a 1, 2 a 7, 8 a 30 y más de 30. Lo más viejo va en el color principal; el resto, en grises. Pase el cursor por un grupo para ver sus tramos.</div></div></div>"
+			
+			VAR _Nota =
+			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
+			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Fecha de corte: esta página no filtra por Período. Si el corte cae fuera de marzo a mayo de 2016 aparece la insignia D4. La página no muestra cifras de SLA, por eso no lleva la insignia D1.</div>"
+			
+			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
+			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
+			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
+			        & "Los números coinciden con los marcadores sobre la página.</div>"
+			        & _Entradas
+			        & _Nota
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 6ef5aabf-d96e-501f-b4e5-02e87e63444f
 
 	column Columna1
 		dataType: string
