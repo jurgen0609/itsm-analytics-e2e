@@ -27,18 +27,28 @@ Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
 2. **La historia de Tiempo en espera cambia**: en D4 la espera (35,7 %) no supera al trabajo
    (37,0 %); solo pasa en el registro completo (38,6 % contra 34,0 %). Lo que sí se cumple en D4: cola
    y espera suman 62,2 % de las horas a resolución.
-3. **`extraer_prototipo` suma series** que el canvas sacó de gold con consultas de solo lectura:
+3. **Hecho (2026-12-01).** **`extraer_prototipo` suma series** que el canvas sacó de gold con consultas de solo lectura:
    % en SLA, abiertos, mediana, MTTR y reaperturas por semana de D4 (lunes a domingo, recortadas al
    período); abiertos, MTTR y reaperturas por mes; histograma de horas en tramos base 2 desde 15
    minutos; mediana y p90 por prioridad. Las minilíneas usan solo semanas completas (las de los
    bordes tienen 6 y 2 días). Todo cuadra: 23.350 resueltos, 15.462 en SLA, 24.437 abiertos, 234
-   reabiertos.
+   reabiertos. En `datos.json`: `porSemana`, `porMes` con abiertos, MTTR y reabiertos,
+   `histogramaHoras` por período, mediana y p90 en `slaPorPrioridad`, el reparto por antigüedad de
+   cada grupo en `backlogACorte.porGrupo`, `pctTrabajo` por prioridad y mediana y promedio por clase
+   en `espera.composicion`. `cuadreSeries` compara 20 sumas (semanas, meses D4, histogramas y
+   antigüedad por grupo) y `extraer_prototipo` sale con 1 si una no cuadra; las 20 cuadran y las
+   series son iguales a las del canvas.
 4. **Variación de las tarjetas**: último mes del período contra el anterior, rotulado ("mayo vs
    abril"); verde si mejora, rojo si empeora y gris si no es bueno ni malo (volumen).
-5. **`tokens.json` suma derivados** sin cambiar los existentes: `panelAlto` (oscuro #232A34),
+5. **Hecho (2026-12-01).** **`tokens.json` suma derivados** sin cambiar los existentes: `panelAlto` (oscuro #232A34),
    `reja`, `chip` y los tenues de `principal` y del gris; el gris de las series secundarias es
    `filtroBorde`. El radio pasa de 6 a 12 px. En oscuro, `bordePanel` transparente. Los pares nuevos
-   de texto se miden con `medir_contraste` antes de firmar el prototipo.
+   de texto se miden con `medir_contraste` antes de firmar el prototipo. Se sumó también
+   `sobrePrincipal` (texto sobre el botón, el contador y los marcadores). Los tenues van en
+   `#RRGGBBAA` y `medir_contraste` los mide compuestos sobre su fondo: 27 pares por modo, 54 en AA,
+   sin ajustar ningún derivado. El radio no cambia el chrome (SVG y `zonas.json` sin diferencias) ni
+   el tema de Power BI, que hoy deja los visuales sin fondo ni borde: el radio de 12 px y
+   `bordePanel` se aplican al fondo de cada visual en el paso 4.
 6. **El aviso D4 no se dibujó**: con el período por defecto no corresponde. Se muestra en el
    prototipo al salir del rango.
 7. **Chrome hecho (2026-12-01)** con layout-toolkit 1.4.0: riel de 72 px con un ícono por página,
@@ -46,6 +56,22 @@ Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
    etiqueta "Filtros", contador y "Limpiar". Tokens: `rielMarca` nuevo (la marca blanca al 10 % del
    canvas, hecha sólida) y `filtroBorde` claro pasa de #868F9C a #848D9A, única excepción a "sin
    cambiar los existentes": contra el lienzo daba 2,97 y el mínimo es 3.
+8. **Prototipo de 6 páginas hecho (2026-12-01), pendiente de firma**:
+   https://claude.ai/artifact/LBKxse9H3z6k5P1UNyn3Lz (versión 2). `prototipo.html` con los módulos
+   `prototipo/comun.js`, `paginas.js`, `paginas-detalle.js` y `principal.js` (ESLint con su
+   `eslint.config.mjs` de navegador). Sobre el chrome SVG va solo lo que pinta el BI, en las zonas de
+   `zonas.json`. Resumen y SLA siguen el canvas; Backlog, Flujo, Tiempo en espera y Calidad aplican la
+   tabla "Historia por página" con cifras de D4. Con "Todo el registro" las curvas pasan a la serie
+   mensual y aparece la insignia D4 (corta, "D4", en las tarjetas). Decisiones a validar en la firma:
+   - **Anatomía en horas promedio, no medianas**: la mediana por incidente es 0 h en espera y en
+     resuelto previo (la mayoría nunca espera); el promedio por clase suma el MTTR (24,6 + 34,3 +
+     33,1 + 0,8 = 92,7 h) y cuadra con la composición.
+   - **Backlog muestra todo el registro** con la banda de D4, porque la página filtra por fecha de
+     corte y no por período.
+   - **Sankey de las 10 rutas entre grupos con nombre** (sin "Otros grupos"); el rebote más
+     frecuente, Group 20 y Group 70 con 1.732 en las dos direcciones, va como anotación.
+   - **Calendario de lotes**: el borde marca los días con más reglas en aviso que la mediana por
+     lote (3), porque CA01, RE01 y RE02 avisan en casi todos.
 
 ## Lenguaje común
 

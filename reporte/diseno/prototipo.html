@@ -1,8 +1,10 @@
 <!doctype html>
 <!--
-Propósito : prototipo navegable del reporte, para validar wireframe, design system y cifras antes del PBIP.
-Entradas  : prototipo/datos.json (herramientas/extraer_prototipo.py), tokens.json y chrome/<modo>/ (SVG y zonas.json).
-Salidas   : las 6 páginas en un lienzo de 1920x1080 escalado a la ventana; ?modo=oscuro, #p1 a #p6 y ?captura=1.
+Propósito : prototipo navegable del reporte en el lenguaje firmado del rediseño, para validar diseño y cifras antes del PBIP.
+Entradas  : prototipo/datos.json (herramientas/extraer_prototipo.py), tokens.json, chrome/<modo>/ (SVG y zonas.json)
+            y los módulos prototipo/principal.js, paginas.js, paginas-detalle.js y comun.js.
+Salidas   : las 6 páginas en un lienzo de 1920x1080 escalado a la ventana; ?modo=oscuro, ?periodo=todo, ?ayuda=1,
+            ?tip=<clave>, ?captura=1 y #p1 a #p6.
 Ejecución : py -3.13 -m http.server 8765 -d reporte/diseno y abrir http://localhost:8765/prototipo.html.
 -->
 <html lang="es">
@@ -11,466 +13,150 @@ Ejecución : py -3.13 -m http.server 8765 -d reporte/diseno y abrir http://local
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototipo: Observatorio de servicio TI</title>
 <style>
-:root { --lienzo:#F3F4F6; --panel:#FFFFFF; --borde:#D5D9E0; --tinta:#1C2128; --tintaSuave:#59616E; --principal:#2952B8;
-  --serieSecundaria:#7088C8; --bien:#1C7355; --aviso:#946000; --falla:#B83A28; --cabecera:#1C2128; --cabeceraTexto:#FFFFFF;
-  --cabeceraSuave:#A9BCEB; --filtroCaja:#FFFFFF; --filtroBorde:#848D9A; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { background: #2A2F36; font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinta); overflow: hidden; }
-.barra { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 16px; background: #15181D; color: #E8ECF1; font-size: 14px; }
-.barra b { margin-right: 12px; font-weight: 600; }
-.barra button { font: inherit; color: inherit; background: transparent; border: 1px solid #3A414B; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
-.barra button[aria-current="page"] { background: #E8ECF1; color: #15181D; }
-.barra .nota { margin-left: auto; color: #9AA3B0; font-size: 13px; }
-body.captura .barra { display: none; }
-.marco { position: absolute; left: 0; top: 44px; right: 0; bottom: 0; display: flex; align-items: flex-start; justify-content: center; }
-body.captura .marco { top: 0; }
-.lienzo { position: relative; width: 1920px; height: 1080px; transform-origin: top left; flex: none; overflow: hidden; background: var(--lienzo); }
+body.captura { background: var(--lienzo); }
+button, select { font: inherit; color: inherit; }
+.lienzo { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; overflow: hidden; background: var(--lienzo); }
 .fondo { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 .abs { position: absolute; }
+.suave { color: var(--tintaSuave); }
+.fuerte { font-weight: 600; }
+.error-carga { padding: 40px; font-size: 20px; color: var(--tinta); }
+
+/* Chrome que pinta el BI */
+.navegacion { border-radius: 12px; }
+.navegacion:hover { background: rgba(255, 255, 255, 0.08); }
+.navegacion:focus-visible { outline: 2px solid var(--cabeceraSuave); outline-offset: 2px; }
 .titular { color: var(--cabeceraTexto); display: flex; flex-direction: column; justify-content: center; }
-.titular .lead { font-size: 18px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titular .lead { font-size: 18px; font-weight: 600; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .titular .lead b { color: var(--cabeceraSuave); font-weight: 700; }
-.titular .ctx { font-size: 13px; color: var(--cabeceraSuave); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.interruptor { display: flex; border: 1px solid var(--cabeceraSuave); border-radius: 18px; overflow: hidden; }
-.interruptor button { flex: 1; font: 600 13px "Segoe UI", sans-serif; border: 0; background: transparent; color: var(--cabeceraTexto); cursor: pointer; }
-.interruptor button[aria-pressed="true"] { background: var(--cabeceraSuave); color: var(--cabecera); }
-.boton-ayuda { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 18px; background: var(--principal); color: var(--cabeceraTexto);
-  font: 600 14px "Segoe UI", sans-serif; border: 0; cursor: pointer; }
-body.oscuro .boton-ayuda { color: var(--cabecera); }
-.slicer { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--tinta); padding: 0 6px; }
-.slicer select { font: 13px "Segoe UI", sans-serif; color: var(--tinta); background: var(--filtroCaja); border: 0; width: 100%; cursor: pointer; }
-.slicer .valor::after { content: ""; display: inline-block; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid var(--tintaSuave); vertical-align: -1px; }
-.pie-derecho { font-size: 12px; color: var(--tintaSuave); text-align: right; }
-.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; }
-.panel h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--tinta); }
-.panel .sub { font-size: 13px; color: var(--tintaSuave); margin-top: 2px; }
-.panel .cuerpo { position: relative; flex: 1; margin-top: 10px; min-height: 0; }
-.panel .cuerpo > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.kpi { background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
-.kpi .et { font-size: 13px; font-weight: 600; color: var(--tintaSuave); }
-.kpi .va { font-size: 40px; font-weight: 700; color: var(--tinta); line-height: 1; font-variant-numeric: tabular-nums; }
-.kpi .ay { font-size: 13px; color: var(--tintaSuave); line-height: 1.3; }
-.aviso { border-left: 4px solid var(--aviso); padding: 8px 12px; font-size: 14px; line-height: 1.4; color: var(--tinta); margin-bottom: 12px; }
-.aviso b { display: block; margin-bottom: 2px; }
-table.reglas { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.reglas th { text-align: left; color: var(--tintaSuave); font-weight: 600; border-bottom: 1px solid var(--tinta); padding: 6px 8px; }
-table.reglas td { border-bottom: 1px solid var(--borde); padding: 6px 8px; color: var(--tinta); white-space: nowrap; }
-table.reglas td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.marca { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
-.ayuda-capa { position: absolute; inset: 156px 0 36px 0; background: color-mix(in srgb, var(--lienzo) 70%, transparent); display: flex; justify-content: flex-end; padding: 12px 24px; }
-.ayuda-capa .hoja { width: 720px; background: var(--panel); border: 1px solid var(--borde); border-radius: 6px; padding: 20px 24px; overflow: auto; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-.ayuda-capa h3 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
-.ayuda-capa h3 button { font: 600 13px "Segoe UI", sans-serif; background: transparent; border: 1px solid var(--borde); color: var(--tinta); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
-.ayuda-capa dt { font-weight: 700; font-size: 14px; margin-top: 12px; }
-.ayuda-capa dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--tintaSuave); }
-svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+.titular .ctx { font-size: 13px; line-height: 18px; margin-top: 4px; color: var(--cabeceraSuave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.interruptor { border-radius: 22px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); }
+.interruptor .perilla { position: absolute; top: 3px; width: 40px; height: 36px; border-radius: 18px; background: var(--cabeceraSuave); transition: left 0.2s ease; }
+.interruptor button { position: absolute; top: 0; width: 44px; height: 42px; border: 0; padding: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--cabeceraSuave); }
+.interruptor button[data-modo="claro"] { left: 0; }
+.interruptor button[data-modo="oscuro"] { left: 42px; }
+.interruptor button.activo { color: var(--cabecera); }
+.boton-ayuda { width: 100%; height: 100%; border-radius: 22px; border: 0; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 600; background: var(--principal); color: var(--sobrePrincipal); }
+.valor-filtro { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 14px 0 0; font-size: 13px; font-weight: 600; color: var(--tinta); }
+.valor-filtro svg { color: var(--tintaSuave); flex: none; }
+.chip-activo { border-radius: 20px; border: 1.5px solid var(--principal); background: linear-gradient(var(--principalTenue), var(--principalTenue)), var(--lienzo); display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; font-size: 13px; color: var(--tinta); }
+.chip-activo .chip-etiqueta { font-size: 12px; color: var(--tintaSuave); flex: none; }
+.chip-activo select { flex: 1; min-width: 0; border: 0; background: transparent; font-weight: 600; font-size: 13px; color: var(--tinta); cursor: pointer; }
+.chip-activo select option { background: var(--panel); color: var(--tinta); }
+.chip-activo .valor { flex: 1; font-weight: 600; }
+.chip-activo svg { color: var(--tintaSuave); }
+.contador { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; color: var(--tintaSuave); white-space: nowrap; }
+.contador-numero { min-width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--principal); color: var(--sobrePrincipal); }
+.limpiar { width: 100%; height: 100%; border-radius: 20px; border: 0; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--principal); }
+.limpiar:disabled { color: var(--tintaSuave); cursor: default; }
+.pie-derecho { display: flex; align-items: center; justify-content: flex-end; font-size: 12px; color: var(--tintaSuave); }
+
+/* Paneles del bento */
+.panel { border-radius: 12px; background: var(--panel); border: 1px solid var(--bordePanel); }
+.panel > * { position: absolute; }
+.panel .capa { left: 0; top: 0; overflow: visible; }
+.que { left: 24px; top: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--tintaSuave); white-space: nowrap; }
+.dice { left: 24px; right: 24px; top: 52px; margin: 0; font-weight: 600; color: var(--tinta); }
+.dice.grande { font-size: 22px; line-height: 30px; }
+.dice.mediano { font-size: 19px; line-height: 26px; }
+.leyenda { right: 24px; top: 16px; display: flex; gap: 8px; }
+.chip-leyenda { height: 28px; border-radius: 14px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; background: var(--chip); color: var(--tintaSuave); white-space: nowrap; }
+.insignia { font-size: 12px; font-weight: 600; line-height: 18px; padding: 0 7px; border-radius: 9px; border: 1px solid var(--aviso); color: var(--aviso); white-space: nowrap; }
+.enlace-panel { right: 16px; top: 10px; height: 36px; padding: 0 8px; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--principal); }
+.eje { position: absolute; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; color: var(--tintaSuave); white-space: nowrap; }
+.eje.fuerte { font-size: 13px; font-weight: 600; }
+.eje.oscuro { font-size: 14px; color: var(--tinta); }
+.eje.principal { font-size: 13px; font-weight: 700; color: var(--principal); }
+.eje.chico { font-size: 11px; }
+.anotacion { position: absolute; line-height: 18px; white-space: nowrap; }
+.anotacion-cifra { font-size: 15px; font-weight: 700; }
+.anotacion-texto { font-size: 12px; color: var(--tintaSuave); }
+.pastilla { position: absolute; height: 26px; padding: 0 10px; border-radius: 13px; display: flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; background: var(--panel); color: var(--tintaSuave); box-shadow: 0 0 0 1px var(--reja); }
+.pastilla b { font-size: 14px; color: var(--principal); }
+.zona-tip { position: absolute; border: 0; padding: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.zona-tip:hover, .zona-tip:focus-visible { background: var(--principalTenue); outline: none; }
+.punto-curva { position: absolute; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.punto-curva span { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--principal); border: 2px solid var(--panel); }
+.punto-curva:hover span, .punto-curva:focus-visible span { width: 16px; height: 16px; }
+.punto-pico { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--filtroBorde); border: 2px solid var(--panel); }
+.fila-barra { position: absolute; left: 24px; right: 24px; height: 32px; display: flex; align-items: center; gap: 0; font-size: 14px; color: var(--tinta); white-space: nowrap; }
+.fila-barra .fila-nombre { width: 110px; flex: none; }
+.fila-barra .barra { display: block; height: 20px; border-radius: 4px; flex: none; }
+.fila-barra b { margin-left: 10px; font-variant-numeric: tabular-nums; }
+.fila-barra .suave { margin-left: 6px; font-size: 12px; }
+.barra-partida { display: flex; height: 16px; border-radius: 4px; overflow: hidden; flex: none; }
+.barra-partida span { display: block; height: 100%; }
+.tarjeta-barra { position: absolute; right: 20px; top: 26px; width: 240px; height: 14px; }
+.celda { position: absolute; height: 34px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.celda.chica { font-size: 11px; }
+.cinta { cursor: pointer; }
+.cinta:hover { filter: brightness(0.92); }
+.cifra-segmento { position: absolute; font-size: 20px; font-weight: 700; line-height: 26px; color: var(--tinta); white-space: nowrap; }
+
+/* Tarjetas */
+.kpi { border-radius: 12px; padding: 16px 20px; background: var(--panel); border: 1px solid var(--bordePanel); overflow: hidden; }
+.kpi-etiqueta { display: flex; align-items: center; gap: 8px; height: 20px; font-size: 13px; font-weight: 600; color: var(--tintaSuave); }
+.kpi-valor { margin-top: 6px; font-size: 40px; font-weight: 700; line-height: 46px; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.kpi-unidad { margin-left: 4px; font-size: 20px; font-weight: 600; color: var(--tintaSuave); }
+.kpi-variacion { margin-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; }
+.kpi-variacion > span:first-child { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+.kpi-nota { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--tintaSuave); }
+.minilinea { position: absolute; right: 20px; bottom: 16px; overflow: visible; }
+.anillo { position: absolute; right: 20px; top: 16px; }
+.historia { border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 18px; text-decoration: none; background: var(--panel); border: 1px solid var(--bordePanel); color: var(--tinta); }
+.historia:hover { box-shadow: 0 0 0 2px var(--principalTenue); }
+.historia-icono { flex: none; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--principalTenue); color: var(--principal); }
+.historia-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 18px; }
+.historia-texto .fuerte { font-size: 12px; }
+.historia-cifra { font-size: 22px; font-weight: 700; line-height: 28px; }
+.historia-flecha { flex: none; color: var(--tintaSuave); }
+
+/* Calidad de datos */
+.mosaico { position: absolute; border-radius: 10px; padding: 10px 12px; background: var(--chip); display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--tinta); }
+.mosaico-fila { display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+.mosaico-fila b { font-size: 14px; }
+.mosaico-severidad { font-size: 11px; font-weight: 600; color: var(--tintaSuave); }
+.mosaico-nombre { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tintaSuave); }
+.mosaico-estado { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.marca { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.marca.grande { width: 14px; height: 14px; }
+.lote-estado { left: 24px; right: 24px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.lote-estado b { font-size: 20px; line-height: 26px; display: flex; align-items: center; gap: 8px; }
+.fila-cifra { left: 24px; right: 24px; height: 34px; display: flex; align-items: center; gap: 10px; font-size: 13px; border-top: 1px solid var(--reja); }
+.fila-cifra span { flex: 1; color: var(--tinta); }
+.fila-cifra b { font-variant-numeric: tabular-nums; }
+.nota-panel { left: 24px; right: 24px; font-size: 12px; line-height: 18px; padding: 8px 12px; border-radius: 10px; background: var(--chip); color: var(--tintaSuave); }
+.dia-lote { position: absolute; border: 0; padding: 0; border-radius: 5px; cursor: pointer; }
+.dia-lote:hover, .dia-lote:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+
+/* Ayuda y tooltip */
+.marcador { position: absolute; z-index: 10; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--principal); color: var(--sobrePrincipal); box-shadow: 0 0 0 3px var(--lienzo); }
+.ayuda { position: absolute; z-index: 20; padding: 28px 28px 24px; overflow: auto; background: var(--panelAlto); border-left: 1px solid var(--borde); box-shadow: -12px 0 32px rgba(0, 0, 0, 0.16); }
+.ayuda-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.ayuda-cabecera h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--tinta); }
+.ayuda-cabecera button { width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--tintaSuave); }
+.ayuda > .ayuda-texto { margin: 8px 0 20px; }
+.ayuda-entrada { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--borde); }
+.marcador-lista { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--principal); color: var(--sobrePrincipal); }
+.ayuda-titulo { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--tinta); }
+.ayuda-texto { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--tintaSuave); }
+.ayuda-nota { margin-top: 8px; padding: 12px 14px; border-radius: 10px; font-size: 12px; line-height: 18px; background: var(--chip); color: var(--tintaSuave); }
+.tip { position: absolute; z-index: 30; width: 280px; padding: 14px 16px; border-radius: 12px; background: var(--panelAlto); border: 1px solid var(--borde); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); pointer-events: none; }
+.tip-encabezado { font-size: 12px; color: var(--tintaSuave); }
+.tip-cifra { margin-top: 2px; font-size: 22px; font-weight: 700; line-height: 28px; color: var(--tinta); }
+.tip-cifra span { font-size: 13px; font-weight: 600; color: var(--tintaSuave); }
+.tip-barra { margin: 10px 0 6px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--grisTenue); }
+.tip-barra span { display: block; height: 100%; background: var(--principal); }
+.tip-fila { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--tintaSuave); }
+.tip-fila b { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.tip-nota { margin-top: 8px; font-size: 11px; line-height: 16px; color: var(--tintaSuave); }
 </style>
 </head>
 <body>
-<nav class="barra" aria-label="Páginas del reporte">
-  <b>Prototipo</b>
-  <span id="navegacion"></span>
-  <span class="nota" id="nota-barra"></span>
-</nav>
-<div class="marco"><div class="lienzo" id="lienzo"></div></div>
-
-<script>
-{
-const PAGINAS = [
-  { id: "p1", nombre: "Resumen" }, { id: "p2", nombre: "SLA y resolución" }, { id: "p3", nombre: "Backlog" },
-  { id: "p4", nombre: "Flujo" }, { id: "p5", nombre: "Tiempo en espera" }, { id: "p6", nombre: "Calidad de datos" }
-];
-const ROLES_COLOR = ["lienzo", "panel", "borde", "tinta", "tintaSuave", "principal", "serieSecundaria", "bien", "aviso",
-  "falla", "cabecera", "cabeceraTexto", "cabeceraSuave", "filtroCaja", "filtroBorde"];
-const MARGEN = 24, CANALETA = 12, ANCHO_COLUMNA = 145, Y_CONTENIDO = 168, Y_FIN = 1044;
-const ID_INTERRUPTOR = { ancho: 136, separacion: 16 };
-const TEXTO_PERIODO = { representativo: "Marzo a mayo de 2016", todo: "Todo el registro" };
-const parametros = new URLSearchParams(location.search);
-const estado = { modo: parametros.get("modo") === "oscuro" ? "oscuro" : "claro", periodo: "representativo", pagina: "p1", ayuda: false };
-let datos, tokens, zonas;
-
-const numero = (valor, decimales = 0) => valor == null ? "s/d" :
-  valor.toLocaleString("de-DE", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
-const porcentaje = (valor, decimales = 1) => valor == null ? "s/d" : `${numero(valor * 100, decimales)} %`;
-const escapar = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const color = (rol) => tokens.color[estado.modo][rol].$value;
-const columna = (inicio, ancho) => ({ x: MARGEN + inicio * (ANCHO_COLUMNA + CANALETA), w: ancho * ANCHO_COLUMNA + (ancho - 1) * CANALETA });
-const mesCorto = (anioMes) => { const [a, m] = anioMes.split("-"); return `${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+m - 1]} ${a.slice(2)}`; };
-const fechaLarga = (iso) => { const [a, m, d] = iso.slice(0, 10).split("-"); return `${d}/${m}/${a}`; };
-const periodoActual = () => datos.periodos[estado.periodo];
-
-// Piezas comunes del lienzo
-
-function caja(x, y, w, h, clase, html) {
-  return `<div class="abs ${clase}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`;
-}
-function panel(x, y, w, h, titulo, sub, cuerpoId, extra = "") {
-  return caja(x, y, w, h, "panel", `<h3>${escapar(titulo)}</h3>${sub ? `<div class="sub">${escapar(sub)}</div>` : ""}${extra}<div class="cuerpo" id="${cuerpoId}"></div>`);
-}
-function tarjeta(x, y, w, h, etiqueta, valor, ayuda) {
-  return caja(x, y, w, h, "kpi", `<div class="et">${escapar(etiqueta)}</div><div class="va">${escapar(valor)}</div><div class="ay">${escapar(ayuda)}</div>`);
-}
-
-// Gráficos: dibujan en el SVG del cuerpo de un panel, con el tamaño real del cuerpo
-
-function medir(id) { const el = document.getElementById(id); return { el, W: el.clientWidth, H: el.clientHeight }; }
-function texto(x, y, contenido, opciones = {}) {
-  const { ancla = "start", tam = 13, rol = "tintaSuave", peso = 400 } = opciones;
-  return `<text x="${x}" y="${y}" text-anchor="${ancla}" font-size="${tam}" font-weight="${peso}" fill="${color(rol)}">${escapar(contenido)}</text>`;
-}
-
-function barrasHorizontales(id, filas, opciones = {}) {
-  const { el, W, H } = medir(id);
-  const { formato = (v) => numero(v), anchoEtiqueta = 150, rolBarra = "principal", maximo } = opciones;
-  const alto = Math.min(56, H / filas.length), maxV = maximo ?? Math.max(...filas.map((f) => f.valor), 1);
-  const anchoUtil = W - anchoEtiqueta - 70;
-  el.innerHTML = `<svg>${filas.map((f, i) => {
-    const y = i * alto, w = Math.max(1, (f.valor / maxV) * anchoUtil);
-    return texto(anchoEtiqueta - 10, y + alto / 2 + 5, f.etiqueta, { ancla: "end", rol: "tinta" }) +
-      `<rect x="${anchoEtiqueta}" y="${y + alto * 0.18}" width="${w}" height="${alto * 0.64}" rx="2" fill="${color(f.rol ?? rolBarra)}"/>` +
-      texto(anchoEtiqueta + w + 8, y + alto / 2 + 5, formato(f.valor), { rol: "tinta", peso: 600 });
-  }).join("")}</svg>`;
-}
-
-function lineaYColumnas(id, puntos) {
-  const { el, W, H } = medir(id);
-  const m = { izq: 52, der: 56, sup: 24, inf: 34 }, ancho = W - m.izq - m.der, alto = H - m.sup - m.inf;
-  const paso = ancho / puntos.length, maxVol = Math.max(...puntos.map((p) => p.resueltos));
-  const yPct = (v) => m.sup + alto * (1 - v), yVol = (v) => m.sup + alto * (1 - v / maxVol);
-  let svg = [0, 0.25, 0.5, 0.75, 1].map((t) => `<line x1="${m.izq}" x2="${W - m.der}" y1="${yPct(t)}" y2="${yPct(t)}" stroke="${color("borde")}"/>` +
-    texto(m.izq - 8, yPct(t) + 4, `${t * 100} %`, { ancla: "end" })).join("");
-  puntos.forEach((p, i) => {
-    const x = m.izq + i * paso + paso * 0.2;
-    svg += `<rect x="${x}" y="${yVol(p.resueltos)}" width="${paso * 0.6}" height="${m.sup + alto - yVol(p.resueltos)}" fill="${color("serieSecundaria")}" opacity="0.45"/>`;
-    svg += texto(m.izq + i * paso + paso / 2, H - 10, mesCorto(p.mes), { ancla: "middle" });
-  });
-  const linea = puntos.map((p, i) => `${m.izq + i * paso + paso / 2},${yPct(p.pctSla)}`).join(" ");
-  svg += `<polyline points="${linea}" fill="none" stroke="${color("principal")}" stroke-width="3"/>`;
-  puntos.forEach((p, i) => {
-    const x = m.izq + i * paso + paso / 2;
-    svg += `<circle cx="${x}" cy="${yPct(p.pctSla)}" r="5" fill="${color("principal")}"/>`;
-    svg += texto(x, yPct(p.pctSla) - 12, porcentaje(p.pctSla), { ancla: "middle", rol: "tinta", peso: 600 });
-  });
-  el.innerHTML = `<svg>${svg}</svg>`;
-}
-
-function lineas(id, puntos, series) {
-  const { el, W, H } = medir(id);
-  const m = { izq: 56, der: 70, sup: 16, inf: 34 }, ancho = W - m.izq - m.der, alto = H - m.sup - m.inf;
-  const maxV = Math.max(...puntos.flatMap((p) => series.map((s) => p[s.campo] ?? 0)));
-  const paso = puntos.length > 1 ? ancho / (puntos.length - 1) : 0;
-  const x = (i) => m.izq + (puntos.length > 1 ? i * paso : ancho / 2), y = (v) => m.sup + alto * (1 - v / maxV);
-  let svg = [0, 0.5, 1].map((t) => `<line x1="${m.izq}" x2="${W - m.der}" y1="${y(maxV * t)}" y2="${y(maxV * t)}" stroke="${color("borde")}"/>` +
-    texto(m.izq - 8, y(maxV * t) + 4, `${numero(maxV * t)} h`, { ancla: "end" })).join("");
-  puntos.forEach((p, i) => { if (puntos.length < 8 || i % 2 === 0) svg += texto(x(i), H - 10, mesCorto(p.mes), { ancla: "middle" }); });
-  series.forEach((s) => {
-    svg += `<polyline points="${puntos.map((p, i) => `${x(i)},${y(p[s.campo])}`).join(" ")}" fill="none" stroke="${color(s.rol)}" stroke-width="${s.grosor}"/>`;
-    puntos.forEach((p, i) => { svg += `<circle cx="${x(i)}" cy="${y(p[s.campo])}" r="4" fill="${color(s.rol)}"/>`; });
-    const ultimo = puntos[puntos.length - 1];
-    svg += texto(x(puntos.length - 1) + 10, y(ultimo[s.campo]) + 4, `${s.nombre} ${numero(ultimo[s.campo], 1)} h`, { rol: "tinta", peso: 600 });
-  });
-  el.innerHTML = `<svg>${svg}</svg>`;
-}
-
-function columnas(id, filas, opciones = {}) {
-  const { el, W, H } = medir(id);
-  const { rol = "principal", formato = (v) => numero(v) } = opciones;
-  const m = { sup: 24, inf: 40 }, paso = W / filas.length, maxV = Math.max(...filas.map((f) => f.valor), 1);
-  el.innerHTML = `<svg>${filas.map((f, i) => {
-    const h = (H - m.sup - m.inf) * f.valor / maxV, x = i * paso + paso * 0.15, y = H - m.inf - h;
-    return `<rect x="${x}" y="${y}" width="${paso * 0.7}" height="${h}" rx="2" fill="${color(f.rol ?? rol)}"/>` +
-      texto(x + paso * 0.35, y - 6, formato(f.valor), { ancla: "middle", rol: "tinta", peso: 600 }) +
-      texto(x + paso * 0.35, H - 20, f.etiqueta, { ancla: "middle", tam: 12 });
-  }).join("")}</svg>`;
-}
-
-function area(id, serie, fechaCorte) {
-  const { el, W, H } = medir(id);
-  const m = { izq: 56, der: 16, sup: 16, inf: 30 }, ancho = W - m.izq - m.der, alto = H - m.sup - m.inf;
-  const maxV = Math.max(...serie.map((p) => p.backlog));
-  const x = (i) => m.izq + ancho * i / (serie.length - 1), y = (v) => m.sup + alto * (1 - v / maxV);
-  let svg = [0, 0.5, 1].map((t) => `<line x1="${m.izq}" x2="${W - m.der}" y1="${y(maxV * t)}" y2="${y(maxV * t)}" stroke="${color("borde")}"/>` +
-    texto(m.izq - 8, y(maxV * t) + 4, numero(maxV * t), { ancla: "end" })).join("");
-  const puntos = serie.map((p, i) => `${x(i)},${y(p.backlog)}`).join(" ");
-  svg += `<polygon points="${m.izq},${m.sup + alto} ${puntos} ${x(serie.length - 1)},${m.sup + alto}" fill="${color("principal")}" opacity="0.22"/>`;
-  svg += `<polyline points="${puntos}" fill="none" stroke="${color("principal")}" stroke-width="2"/>`;
-  serie.forEach((p, i) => { if (p.fecha.endsWith("-01")) svg += texto(x(i), H - 8, mesCorto(p.fecha.slice(0, 7)), { ancla: "middle", tam: 12 }); });
-  const iCorte = serie.findIndex((p) => p.fecha === fechaCorte);
-  if (iCorte >= 0) {
-    const p = serie[iCorte];
-    svg += `<line x1="${x(iCorte)}" x2="${x(iCorte)}" y1="${m.sup}" y2="${m.sup + alto}" stroke="${color("tinta")}" stroke-dasharray="4 4"/>`;
-    svg += `<circle cx="${x(iCorte)}" cy="${y(p.backlog)}" r="5" fill="${color("tinta")}"/>`;
-    svg += texto(x(iCorte) + 10, y(p.backlog) - 10, `Corte ${fechaLarga(p.fecha)}: ${numero(p.backlog)}`, { rol: "tinta", peso: 700, tam: 14 });
-  }
-  el.innerHTML = `<svg>${svg}</svg>`;
-}
-
-function mapaCalor(id, filasEje, columnasEje, valor, opciones = {}) {
-  const { el, W, H } = medir(id);
-  const { izq = 120, sup = 30, formato = (v) => numero(v), rol = "principal" } = opciones;
-  const anchoCelda = (W - izq) / columnasEje.length, altoCelda = Math.min(72, (H - sup) / filasEje.length);
-  const valores = filasEje.flatMap((f) => columnasEje.map((c) => valor(f, c) ?? 0));
-  const maxV = Math.max(...valores, 1);
-  let svg = columnasEje.map((c, j) => texto(izq + j * anchoCelda + anchoCelda / 2, sup - 10, c, { ancla: "middle", tam: 12, rol: "tinta" })).join("");
-  filasEje.forEach((f, i) => {
-    const yy = sup + i * altoCelda;
-    svg += texto(izq - 8, yy + altoCelda / 2 + 4, f, { ancla: "end", tam: 12, rol: "tinta" });
-    columnasEje.forEach((c, j) => {
-      const v = valor(f, c) ?? 0, intensidad = v / maxV;
-      svg += `<rect x="${izq + j * anchoCelda + 1}" y="${yy + 1}" width="${anchoCelda - 2}" height="${altoCelda - 2}" fill="${color(rol)}" opacity="${v ? 0.08 + 0.92 * intensidad : 0.03}"/>`;
-      if (v) svg += texto(izq + j * anchoCelda + anchoCelda / 2, yy + altoCelda / 2 + 4, formato(v), { ancla: "middle", tam: 12, rol: intensidad > 0.45 ? "panel" : "tinta", peso: 600 });
-    });
-  });
-  el.innerHTML = `<svg>${svg}</svg>`;
-}
-
-function barraApilada(id, partes) {
-  const { el, W, H } = medir(id);
-  const roles = ["serieSecundaria", "principal", "aviso", "tintaSuave"];
-  let x = 0, svg = "";
-  partes.forEach((p, i) => {
-    const w = W * p.pct;
-    svg += `<rect x="${x}" y="8" width="${w}" height="${H - 64}" fill="${color(roles[i])}"/>`;
-    if (w > 110) svg += texto(x + 10, 34, porcentaje(p.pct), { tam: 22, peso: 700, rol: "panel" });
-    const xLeyenda = i * (W / partes.length);
-    svg += `<rect x="${xLeyenda}" y="${H - 40}" width="10" height="10" fill="${color(roles[i])}"/>` + texto(xLeyenda + 16, H - 30, `${p.clase} ${porcentaje(p.pct)}`, { tam: 13, rol: "tinta" });
-    x += w;
-  });
-  el.innerHTML = `<svg>${svg}</svg>`;
-}
-
-// Páginas
-
-function cabeceraPagina(pagina, lead, contexto) {
-  const t = pagina.titular;
-  return caja(t.x, t.y, t.w, t.h, "titular", `<div class="lead">${lead}</div><div class="ctx">${escapar(contexto)}</div>`);
-}
-
-function slicers(pagina) {
-  const valores = {
-    "Período": `<select id="selector-periodo" aria-label="Período">${Object.entries(TEXTO_PERIODO).map(([clave, txt]) =>
-      `<option value="${clave}" ${clave === estado.periodo ? "selected" : ""}>${txt}</option>`).join("")}</select>`,
-    "Fecha de corte": `<span class="valor">${fechaLarga(datos.backlogACorte.fechaCorte)}</span>`
-  };
-  return pagina.filtros.map((f) => caja(f.slicer.x, f.slicer.y + 6, f.slicer.w, f.slicer.h - 12, "slicer",
-    valores[f.etiqueta] ?? `<span class="valor">Todos</span>`)).join("");
-}
-
-function avisos(conD1) {
-  const d4 = estado.periodo === "todo"
-    ? `<div class="aviso"><b>Período fuera del tramo representativo (D4)</b>Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: la evolución mensual de esos meses no es representativa.</div>`
-    : `<div class="aviso" style="border-color:var(--principal)"><b>Período representativo (D4)</b>Marzo a mayo de 2016 concentra el 98,1 % de los incidentes abiertos.</div>`;
-  const d1 = conD1 ? `<div class="aviso"><b>Meta de SLA no pública (D1)</b>"En SLA" es el made_sla del último evento, el dato del sistema de registro. La fuente no publica la meta por prioridad.</div>` : "";
-  return d1 + d4;
-}
-
-const DIBUJO = {
-  p1() {
-    const t = periodoActual().tarjetas;
-    const prioridades = periodoActual().slaPorPrioridad;
-    const fuera = prioridades.reduce((s, p) => s + p.fueraSla, 0);
-    const meses = datos.porMes.filter((m) => estado.periodo === "todo" || m.esRepresentativo);
-    const anchoKpi = (1872 - 4 * CANALETA) / 5;
-    const kpis = [
-      ["Incidentes abiertos", numero(t.incidentes), "por fecha de apertura (K11)"],
-      ["% en SLA", porcentaje(t.pctSla), `${numero(t.enSla)} de ${numero(t.conResolucion)} resueltos (K1)`],
-      ["Mediana a resolución", `${numero(t.medianaHoras, 2)} h`, `p90 ${numero(t.p90Horas, 1)} h (K3)`],
-      ["MTTR", `${numero(t.promedioHoras, 2)} h`, "promedio, secundario por la distribución bimodal (K4)"],
-      ["Tasa de reapertura", porcentaje(t.tasaReapertura), `${numero(t.reabiertos)} incidentes reabiertos (K9)`]
-    ];
-    const c8 = columna(0, 8), c4 = columna(8, 4);
-    return {
-      lead: `Se cumplió el SLA en <b>${porcentaje(t.pctSla)}</b> de ${numero(t.conResolucion)} incidentes resueltos`,
-      ctx: `${numero(fuera)} fuera de SLA; mediana a resolución ${numero(t.medianaHoras, 2)} h.`,
-      html: kpis.map((k, i) => tarjeta(MARGEN + i * (anchoKpi + CANALETA), Y_CONTENIDO, anchoKpi, 150, ...k)).join("") +
-        panel(c8.x, 330, c8.w, Y_FIN - 330, "% en SLA por mes de resolución", "Línea: % en SLA. Columnas: incidentes resueltos en el mes.", "g-sla-mes") +
-        panel(c4.x, 330, c4.w, 440, "Incidentes fuera de SLA por prioridad", "Resueltos con made_sla en falso (K2)", "g-prioridad") +
-        caja(c4.x, 782, c4.w, Y_FIN - 782, "panel", avisos(true)),
-      despues() {
-        lineaYColumnas("g-sla-mes", meses);
-        barrasHorizontales("g-prioridad", prioridades.map((p) => ({ etiqueta: p.prioridad, valor: p.fueraSla, rol: "falla" })), { anchoEtiqueta: 120 });
-      }
-    };
-  },
-  p2() {
-    const datosPeriodo = periodoActual();
-    const peor = [...datosPeriodo.slaPorPrioridad].sort((a, b) => a.pctSla - b.pctSla)[0];
-    const meses = datos.porMes.filter((m) => estado.periodo === "todo" || m.esRepresentativo);
-    const matriz = datosPeriodo.matrizSla, c7 = columna(0, 7), c5 = columna(7, 5);
-    const celda = (g, p) => matriz.celdas.find((c) => c.prioridad === p && c.grupo === g)?.fueraSla;
-    return {
-      lead: `<b>${escapar(peor.prioridad)}</b> cumple el SLA en ${porcentaje(peor.pctSla)}: ${numero(peor.enSla)} de ${numero(peor.resueltos)}`,
-      ctx: `Mediana ${numero(datosPeriodo.tarjetas.medianaHoras, 2)} h y p90 ${numero(datosPeriodo.tarjetas.p90Horas, 1)} h a resolución.`,
-      html: panel(c7.x, Y_CONTENIDO, c7.w, Y_FIN - Y_CONTENIDO, "Fuera de SLA: prioridad por grupo", "Los 10 grupos con más incidentes fuera de SLA en el período (K2)", "g-matriz") +
-        panel(c5.x, Y_CONTENIDO, c5.w, 432, "Mediana y p90 de horas a resolución por mes", "Por mes de resolución (K3)", "g-tiempos") +
-        panel(c5.x, 612, c5.w, Y_FIN - 612, "Distribución de horas a resolución", "Tramos que crecen por factores: se ven las dos modas (K3, D5)", "g-distribucion"),
-      despues() {
-        mapaCalor("g-matriz", matriz.grupos, matriz.prioridades, celda, { izq: 110, rol: "falla" });
-        lineas("g-tiempos", meses, [{ campo: "p90Horas", nombre: "p90", rol: "serieSecundaria", grosor: 2 }, { campo: "medianaHoras", nombre: "Mediana", rol: "principal", grosor: 3 }]);
-        columnas("g-distribucion", datosPeriodo.distribucionHoras.map((d) => ({ etiqueta: d.tramo.replace("Menos de ", "< ").replace("Más de ", "> "), valor: d.incidentes })));
-      }
-    };
-  },
-  p3() {
-    const corte = datos.backlogACorte;
-    const viejos = corte.antiguedad.find((a) => a.tramo === "Más de 30 días").incidentes;
-    const c5 = columna(0, 5), c7 = columna(5, 7);
-    return {
-      lead: `Backlog al ${fechaLarga(corte.fechaCorte)}: <b>${numero(corte.backlog)}</b> incidentes abiertos`,
-      ctx: `${numero(viejos)} (${porcentaje(viejos / corte.backlog)}) llevan más de 30 días abiertos.`,
-      html: panel(MARGEN, Y_CONTENIDO, 1872, 430, "Backlog al cierre de cada día", "Incidentes abiertos y sin resolver a cada fecha (K5). La línea marca la fecha de corte.", "g-backlog") +
-        panel(c5.x, 610, c5.w, Y_FIN - 610, "Antigüedad del backlog a la fecha de corte", "Días desde la apertura (K6)", "g-antiguedad") +
-        panel(c7.x, 610, c7.w, Y_FIN - 610, "Backlog por grupo a la fecha de corte", "Los 10 grupos con más incidentes abiertos (K5)", "g-backlog-grupo"),
-      despues() {
-        area("g-backlog", datos.backlogDiario, corte.fechaCorte);
-        columnas("g-antiguedad", corte.antiguedad.map((a, i) => ({ etiqueta: a.tramo, valor: a.incidentes, rol: i === 3 ? "falla" : "principal" })));
-        barrasHorizontales("g-backlog-grupo", corte.porGrupo.map((g) => ({ etiqueta: g.grupo, valor: g.incidentes })), { anchoEtiqueta: 110 });
-      }
-    };
-  },
-  p4() {
-    const d = periodoActual(), tr = d.traspasos, top = tr.masRecibidos[0];
-    const c8 = columna(0, 8), c2a = columna(8, 2), c2b = columna(10, 2), c4 = columna(8, 4);
-    const celda = (o, de) => tr.celdas.find((c) => c.origen === o && c.destino === de)?.traspasos;
-    return {
-      lead: `<b>${numero(tr.total)}</b> traspasos entre grupos; ${escapar(top.grupo)} recibe ${numero(top.traspasos)}`,
-      ctx: `${numero(d.tarjetas.reasignacionesPromedio, 2)} reasignaciones por incidente; ${numero(d.tarjetas.reabiertos)} reabiertos (${porcentaje(d.tarjetas.tasaReapertura)}).`,
-      html: panel(c8.x, Y_CONTENIDO, c8.w, Y_FIN - Y_CONTENIDO, "Traspasos: grupo origen (filas) por grupo destino (columnas)", "Los 10 grupos con más movimiento; el resto suma en Otros (K8). Prototipo del visual Deneb.", "g-traspasos") +
-        tarjeta(c2a.x, Y_CONTENIDO, c2a.w, 170, "Reasignaciones promedio", numero(d.tarjetas.reasignacionesPromedio, 2), "por incidente abierto (K7)") +
-        tarjeta(c2b.x, Y_CONTENIDO, c2b.w, 170, "Reabiertos", numero(d.tarjetas.reabiertos), `${numero(d.vueltasDesdeResuelto)} vuelven desde Resolved en el log (RA01)`) +
-        panel(c4.x, 350, c4.w, Y_FIN - 350, "Grupos que más traspasos reciben", "Destino del traspaso (K8)", "g-recibidos"),
-      despues() {
-        mapaCalor("g-traspasos", tr.grupos, tr.grupos, celda, { izq: 110 });
-        const svg = document.querySelector("#g-traspasos svg");
-        svg.querySelectorAll("text").forEach((t) => { t.textContent = t.textContent.replace("Otros grupos", "Otros").replace("Group ", "G"); });
-        barrasHorizontales("g-recibidos", tr.masRecibidos.map((g) => ({ etiqueta: g.grupo, valor: g.traspasos })), { anchoEtiqueta: 100 });
-      }
-    };
-  },
-  p5() {
-    const e = periodoActual().espera, pct = (clase) => e.composicion.find((c) => c.clase === clase).pct;
-    const c5 = columna(0, 5), c7 = columna(5, 7);
-    return {
-      lead: `El <b>${porcentaje(pct("Espera"))}</b> de las horas a resolución es espera, no trabajo`,
-      ctx: `Trabajo ${porcentaje(pct("Trabajo"))}, cola ${porcentaje(pct("Cola"))}. Horas entre eventos observados (H7).`,
-      html: panel(MARGEN, Y_CONTENIDO, 1872, 220, "Composición de las horas a resolución", "Cada intervalo entre eventos se atribuye al estado que lo abre (K10, D2)", "g-composicion") +
-        panel(c5.x, 400, c5.w, Y_FIN - 400, "% del tiempo en espera por prioridad", "Horas en Awaiting sobre horas a resolución (K10)", "g-espera-prioridad") +
-        panel(c7.x, 400, c7.w, Y_FIN - 400, "% del tiempo en espera por grupo", "Los 10 grupos con más horas a resolución. El log no trae todas las actualizaciones: es una aproximación (H7).", "g-espera-grupo"),
-      despues() {
-        barraApilada("g-composicion", e.composicion);
-        barrasHorizontales("g-espera-prioridad", e.porPrioridad.map((p) => ({ etiqueta: p.nombre, valor: p.pctEspera })), { formato: (v) => porcentaje(v), anchoEtiqueta: 120, maximo: 1 });
-        barrasHorizontales("g-espera-grupo", e.porGrupo.map((g) => ({ etiqueta: g.nombre, valor: g.pctEspera })), { formato: (v) => porcentaje(v), anchoEtiqueta: 110, maximo: 1 });
-      }
-    };
-  },
-  p6() {
-    const c = datos.calidad, u = c.ultimoLote, c4a = columna(0, 4), c4b = columna(4, 4), c4c = columna(8, 4), c7 = columna(0, 7), c5 = columna(7, 5);
-    const cuadran = datos.cuadre.filter((f) => f.cuadra).length;
-    const marca = (r) => `<span class="marca" style="background:${color(r === "OK" ? "bien" : r === "AVISA" ? "aviso" : "falla")}"></span>${escapar(r ?? "sin evaluar")}`;
-    const filas = c.reglas.map((r) => `<tr><td>${r.regla}</td><td>${escapar(r.capa)}</td><td>${escapar(r.severidad)}</td><td class="num">${r.valor == null ? "" : numero(r.valor, r.valor % 1 ? 2 : 0)}</td><td>${marca(r.resultado)}</td><td class="num">${numero(r.lotesAvisa)}</td><td class="num">${numero(r.lotesFrena)}</td></tr>`).join("");
-    const estadoLote = `<div style="font-size:28px;font-weight:700;margin-top:8px"><span class="marca" style="width:14px;height:14px;background:${color(u.estado === "publicado" ? "bien" : "falla")}"></span>${u.estado === "publicado" ? "Publicado" : escapar(u.estado)}</div>
-      <div class="sub" style="margin-top:8px">Lote ${u.idLote}, reloj de la API ${fechaLarga(u.relojApi)}<br>${u.reglasAvisa} reglas en aviso y ${u.reglasFrena} en freno<br>${numero(u.lotesPublicados)} de ${numero(u.lotes)} lotes publicados</div>`;
-    const cuadre = `<div style="font-size:28px;font-weight:700;margin-top:8px">${cuadran} de ${datos.cuadre.length} cifras cuadran</div>
-      <div class="sub" style="margin-top:8px">Contra cfg.cifra_control (spec, sección 8), con 2 decimales. CC01 frena la publicación si una no cuadra.</div>`;
-    return {
-      lead: `Último lote <b>${u.idLote}</b>: publicado, ${u.reglasAvisa} reglas en aviso y ${u.reglasFrena} en freno`,
-      ctx: `Cifra de control: ${cuadran} de ${datos.cuadre.length} cifras del reporte cuadran; ${numero(c.cuarentena.reduce((s, q) => s + q.eventos, 0))} eventos en cuarentena.`,
-      html: caja(c4a.x, Y_CONTENIDO, c4a.w, 250, "panel", `<h3>Estado del último lote</h3>${estadoLote}`) +
-        caja(c4b.x, Y_CONTENIDO, c4b.w, 250, "panel", `<h3>Cifra de control (CC01)</h3>${cuadre}`) +
-        panel(c4c.x, Y_CONTENIDO, c4c.w, 250, "Eventos en cuarentena por regla", "Retirados de silver con su motivo", "g-cuarentena") +
-        caja(c7.x, 430, c7.w, Y_FIN - 430, "panel", `<h3>Reglas de calidad</h3><div class="sub">Resultado en el último lote y lotes en que avisó o frenó en toda la operación</div>
-          <table class="reglas" style="margin-top:8px"><thead><tr><th>Regla</th><th>Capa</th><th>Severidad</th><th style="text-align:right">Valor</th><th>Último lote</th><th style="text-align:right">Lotes AVISA</th><th style="text-align:right">Lotes FRENA</th></tr></thead><tbody>${filas}</tbody></table>`) +
-        panel(c5.x, 430, c5.w, Y_FIN - 430, "Filas nuevas por lote", `Un lote por día del reloj de la API; en rojo, los lotes con una regla FRENA (${numero(c.historial.filter((l) => l.reglasFrena).length)})`, "g-historial"),
-      despues() {
-        barrasHorizontales("g-cuarentena", c.cuarentena.map((q) => ({ etiqueta: q.regla, valor: q.eventos, rol: "aviso" })), { anchoEtiqueta: 60 });
-        const { el, W, H } = medir("g-historial");
-        const maxV = Math.max(...c.historial.map((l) => l.filasNuevas), 1), paso = W / c.historial.length;
-        el.innerHTML = `<svg>${c.historial.map((l, i) => { const h = (H - 30) * l.filasNuevas / maxV; return `<rect x="${i * paso}" y="${H - 24 - h}" width="${Math.max(paso - 0.5, 0.5)}" height="${h}" fill="${color(l.reglasFrena ? "falla" : "principal")}"/>`; }).join("")}` +
-          texto(0, H - 6, fechaLarga(c.historial[0].reloj), { tam: 12 }) + texto(W, H - 6, fechaLarga(c.historial[c.historial.length - 1].reloj), { tam: 12, ancla: "end" }) +
-          texto(W, 12, `máximo ${numero(maxV)} filas en un lote`, { tam: 12, ancla: "end" }) + `</svg>`;
-      }
-    };
-  }
-};
-
-const AYUDA = {
-  p1: [["% en SLA (K1)", "Incidentes con made_sla verdadero en su último evento sobre incidentes con fecha de resolución, por mes de resolución. Excluye los 13 sin resolución."],
-       ["Mediana y p90 (K3)", "Horas de la apertura a la fecha de resolución derivada (resolved_at o, si falta, el último evento Resolved). Cifra principal por ser bimodal (D5)."],
-       ["MTTR (K4)", "Promedio de K3. Se muestra como secundario: es unas 10 veces la mediana."],
-       ["Tasa de reapertura (K9)", "Incidentes con reopen_count mayor que 0 sobre incidentes con resolución (D3)."]],
-  p2: [["Matriz", "Incidentes fuera de SLA por prioridad y grupo final, en los 10 grupos con más incumplimientos."],
-       ["Distribución", "Tramos de horas que crecen por factores: una moda de horas y otra de semanas explican por qué el promedio engaña."]],
-  p3: [["Backlog a una fecha (K5)", "Incidentes abiertos hasta el fin del día de corte cuya resolución (o cierre, si no hay resolución) es posterior. Todos los incidentes terminan cerrados, por eso se reconstruye a cada fecha (H3)."],
-       ["Antigüedad (K6)", "Días desde la apertura hasta la fecha de corte, en tramos de 0 a 1, 2 a 7, 8 a 30 y más de 30."]],
-  p4: [["Traspaso (K8)", "Evento en que cambia el grupo asignado y los dos grupos son conocidos. Los pares con Sin grupo se cuentan aparte."],
-       ["Reasignaciones (K7)", "Suma de reassignment_count del último evento sobre incidentes."],
-       ["Control RA01", "Vueltas desde Resolved en el log contra reopen_count: avisa si difieren más de 5 %."]],
-  p5: [["% en espera (K10)", "Horas en estados Awaiting sobre horas de la apertura a la resolución. Cada intervalo va de un evento al siguiente y toma el estado del que lo abre (D2)."],
-       ["Aproximación (H7)", "El 37,2 % de los incidentes tiene huecos en sys_mod_count: las duraciones son entre eventos observados."]],
-  p6: [["FRENA y AVISA", "FRENA retiene el lote y gold queda en el último lote bueno; AVISA publica y queda a la vista aquí."],
-       ["Cuarentena", "Eventos retirados de silver por clave repetida (GR01) o estado fuera de dominio (ES01), con su motivo."],
-       ["Cifra de control (CC01)", "Cuadre entre capas en cada lote y, con el log completo, las cifras de la sección 8 de la spec."]]
-};
-
-function aplicarModo() {
-  ROLES_COLOR.forEach((rol) => document.documentElement.style.setProperty(`--${rol}`, color(rol)));
-  document.body.classList.toggle("oscuro", estado.modo === "oscuro");
-}
-
-function dibujar() {
-  aplicarModo();
-  const indice = PAGINAS.findIndex((p) => p.id === estado.pagina);
-  const pagina = zonas.paginas[indice];
-  const dibujo = DIBUJO[estado.pagina]();
-  const boton = pagina.botonComoLeer;
-  const xInterruptor = boton.x - ID_INTERRUPTOR.separacion - ID_INTERRUPTOR.ancho;
-  const ayuda = estado.ayuda ? `<div class="ayuda-capa"><div class="hoja"><h3>¿Cómo leer esta página?<button id="cerrar-ayuda">Cerrar</button></h3><dl>${
-    AYUDA[estado.pagina].map(([t, d]) => `<dt>${escapar(t)}</dt><dd>${escapar(d)}</dd>`).join("")}</dl></div></div>` : "";
-  document.getElementById("lienzo").innerHTML =
-    `<img class="fondo" alt="" src="chrome/${estado.modo}/svg/${estado.pagina}-${estado.modo}.svg">` +
-    cabeceraPagina(pagina, dibujo.lead, dibujo.ctx) +
-    caja(xInterruptor, boton.y, ID_INTERRUPTOR.ancho, boton.h, "interruptor",
-      `<button data-modo="claro" aria-pressed="${estado.modo === "claro"}">Claro</button><button data-modo="oscuro" aria-pressed="${estado.modo === "oscuro"}">Oscuro</button>`) +
-    caja(boton.x, boton.y, boton.w, boton.h, "", `<button class="boton-ayuda" id="abrir-ayuda" style="width:100%;height:100%">?&nbsp; ¿Cómo leer?</button>`) +
-    slicers(pagina) +
-    caja(1400, 1050, 496, 20, "pie-derecho", `Datos al ${fechaLarga(datos.fechaDato)}, lote ${datos.calidad.ultimoLote.idLote}`) +
-    dibujo.html + ayuda;
-  dibujo.despues();
-  document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => { estado.modo = b.dataset.modo; dibujar(); }));
-  document.getElementById("abrir-ayuda").addEventListener("click", () => { estado.ayuda = !estado.ayuda; dibujar(); });
-  document.getElementById("cerrar-ayuda")?.addEventListener("click", () => { estado.ayuda = false; dibujar(); });
-  document.getElementById("selector-periodo")?.addEventListener("change", (e) => { estado.periodo = e.target.value; dibujar(); });
-  document.querySelectorAll("#navegacion button").forEach((b) => b.setAttribute("aria-current", b.dataset.pagina === estado.pagina ? "page" : "false"));
-  document.getElementById("nota-barra").textContent = `Modo ${estado.modo}, período: ${TEXTO_PERIODO[estado.periodo]}`;
-  escalar();
-}
-
-function escalar() {
-  const marco = document.querySelector(".marco");
-  const factor = Math.min(marco.clientWidth / 1920, marco.clientHeight / 1080);
-  const lienzo = document.getElementById("lienzo");
-  lienzo.style.transform = `scale(${factor})`;
-  lienzo.style.marginRight = `${1920 * factor - 1920}px`;
-}
-
-function irA(id) { estado.pagina = PAGINAS.some((p) => p.id === id) ? id : "p1"; estado.ayuda = false; dibujar(); }
-
-async function iniciar() {
-  if (parametros.get("captura") === "1") document.body.classList.add("captura");
-  const [d, t, z] = await Promise.all(["prototipo/datos.json", "tokens.json", "chrome/claro/zonas.json"].map((r) => fetch(r).then((x) => x.json())));
-  datos = d; tokens = t; zonas = z;
-  document.getElementById("navegacion").innerHTML = PAGINAS.map((p) => `<button data-pagina="${p.id}">${escapar(p.nombre)}</button>`).join(" ");
-  document.querySelectorAll("#navegacion button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.pagina; }));
-  window.addEventListener("hashchange", () => irA(location.hash.slice(1)));
-  window.addEventListener("resize", escalar);
-  irA(location.hash.slice(1) || "p1");
-}
-
-iniciar().catch((error) => {
-  document.getElementById("lienzo").innerHTML = `<p style="padding:40px;font-size:20px">No se pudo cargar el prototipo: ${escapar(error.message)}. Sírvelo con http.server desde reporte/diseno.</p>`;
-});
-}
-</script>
+<div class="lienzo" id="lienzo"></div>
+<script type="module" src="prototipo/principal.js"></script>
 </body>
 </html>
