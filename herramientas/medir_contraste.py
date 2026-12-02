@@ -29,13 +29,16 @@ PARES = (
     ("tintaSuave", "lienzo", MINIMO_TEXTO, "pie de página"),
     ("principal", "panel", MINIMO_TEXTO, "cifras destacadas y serie principal"),
     ("cabeceraTexto", "cabecera", MINIMO_TEXTO, "título de la cabecera"),
-    ("cabeceraSuave", "cabecera", MINIMO_TEXTO, "subtítulo y titular dinámico"),
-    ("tinta", "filtroCaja", MINIMO_TEXTO, "etiqueta y valor de cada filtro"),
+    ("cabeceraSuave", "cabecera", MINIMO_TEXTO, "subtítulo, titular dinámico e íconos del riel"),
+    ("cabeceraTexto", "rielMarca", MINIMO_GRAFICO, "ícono de la página activa en el riel"),
+    ("tinta", "filtroCaja", MINIMO_TEXTO, "valor de cada filtro"),
+    ("tintaSuave", "filtroCaja", MINIMO_TEXTO, "etiqueta de cada chip de filtro"),
     ("serieSecundaria", "panel", MINIMO_GRAFICO, "serie secundaria de un gráfico"),
     ("bien", "panel", MINIMO_GRAFICO, "semáforo: cumple"),
     ("aviso", "panel", MINIMO_GRAFICO, "semáforo: AVISA"),
     ("falla", "panel", MINIMO_GRAFICO, "semáforo: FRENA y fuera de SLA"),
-    ("filtroBorde", "panel", MINIMO_GRAFICO, "borde de las cajas de filtro"),
+    ("filtroBorde", "panel", MINIMO_GRAFICO, "borde de los chips de filtro y series en gris"),
+    ("filtroBorde", "lienzo", MINIMO_GRAFICO, "borde de los chips de filtro sobre el lienzo"),
 )
 # Luminancia relativa de sRGB: umbral y divisores de la conversión a lineal (WCAG 2.2).
 UMBRAL_LINEAL = 0.04045

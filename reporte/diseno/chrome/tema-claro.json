@@ -10,7 +10,7 @@
   "familiaSemibold": "{tipo.familiaSemibold}",
   "fuenteRespaldoCss": "system-ui, sans-serif",
   "textos": {
-    "etiquetaFiltros": "Filtros",
+    "etiquetaFiltros": "",
     "pie": "Página {n} de {m}",
     "sufijoFiltro": ""
   },
@@ -21,7 +21,7 @@
   "colores": {
     "fondoPagina": "{color.claro.lienzo}",
     "cabecera": "{color.claro.cabecera}",
-    "bandaFiltros": "{color.claro.panel}",
+    "bandaFiltros": "{color.claro.lienzo}",
     "tituloTexto": "{color.claro.cabeceraTexto}",
     "subtituloTexto": "{color.claro.cabeceraSuave}",
     "titularTexto": "{color.claro.cabeceraTexto}",
@@ -34,14 +34,17 @@
     "filtrosEtiqueta": "{color.claro.tintaSuave}",
     "filtrosCajaFondo": "{color.claro.filtroCaja}",
     "filtrosCajaBorde": "{color.claro.filtroBorde}",
-    "filtrosCajaTexto": "{color.claro.tinta}",
+    "filtrosCajaTexto": "{color.claro.tintaSuave}",
     "pieTexto": "{color.claro.tintaSuave}",
     "logoFondo": "{color.claro.marcaFondo}",
     "panelFondo": "{color.claro.panel}",
     "panelTituloTexto": "{color.claro.cabeceraTexto}",
     "bordePanel": "{color.claro.borde}",
     "textoPrincipal": "{color.claro.tinta}",
-    "textoSecundario": "{color.claro.tintaSuave}"
+    "textoSecundario": "{color.claro.tintaSuave}",
+    "rielIcono": "{color.claro.cabeceraSuave}",
+    "rielIconoActivo": "{color.claro.cabeceraTexto}",
+    "rielMarcaActiva": "{color.claro.rielMarca}"
   },
   "geometria": {
     "margenContenido": "{dimension.margen}",
@@ -60,15 +63,15 @@
     },
     "logo": {
       "circulo": {
-        "cx": 52,
+        "cx": 36,
         "cy": 48,
-        "r": 26
+        "r": 20
       },
       "imagen": {
-        "x": 34,
-        "y": 30,
-        "w": 36,
-        "h": 36
+        "x": 24,
+        "y": 36,
+        "w": 24,
+        "h": 24
       }
     },
     "titulo": {
@@ -94,7 +97,7 @@
     },
     "titular": {
       "offsetDesdeFilete": 24,
-      "gapAntesDeBoton": 168,
+      "gapAntesDeBoton": 24,
       "margenDerecho": 24,
       "y": 20,
       "h": 56,
@@ -111,29 +114,29 @@
       }
     },
     "filtros": {
-      "primeraCajaX": 92,
-      "y": 108,
-      "h": 36,
-      "rx": 4,
-      "separacion": 12,
+      "primeraCajaX": 96,
+      "y": 106,
+      "h": 40,
+      "rx": 20,
+      "separacion": 8,
       "etiqueta": {
-        "x": 24,
+        "x": 96,
         "baselineY": 131,
         "fontSize": "{tipo.tamano.etiqueta}",
         "fontWeight": 700,
         "letterSpacingEm": 0
       },
       "textoCaja": {
-        "fontSize": "{tipo.tamano.etiqueta}",
-        "fontWeight": 600,
-        "offsetX": 10,
-        "offsetBaselineY": 23
+        "fontSize": 12,
+        "fontWeight": 400,
+        "offsetX": 16,
+        "offsetBaselineY": 24
       },
       "slicer": {
         "y": 106,
         "h": 40,
         "gapDespuesEtiqueta": 8,
-        "margenDerecho": 4
+        "margenDerecho": 16
       }
     },
     "pie": {
@@ -141,10 +144,10 @@
       "fontSize": "{tipo.tamano.pie}",
       "fontWeight": 400,
       "izquierda": {
-        "x": 24
+        "x": 96
       },
       "centro": {
-        "xCentro": 960,
+        "xCentro": 996,
         "textAnchor": "middle"
       }
     },
@@ -180,15 +183,57 @@
       "texto": "¿Cómo leer?",
       "fontSize": "{tipo.tamano.cuerpo}",
       "fontWeight": 600,
-      "iconoSize": 16,
+      "iconoSize": 18,
       "gapIconoTexto": 8,
-      "paddingX": 14,
-      "h": 36,
-      "radio": 18,
+      "paddingX": 16,
+      "h": 44,
+      "radio": 22,
       "colorFondo": "{color.claro.principal}",
       "colorTexto": "{color.claro.cabeceraTexto}",
-      "icono": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><path d=\"M6.2 6.1a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.6\" r=\".9\" fill=\"#FFFFFF\"/></svg>",
+      "icono": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 16 16\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.5\"/><path d=\"M6.2 6.1a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.6\" r=\".9\" fill=\"#FFFFFF\"/></svg>",
       "margenDerechoCabecera": 24
+    },
+    "riel": {
+      "w": 72,
+      "iconos": {
+        "centroYPrimero": 136,
+        "paso": 56,
+        "size": 22,
+        "viewBox": 24
+      },
+      "marcaActiva": {
+        "w": 48,
+        "h": 48,
+        "rx": 12
+      }
+    },
+    "huecoCabecera": {
+      "w": 88,
+      "h": 44,
+      "gapAntesDeBoton": 24,
+      "margenDerecho": 24
+    },
+    "contadorFiltros": {
+      "w": 120,
+      "h": 32,
+      "gapAntesDeBoton": 8,
+      "margenDerecho": 24,
+      "margenMinimoContraFiltros": 24
+    },
+    "botonRestablecer": {
+      "texto": "Limpiar",
+      "fontSize": 13,
+      "fontWeight": 600,
+      "iconoSize": 0,
+      "gapIconoTexto": 0,
+      "paddingX": 14,
+      "h": 40,
+      "radio": 20,
+      "colorFondo": "transparent",
+      "colorTexto": "{color.claro.principal}",
+      "icono": "",
+      "margenDerechoFiltros": 24,
+      "margenMinimoContraFiltros": 24
     }
   },
   "fueraDelSvgEstatico": [
@@ -196,6 +241,8 @@
     "interruptor claro y oscuro",
     "botón ¿Cómo leer?",
     "valor de cada filtro",
-    "fecha del dato en el pie"
+    "fecha del dato en el pie",
+    "contador de filtros activos",
+    "botón Limpiar"
   ]
 }

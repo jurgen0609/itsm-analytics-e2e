@@ -41,6 +41,11 @@ Lo que el canvas resolvió y hay que llevar al repo en el paso 2:
    de texto se miden con `medir_contraste` antes de firmar el prototipo.
 6. **El aviso D4 no se dibujó**: con el período por defecto no corresponde. Se muestra en el
    prototipo al salir del rango.
+7. **Chrome hecho (2026-12-01)** con layout-toolkit 1.4.0: riel de 72 px con un ícono por página,
+   hueco de 88x44 para el interruptor antes de "¿Cómo leer?", filtros como chips sobre el lienzo sin
+   etiqueta "Filtros", contador y "Limpiar". Tokens: `rielMarca` nuevo (la marca blanca al 10 % del
+   canvas, hecha sólida) y `filtroBorde` claro pasa de #868F9C a #848D9A, única excepción a "sin
+   cambiar los existentes": contra el lienzo daba 2,97 y el mínimo es 3.
 
 ## Lenguaje común
 
