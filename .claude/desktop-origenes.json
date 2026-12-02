@@ -1,0 +1,9 @@
+{
+  "permitidos": [
+    {
+      "origen": "localhost,14330;itsm_dw",
+      "entorno": "desarrollo",
+      "credencial": "DWH"
+    }
+  ]
+}
