@@ -18,6 +18,7 @@ from herramientas.gate_qa import (
     ESTADO_OK,
     MODO_CI,
     CapaFallidaError,
+    EsquemaNoPublicadoError,
     LecturaCifra,
     NoAplica,
     ResultadoCapa,
@@ -34,6 +35,7 @@ from herramientas.gate_qa import (
     resumir_pytest,
     revisar_documentacion,
     validar_contra_esquemas,
+    versiones_anteriores,
 )
 
 FINAL_LOG = datetime(2017, 2, 19)
@@ -282,11 +284,74 @@ def test_pbir_con_json_roto_falla(tmp_path: Path):
 
 def test_pbir_valido_contra_su_esquema_y_sus_referencias():
     documentos = {"page.json": {"$schema": URL_PAGINA, "name": "p1", "width": 1920}}
-    assert validar_contra_esquemas(documentos, obtener_esquema_de_prueba) == []
+    assert validar_contra_esquemas(documentos, obtener_esquema_de_prueba) == ([], {}, [])
 
 
 def test_pbir_que_rompe_su_esquema_da_archivo_y_ruta_del_dato():
     documentos = {"page.json": {"$schema": URL_PAGINA, "name": "p1", "width": "ancho"}}
-    problemas = validar_contra_esquemas(documentos, obtener_esquema_de_prueba)
+    problemas = validar_contra_esquemas(documentos, obtener_esquema_de_prueba).problemas
     assert len(problemas) == 1
     assert problemas[0].startswith("page.json: /width: ")
+
+
+URL_REPORTE = "https://esquemas.test/report/{}/schema.json"
+ESQUEMA_REPORTE = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+        "$schema": {"const": URL_REPORTE.format("3.2.0")},
+        "layoutOptimization": {"type": "string"},
+    },
+    "additionalProperties": False,
+}
+
+
+def obtener_esquema_publicado_hasta(version: str):
+    """Arma un obtener_esquema donde solo la versión dada de URL_REPORTE está publicada."""
+
+    def obtener(url: str) -> dict:
+        if url != URL_REPORTE.format(version):
+            raise EsquemaNoPublicadoError(f"El esquema {url} no está publicado")
+        return ESQUEMA_REPORTE
+
+    return obtener
+
+
+def test_versiones_anteriores_bajan_la_menor_hasta_cero():
+    assert versiones_anteriores(URL_REPORTE.format("3.2.1")) == [
+        URL_REPORTE.format("3.1.0"),
+        URL_REPORTE.format("3.0.0"),
+    ]
+    assert versiones_anteriores("https://esquemas.test/sin-version.json") == []
+
+
+def test_esquema_no_publicado_se_valida_contra_la_version_publicada_mas_alta():
+    declarada = URL_REPORTE.format("3.4.0")
+    documentos = {"report.json": {"$schema": declarada, "layoutOptimization": 1}}
+    validacion = validar_contra_esquemas(documentos, obtener_esquema_publicado_hasta("3.2.0"))
+    assert validacion.sustituciones == {declarada: URL_REPORTE.format("3.2.0")}
+    assert validacion.problemas[0].startswith("report.json: /layoutOptimization: ")
+
+
+def test_con_esquema_sustituido_solo_la_diferencia_de_version_va_a_aviso():
+    declarada = URL_REPORTE.format("3.4.0")
+    documentos = {"report.json": {"$schema": declarada, "layoutOptimization": "x", "nueva": 2}}
+    validacion = validar_contra_esquemas(documentos, obtener_esquema_publicado_hasta("3.2.0"))
+    assert validacion.problemas == []
+    assert validacion.avisos == [
+        f"report.json: /: nueva no existe en {URL_REPORTE.format('3.2.0')}"
+    ]
+
+
+def test_con_su_propio_esquema_una_propiedad_desconocida_frena():
+    declarada = URL_REPORTE.format("3.2.0")
+    documentos = {"report.json": {"$schema": declarada, "nueva": 2}}
+    validacion = validar_contra_esquemas(documentos, obtener_esquema_publicado_hasta("3.2.0"))
+    assert validacion.avisos == []
+    assert validacion.problemas[0].startswith("report.json: /: Additional properties")
+
+
+def test_esquema_sin_ninguna_version_publicada_frena():
+    documentos = {"report.json": {"$schema": URL_REPORTE.format("3.4.0")}}
+    with pytest.raises(EsquemaNoPublicadoError, match=r"3\.4\.0"):
+        validar_contra_esquemas(documentos, obtener_esquema_publicado_hasta("4.0.0"))

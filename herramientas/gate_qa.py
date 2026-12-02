@@ -87,6 +87,9 @@ CARPETA_REPORTE = RAIZ / "reporte"
 EXTENSIONES_PBIR = {".json", ".pbir", ".pbip", ".platform"}
 CARPETA_CACHE_PBIP = ".pbi"
 TIEMPO_LIMITE_ESQUEMA_SEGUNDOS = 30
+HTTP_NO_ENCONTRADO = 404
+# Versión de un esquema de Microsoft en su URL: .../<mayor>.<menor>.<parche>/schema*.json.
+PATRON_VERSION_ESQUEMA = re.compile(r"/(\d+)\.(\d+)\.\d+/(schema[^/]*\.json)$")
 ERRORES_POR_ARCHIVO = 3
 LINEAS_SALIDA = 25
 CODIGO_SALIDA_NO_GO = 1
@@ -137,6 +140,24 @@ class CapaFallidaError(Exception):
         super().__init__(detalle)
         self.detalle = detalle
         self.salida = salida
+
+
+class EsquemaNoPublicadoError(CapaFallidaError):
+    """La URL de un esquema responde 404: Microsoft todavía no publica esa versión."""
+
+
+class ValidacionEsquemas(NamedTuple):
+    """Resultado de validar los documentos del PBIP contra sus esquemas.
+
+    Attributes:
+        problemas: una línea por error, con la ruta del archivo y la del dato.
+        sustituciones: por cada esquema no publicado, la versión publicada usada en su lugar.
+        avisos: una línea por propiedad que la versión sustituta no conoce.
+    """
+
+    problemas: list[str]
+    sustituciones: dict[str, str]
+    avisos: list[str]
 
 
 class LecturaCifra(NamedTuple):
@@ -583,17 +604,68 @@ def listar_documentos_pbir(carpeta: Path) -> dict[str, dict[str, Any]]:
     return documentos
 
 
+def versiones_anteriores(url: str) -> list[str]:
+    """Arma las URL del mismo esquema con versión menor más baja, de la más alta a la más baja.
+
+    Args:
+        url: dirección del esquema, con su versión en la ruta.
+
+    Returns:
+        Las URL de ``<mayor>.<menor - 1>.0`` a ``<mayor>.0.0``; vacía si la URL no trae versión.
+    """
+    coincidencia = PATRON_VERSION_ESQUEMA.search(url)
+    if coincidencia is None:
+        return []
+    mayor, menor, archivo = int(coincidencia[1]), int(coincidencia[2]), coincidencia[3]
+    prefijo = url[: coincidencia.start()]
+    return [f"{prefijo}/{mayor}.{anterior}.0/{archivo}" for anterior in range(menor - 1, -1, -1)]
+
+
+def resolver_esquema(
+    url: str, obtener_esquema: Callable[[str], dict[str, Any]]
+) -> tuple[str, dict[str, Any]]:
+    """Devuelve el esquema de una URL o, si no está publicado, el de la versión publicada más alta.
+
+    Desktop escribe en ``$schema`` versiones que Microsoft publica después; la estructura de una
+    versión menor anterior de la misma mayor es la base de la nueva.
+
+    Args:
+        url: dirección del esquema que declara el documento.
+        obtener_esquema: devuelve el esquema de una URL.
+
+    Returns:
+        La URL usada y su esquema.
+
+    Raises:
+        EsquemaNoPublicadoError: si no hay ninguna versión publicada de la misma mayor.
+    """
+    try:
+        return url, obtener_esquema(url)
+    except EsquemaNoPublicadoError:
+        for anterior in versiones_anteriores(url):
+            try:
+                return anterior, obtener_esquema(anterior)
+            except EsquemaNoPublicadoError:
+                continue
+        raise
+
+
 def validar_contra_esquemas(
     documentos: Mapping[str, Mapping[str, Any]], obtener_esquema: Callable[[str], dict[str, Any]]
-) -> list[str]:
-    """Valida cada documento contra el esquema que declara.
+) -> ValidacionEsquemas:
+    """Valida cada documento contra el esquema que declara, o el publicado más cercano.
+
+    Con un esquema sustituido se tolera solo la diferencia de versión: el documento se valida como
+    si declarara la versión usada, y una propiedad que esa versión no conoce va a aviso. Cualquier
+    otro error frena igual.
 
     Args:
         documentos: documentos por ruta, cada uno con ``$schema``.
         obtener_esquema: devuelve el esquema de una URL; también resuelve sus ``$ref``.
 
     Returns:
-        Una línea por error, con la ruta del archivo y la del dato; vacía si todo es válido.
+        Los errores, vacíos si todo es válido, los esquemas no publicados con su reemplazo y los
+        avisos de propiedades nuevas.
     """
     registro = Registry(
         retrieve=lambda uri: Resource.from_contents(
@@ -601,15 +673,27 @@ def validar_contra_esquemas(
         )
     )
     problemas = []
+    sustituciones = {}
+    avisos = []
     for ruta, documento in documentos.items():
-        esquema = obtener_esquema(documento["$schema"])
+        declarada = documento["$schema"]
+        usada, esquema = resolver_esquema(declarada, obtener_esquema)
+        sustituido = usada != declarada
+        if sustituido:
+            sustituciones[declarada] = usada
+            documento = {**documento, "$schema": usada}
         validador = validator_for(esquema)(esquema, registry=registro)
         errores = sorted(validador.iter_errors(documento), key=lambda error: list(error.path))
-        problemas += [
-            f"{ruta}: /{'/'.join(map(str, error.path))}: {error.message}"
-            for error in errores[:ERRORES_POR_ARCHIVO]
-        ]
-    return problemas
+        del_archivo = []
+        for error in errores:
+            ubicacion = f"{ruta}: /{'/'.join(map(str, error.path))}"
+            if sustituido and error.validator == "additionalProperties":
+                nuevas = sorted(set(error.instance) - set(error.schema.get("properties", {})))
+                avisos.append(f"{ubicacion}: {', '.join(nuevas)} no existe en {usada}")
+            else:
+                del_archivo.append(f"{ubicacion}: {error.message}")
+        problemas += del_archivo[:ERRORES_POR_ARCHIVO]
+    return ValidacionEsquemas(problemas, sustituciones, avisos)
 
 
 @cache
@@ -623,10 +707,13 @@ def descargar_esquema(url: str) -> dict[str, Any]:
         El esquema.
 
     Raises:
-        CapaFallidaError: si la descarga falla.
+        EsquemaNoPublicadoError: si la URL responde 404.
+        CapaFallidaError: si la descarga falla por cualquier otra causa.
     """
     try:
         respuesta = httpx2.get(url, timeout=TIEMPO_LIMITE_ESQUEMA_SEGUNDOS, follow_redirects=True)
+        if respuesta.status_code == HTTP_NO_ENCONTRADO:
+            raise EsquemaNoPublicadoError(f"El esquema {url} no está publicado")
         respuesta.raise_for_status()
         return respuesta.json()
     except (httpx2.HTTPError, ValueError) as error:
@@ -650,13 +737,19 @@ def capa_reporte(_modo: str) -> str | NoAplica:
     documentos = listar_documentos_pbir(CARPETA_REPORTE)
     if not documentos:
         raise CapaFallidaError("El PBIP de reporte/ no tiene archivos con $schema")
-    problemas = validar_contra_esquemas(documentos, descargar_esquema)
-    if problemas:
+    validacion = validar_contra_esquemas(documentos, descargar_esquema)
+    if validacion.problemas:
         raise CapaFallidaError(
-            f"{len(problemas)} errores de esquema en el PBIP", ultimas_lineas("\n".join(problemas))
+            f"{len(validacion.problemas)} errores de esquema en el PBIP",
+            ultimas_lineas("\n".join(validacion.problemas)),
         )
     esquemas = {documento["$schema"] for documento in documentos.values()}
-    return f"{len(documentos)} archivos del PBIP válidos contra {len(esquemas)} esquemas"
+    detalle = f"{len(documentos)} archivos del PBIP válidos contra {len(esquemas)} esquemas"
+    avisos = [
+        f"AVISO: {declarada} no está publicado, se validó contra {usada}"
+        for declarada, usada in validacion.sustituciones.items()
+    ] + [f"AVISO: {aviso}" for aviso in validacion.avisos]
+    return "; ".join([detalle, *avisos])
 
 
 def capa_seguridad(modo: str) -> str:
