@@ -1,7 +1,8 @@
 """Pruebas sin base de datos del design system: contraste de los tokens y tema de Power BI.
 
 Entradas  : ``herramientas.medir_contraste``, ``herramientas.generar_tema_pbi`` y los tokens.
-Salidas   : una prueba por cálculo, por regla del tema y por par de contraste de los dos modos.
+Salidas   : una prueba por cálculo, por regla del tema, por par de contraste de los dos modos, por
+            la cobertura de los colores del PBIP y por la frescura de ``docs/qa/contraste.md``.
 """
 
 import json
@@ -16,9 +17,14 @@ from herramientas.generar_tema_pbi import (
     resolver_color_borde,
 )
 from herramientas.medir_contraste import (
+    COLORES_SIN_ROL,
     MODOS,
     PARES,
+    RUTA_PBIP,
+    RUTA_REPORTE,
+    Cobertura,
     armar_reporte,
+    buscar_colores_sin_token,
     calcular_razon_contraste,
     componer_sobre,
     evaluar_pares,
@@ -63,7 +69,7 @@ def test_un_par_bajo_su_minimo_aparece_en_el_reporte(tmp_path):
     ruta = tmp_path / "tokens.json"
     ruta.write_text(json.dumps(tokens), encoding="utf-8")
     resultados = evaluar_pares(leer_colores(ruta))
-    reporte = armar_reporte(resultados)
+    reporte = armar_reporte(resultados, Cobertura(0, [], {}))
     assert any(not r.cumple and r.rol_frente == "tintaSuave" for r in resultados)
     assert "no cumple" in reporte
 
@@ -108,6 +114,35 @@ def test_un_fondo_tenue_se_mide_compuesto_y_sin_base_se_rechaza():
     )
     with pytest.raises(ValueError, match="no declara su base"):
         resolver_fondo(colores, "principalTenue")
+
+
+def test_el_pbip_solo_pinta_tokens_o_colores_sin_rol():
+    cobertura = buscar_colores_sin_token(RUTA_PBIP, leer_colores(RUTA_TOKENS))
+    assert cobertura.sin_token == {}
+    assert cobertura.literales > len(COLORES_SIN_ROL)
+
+
+def test_un_color_fuera_de_los_tokens_se_detecta(tmp_path):
+    colores = {"claro": {"tinta": "#1F2430"}, "oscuro": {"tinta": "#E8ECF1"}}
+    medidas = tmp_path / "Modelo.SemanticModel" / "definition" / "Medidas.tmdl"
+    medidas.parent.mkdir(parents=True)
+    medidas.write_text(
+        'measure X = "#1f2430" & "#123456" & "#FFFFFF00" & "rgba(0, 0, 0, 0.16)"', encoding="utf-8"
+    )
+    cache = tmp_path / "Modelo.SemanticModel" / ".pbi" / "cache.json"
+    cache.parent.mkdir()
+    cache.write_text('{"color": "#ABCDEF"}', encoding="utf-8")
+    cobertura = buscar_colores_sin_token(tmp_path, colores)
+    assert cobertura.sin_token == {"#123456": ["Modelo.SemanticModel/definition/Medidas.tmdl"]}
+    assert cobertura.sin_rol == ["#FFFFFF00", "rgba(0,0,0,0.16)"]
+    assert cobertura.literales == 4
+    assert "#123456" in armar_reporte([], cobertura)
+
+
+def test_el_reporte_de_contraste_esta_al_dia():
+    colores = leer_colores(RUTA_TOKENS)
+    esperado = armar_reporte(evaluar_pares(colores), buscar_colores_sin_token(RUTA_PBIP, colores))
+    assert RUTA_REPORTE.read_text(encoding="utf-8") == esperado
 
 
 # Tema de Power BI

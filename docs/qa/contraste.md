@@ -62,3 +62,27 @@ Resultado: **cumple**.
 | oscuro | `aviso` | `panel` | #E2B04B sobre #1A2028 | 8.23 | 4.5 | AA | insignias D1 y D4, que son texto |
 | oscuro | `bien` | `panel` | #43B98E sobre #1A2028 | 6.69 | 4.5 | AA | variación de una tarjeta que mejora |
 | oscuro | `falla` | `panel` | #FF7B66 sobre #1A2028 | 6.46 | 4.5 | AA | variación de una tarjeta que empeora |
+
+## Cobertura
+
+El PBIP (`.tmdl`, `.json` y `.svg`, sin `.pbi/`) usa 36 colores
+distintos. Todo color que no es token tiene que estar en la lista de colores sin rol:
+
+| Color | Por qué no es token |
+|---|---|
+| `#FFFFFF00` | transparente: relleno de los botones y formas sin color (`CO Transparente`) |
+| `rgba(0,0,0,0.16)` | sombra del panel de ayuda, sin texto encima |
+
+Ningún otro color: los pares medidos son los colores que se pintan.
+
+## Límites de la medición
+
+- Se miden los pares de `PARES`. Un token pintado sobre un fondo que no está en la
+  lista no se mide.
+- No se mide lo que Power BI pinta solo, sin un color del reporte: la lista desplegable
+  de los segmentadores, los menús contextuales, el encabezado de los visuales, los
+  tooltips por defecto y las barras de desplazamiento.
+- Defecto conocido: en modo oscuro, la lista desplegable de los segmentadores sale con
+  el fondo blanco que pinta Power BI y el texto gris claro del modo oscuro, poco legible,
+  en todas las páginas. Bloquea dar por cumplida la fila Dashboard UI/UX de la sección 9
+  de la spec hasta su arreglo, en una sesión propia.

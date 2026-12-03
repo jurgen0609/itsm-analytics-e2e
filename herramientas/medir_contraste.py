@@ -1,10 +1,12 @@
 """Mide el contraste WCAG de cada par de color del design system en los dos modos.
 
-Entradas  : ``reporte/diseno/tokens.json`` (DTCG), o la ruta que se pase con ``--tokens``.
-Salidas   : ``docs/qa/contraste.md`` con una fila por par y modo, y código de salida 1 si algún par
-            queda bajo su mínimo.
-Ejecución : ``.venv/Scripts/python -m herramientas.medir_contraste``; solo lee los tokens y
-            reescribe el reporte, así que es reejecutable.
+Entradas  : ``reporte/diseno/tokens.json`` (DTCG), o la ruta que se pase con ``--tokens``; los
+            ``.tmdl``, ``.json`` y ``.svg`` de ``reporte/pbip``, sin la caché ``.pbi/``.
+Salidas   : ``docs/qa/contraste.md`` con una fila por par y modo, la cobertura de los colores del
+            PBIP y los límites de la medición; código de salida 1 si algún par queda bajo su mínimo
+            o si el PBIP pinta un color que no es token.
+Ejecución : ``.venv/Scripts/python -m herramientas.medir_contraste``; solo lee los tokens y el PBIP
+            y reescribe el reporte, así que es reejecutable.
 """
 
 import argparse
@@ -14,10 +16,39 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_TOKENS = RAIZ / "reporte" / "diseno" / "tokens.json"
 RUTA_REPORTE = RAIZ / "docs" / "qa" / "contraste.md"
+RUTA_PBIP = RAIZ / "reporte" / "pbip"
+EXTENSIONES_PBIP = {".tmdl", ".json", ".svg"}
+CARPETA_CACHE_PBIP = ".pbi"
+# Color literal en DAX, CSS, JSON o SVG: hex de 3, 4, 6 u 8 dígitos, o una función rgb y hsl.
+PATRON_COLOR_LITERAL = re.compile(
+    r"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})\b|(?:rgba?|hsla?)\([^)]*\)",
+    re.IGNORECASE,
+)
+# Colores que el PBIP pinta sin ser token, porque no llevan texto ni marcan un dato.
+COLORES_SIN_ROL = {
+    "#FFFFFF00": "transparente: relleno de los botones y formas sin color (`CO Transparente`)",
+    "rgba(0,0,0,0.16)": "sombra del panel de ayuda, sin texto encima",
+}
+# Lo que el reporte declara que la medición no cubre.
+LIMITES_MEDICION = [
+    "",
+    "## Límites de la medición",
+    "",
+    "- Se miden los pares de `PARES`. Un token pintado sobre un fondo que no está en la",
+    "  lista no se mide.",
+    "- No se mide lo que Power BI pinta solo, sin un color del reporte: la lista desplegable",
+    "  de los segmentadores, los menús contextuales, el encabezado de los visuales, los",
+    "  tooltips por defecto y las barras de desplazamiento.",
+    "- Defecto conocido: en modo oscuro, la lista desplegable de los segmentadores sale con",
+    "  el fondo blanco que pinta Power BI y el texto gris claro del modo oscuro, poco legible,",
+    "  en todas las páginas. Bloquea dar por cumplida la fila Dashboard UI/UX de la sección 9",
+    "  de la spec hasta su arreglo, en una sesión propia.",
+]
 MODOS = ("claro", "oscuro")
 # WCAG 2.2: 4,5 para texto normal (1.4.3) y 3 para objetos gráficos y bordes de controles (1.4.11).
 MINIMO_TEXTO = 4.5
@@ -85,6 +116,21 @@ class ResultadoPar:
     def cumple(self) -> bool:
         """Indica si el par alcanza su mínimo."""
         return self.razon >= self.minimo
+
+
+class Cobertura(NamedTuple):
+    """Colores literales del PBIP comparados con los tokens.
+
+    Attributes:
+        literales: cantidad de colores distintos que aparecen en el PBIP.
+        sin_rol: los de ``COLORES_SIN_ROL`` que aparecen.
+        sin_token: por color que no es token ni está en ``COLORES_SIN_ROL``, los archivos donde
+            aparece.
+    """
+
+    literales: int
+    sin_rol: list[str]
+    sin_token: dict[str, list[str]]
 
 
 def leer_colores(ruta_tokens: Path) -> dict[str, dict[str, str]]:
@@ -159,6 +205,48 @@ def resolver_fondo(colores_modo: dict[str, str], fondo: str | tuple[str, str]) -
     return fondo, colores_modo[fondo]
 
 
+def normalizar_color(literal: str) -> str:
+    """Escribe un color literal de una sola forma: hex en mayúsculas y funciones sin espacios.
+
+    Args:
+        literal: el color como aparece en el archivo.
+
+    Returns:
+        El color normalizado.
+    """
+    if literal.startswith("#"):
+        return literal.upper()
+    return re.sub(r"\s+", "", literal).lower()
+
+
+def buscar_colores_sin_token(carpeta: Path, colores: dict[str, dict[str, str]]) -> Cobertura:
+    """Busca los colores literales del PBIP que no son token de ningún modo.
+
+    Args:
+        carpeta: carpeta del PBIP; se salta la caché ``.pbi/``.
+        colores: por modo, el hex de cada rol, de ``leer_colores``.
+
+    Returns:
+        La cobertura: cuántos colores hay, cuáles no tienen rol y cuáles no son token.
+    """
+    tokens = {normalizar_color(color) for roles in colores.values() for color in roles.values()}
+    archivos_por_color: dict[str, set[str]] = {}
+    for ruta in sorted(carpeta.rglob("*")):
+        if ruta.suffix not in EXTENSIONES_PBIP or CARPETA_CACHE_PBIP in ruta.parts:
+            continue
+        texto = ruta.read_text(encoding="utf-8")
+        for literal in PATRON_COLOR_LITERAL.findall(texto):
+            color = normalizar_color(literal)
+            archivos_por_color.setdefault(color, set()).add(ruta.relative_to(carpeta).as_posix())
+    sin_token = {
+        color: sorted(archivos)
+        for color, archivos in sorted(archivos_por_color.items())
+        if color not in tokens and color not in COLORES_SIN_ROL
+    }
+    sin_rol = [color for color in COLORES_SIN_ROL if color in archivos_por_color]
+    return Cobertura(len(archivos_por_color), sin_rol, sin_token)
+
+
 def calcular_luminancia(color_hex: str) -> float:
     """Calcula la luminancia relativa de un color sRGB.
 
@@ -227,14 +315,15 @@ def evaluar_pares(colores: dict[str, dict[str, str]]) -> list[ResultadoPar]:
     return resultados
 
 
-def armar_reporte(resultados: list[ResultadoPar]) -> str:
+def armar_reporte(resultados: list[ResultadoPar], cobertura: Cobertura) -> str:
     """Arma el reporte de contraste en Markdown.
 
     Args:
         resultados: los pares medidos.
+        cobertura: los colores literales del PBIP comparados con los tokens.
 
     Returns:
-        El reporte, con una fila por par y modo y el total que no cumple.
+        El reporte: una fila por par y modo, el total que no cumple, la cobertura y los límites.
     """
     fallas = sum(not resultado.cumple for resultado in resultados)
     lineas = [
@@ -255,7 +344,38 @@ def armar_reporte(resultados: list[ResultadoPar]) -> str:
         f"| {'AA' if r.cumple else 'no cumple'} | {r.uso} |"
         for r in resultados
     ]
-    return "\n".join(lineas) + "\n"
+    return "\n".join(lineas + armar_cobertura(cobertura) + LIMITES_MEDICION) + "\n"
+
+
+def armar_cobertura(cobertura: Cobertura) -> list[str]:
+    """Arma la sección del reporte que compara los colores del PBIP con los tokens.
+
+    Args:
+        cobertura: el resultado de ``buscar_colores_sin_token``.
+
+    Returns:
+        Las líneas de la sección.
+    """
+    lineas = [
+        "",
+        "## Cobertura",
+        "",
+        f"El PBIP (`.tmdl`, `.json` y `.svg`, sin `.pbi/`) usa {cobertura.literales} colores",
+        "distintos. Todo color que no es token tiene que estar en la lista de colores sin rol:",
+        "",
+        "| Color | Por qué no es token |",
+        "|---|---|",
+    ]
+    lineas += [f"| `{color}` | {COLORES_SIN_ROL[color]} |" for color in cobertura.sin_rol]
+    if cobertura.sin_token:
+        lineas += ["", f"**{len(cobertura.sin_token)} color(es) sin token ni rol:**", ""]
+        lineas += [
+            f"- `{color}`: {', '.join(archivos)}"
+            for color, archivos in cobertura.sin_token.items()
+        ]
+    else:
+        lineas += ["", "Ningún otro color: los pares medidos son los colores que se pintan."]
+    return lineas
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -265,18 +385,21 @@ def main(argumentos: list[str] | None = None) -> int:
         argumentos: argumentos de la línea de comandos; None, los del proceso.
 
     Returns:
-        0 si todos los pares cumplen; 1 si alguno queda bajo su mínimo.
+        0 si todos los pares cumplen y el PBIP solo pinta tokens o colores sin rol; si no, 1.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tokens", type=Path, default=RUTA_TOKENS)
     parser.add_argument("--salida", type=Path, default=RUTA_REPORTE)
+    parser.add_argument("--pbip", type=Path, default=RUTA_PBIP)
     opciones = parser.parse_args(argumentos)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    resultados = evaluar_pares(leer_colores(opciones.tokens))
+    colores = leer_colores(opciones.tokens)
+    resultados = evaluar_pares(colores)
+    cobertura = buscar_colores_sin_token(opciones.pbip, colores)
     opciones.salida.parent.mkdir(parents=True, exist_ok=True)
     # newline vacío no traduce los saltos: el reporte queda en LF también en Windows.
-    opciones.salida.write_text(armar_reporte(resultados), encoding="utf-8", newline="")
+    opciones.salida.write_text(armar_reporte(resultados, cobertura), encoding="utf-8", newline="")
     fallas = [resultado for resultado in resultados if not resultado.cumple]
     for falla in fallas:
         logger.warning(
@@ -287,8 +410,16 @@ def main(argumentos: list[str] | None = None) -> int:
             falla.razon,
             falla.minimo,
         )
-    logger.info("Medidos %d pares, %d bajo su mínimo", len(resultados), len(fallas))
-    return 1 if fallas else 0
+    for color, archivos in cobertura.sin_token.items():
+        logger.warning("Color %s sin token ni rol en %s", color, ", ".join(archivos))
+    logger.info(
+        "Medidos %d pares, %d bajo su mínimo; %d colores del PBIP, %d sin token",
+        len(resultados),
+        len(fallas),
+        cobertura.literales,
+        len(cobertura.sin_token),
+    )
+    return 1 if fallas or cobertura.sin_token else 0
 
 
 if __name__ == "__main__":
