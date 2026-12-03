@@ -1,0 +1,36 @@
+/// Propósito : cifras de la sección 8 de la spec calculadas por el modelo, con todo el registro (CC01).
+// Entradas  : las medidas del reporte, la tabla Transicion y la tabla CifraControl del modelo.
+// Salidas   : una fila por cifra: Codigo, Obtenido y EsperadoCfg (en blanco si cfg no la trae).
+// Ejecución : la corre herramientas/cuadrar_modelo.ps1 por ADOMD contra Desktop; solo lectura.
+
+EVALUATE
+VAR _PeriodoTodo =
+    [PA Periodo Todo]
+
+// Valor Cifra De Control es la medida que alimenta el cuadre de la página de Calidad; eventos_transicion no
+// tiene medida: se cuenta la tabla de hechos, y eventos_raw queda en blanco porque RAW no entra al modelo.
+VAR _CifrasDeCfg =
+    SELECTCOLUMNS(
+        CALCULATETABLE( VALUES( CifraControl[CodigoCifra] ), REMOVEFILTERS() )
+        , "Codigo", CifraControl[CodigoCifra]
+        , "Obtenido",
+            SWITCH(
+                CifraControl[CodigoCifra]
+                , "eventos_transicion", CALCULATE( COUNTROWS( Transicion ), REMOVEFILTERS() )
+                , [Valor Cifra De Control]
+            )
+        , "EsperadoCfg", CALCULATE( MAX( CifraControl[ValorEsperado] ) )
+    )
+
+// El porcentaje de la spec acompaña a incidentes_en_sla y no está en cfg: se mide K1 en puntos porcentuales.
+VAR _PorcentajeEnSla =
+    ROW(
+        "Codigo", "pct_en_sla"
+        , "Obtenido", CALCULATE( [% En Sla], REMOVEFILTERS(), Periodo[NombrePeriodo] = _PeriodoTodo ) * 100
+        , "EsperadoCfg", BLANK()
+    )
+
+VAR _Cifras =
+    UNION( _CifrasDeCfg, _PorcentajeEnSla )
+
+RETURN _Cifras

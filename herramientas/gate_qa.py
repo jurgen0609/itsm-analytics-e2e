@@ -37,6 +37,7 @@ from jsonschema.validators import validator_for
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT7
 
+from herramientas.cuadre_modelo import CuadreInvalidoError, evaluar_repo
 from ingesta.conexion_dw import cargar_entorno, conectar, leer_configuracion_dw
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -60,7 +61,7 @@ ARGUMENTOS_SIMULACION = (
 
 CAPAS = (
     "estilo", "unitarias", "integracion", "reglas_frena", "cifra_control",
-    "reporte", "seguridad", "documentacion", "propios",
+    "cuadre_modelo", "reporte", "seguridad", "documentacion", "propios",
 )  # fmt: skip
 MODO_LOCAL = "local"
 MODO_CI = "ci"
@@ -576,6 +577,24 @@ def capa_cifra_control(_modo: str) -> str:
     return evaluar_cifra(LecturaCifra(*filas[0]) if filas else None)
 
 
+def capa_cuadre_modelo(_modo: str) -> str:
+    """Revisa la evidencia del cuadre del modelo contra la sección 8 y el TMDL actual.
+
+    Args:
+        _modo: local o ci; la capa es igual en los dos y no necesita Desktop.
+
+    Returns:
+        El detalle del cuadre.
+
+    Raises:
+        CapaFallidaError: si falta la evidencia, quedó vieja o alguna cifra no cuadra.
+    """
+    try:
+        return evaluar_repo()
+    except CuadreInvalidoError as error:
+        raise CapaFallidaError(error.detalle, error.salida) from error
+
+
 def listar_documentos_pbir(carpeta: Path) -> dict[str, dict[str, Any]]:
     """Lee los archivos del PBIP que declaran su esquema.
 
@@ -862,6 +881,7 @@ FUNCIONES_CAPA: dict[str, Capa] = {
     "integracion": capa_integracion,
     "reglas_frena": capa_reglas_frena,
     "cifra_control": capa_cifra_control,
+    "cuadre_modelo": capa_cuadre_modelo,
     "reporte": capa_reporte,
     "seguridad": capa_seguridad,
     "documentacion": capa_documentacion,

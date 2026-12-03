@@ -295,6 +295,16 @@ en visuales; la validación del reporte se suma al gate en T7.
      "s/d") y la historia de la curva de SLA conserva la plantilla de la ola ("se hundió a 5,0 % con la
      ola de tickets"), que con tan pocos resueltos por semana no describe el dato.
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.
+   **Hecho (2026-12-03)**, con el pitch aprobado (https://claude.ai/artifact/2nJMQZHJb1TersUTCrtVjK).
+   `herramientas/cuadrar_modelo.ps1` corre `herramientas/dax/cuadre_seccion8.dax` por ADOMD contra
+   Desktop, con las medidas del reporte, todo el registro y sin filtros. `herramientas/cuadre_modelo.py`
+   escribe la evidencia en `docs/qa/cuadre-modelo.json`, con la huella del TMDL. Las 9 cifras que el
+   modelo puede calcular cuadran sin tolerancia, a la precisión de la spec: 141.702 transiciones,
+   24.918 incidentes, 24.905 resueltos, 15.803 con `made_sla`, 63,4 % (K1: 15.790 / 24.905), mediana
+   16,08 h, promedio 167,28 h, 275 reabiertos y 23.414 reasignaciones. Además, `cfg.cifra_control`
+   importada coincide con la spec. «Eventos en RAW» no aplica y la cuadra CC01. La capa `cuadre_modelo`
+   del gate, en local y en el CI, reevalúa la evidencia contra la spec y el TMDL del momento; un cambio
+   al TMDL sin medir de nuevo da NO-GO. ADR 0014.
 8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
    ADR 0004.
@@ -327,6 +337,7 @@ tramo donde se toma la decisión.
 | 0011 | Gold reconstruido en la transacción de publicación, con CC01 como compuerta | T5 |
 | 0012 | Gold preparado para el refresco incremental de Power BI | ajuste a T5 |
 | 0013 | Interruptor de modo claro y oscuro con el chrome en visuales de imagen | T7 |
+| 0014 | Cuadre del modelo con evidencia versionada y huella del TMDL | T7 |
 
 ## 5. Prerrequisitos
 

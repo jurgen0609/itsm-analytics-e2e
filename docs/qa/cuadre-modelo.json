@@ -1,0 +1,103 @@
+{
+  "medido": "2026-12-03 00:44",
+  "desktop": "2.160.1151.0 (26.11)+fa98583fc25e3043c51ca825580d994cef5089a2",
+  "huella": "fd8b2efb802d8f50342aff5a9caf26c5c6d38c86ec058746d4ac88450c02a0c2",
+  "cifras": [
+    {
+      "codigo": "eventos_transicion",
+      "cifra": "Eventos en `hecho_transicion`",
+      "esperadoSpec": 141702.0,
+      "decimales": 0,
+      "esperadoCfg": 141702,
+      "obtenido": 141702,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "incidentes",
+      "cifra": "Incidentes en `hecho_incidente`",
+      "esperadoSpec": 24918.0,
+      "decimales": 0,
+      "esperadoCfg": 24918,
+      "obtenido": 24918,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "incidentes_resueltos",
+      "cifra": "Incidentes con fecha de resolución",
+      "esperadoSpec": 24905.0,
+      "decimales": 0,
+      "esperadoCfg": 24905,
+      "obtenido": 24905,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "incidentes_en_sla",
+      "cifra": "Incidentes con `made_sla=true`",
+      "esperadoSpec": 15803.0,
+      "decimales": 0,
+      "esperadoCfg": 15803,
+      "obtenido": 15803,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "pct_en_sla",
+      "cifra": "% en SLA (K1)",
+      "esperadoSpec": 63.4,
+      "decimales": 1,
+      "esperadoCfg": null,
+      "obtenido": 63.40092350933547,
+      "cuadra": true,
+      "nota": "K1: en SLA sobre los incidentes con fecha de resolución. La spec lo imprime junto a incidentes_en_sla, que cuenta sobre todos los incidentes; los dos redondean al mismo valor"
+    },
+    {
+      "codigo": "mediana_horas_resolucion",
+      "cifra": "Mediana de horas a resolución",
+      "esperadoSpec": 16.08,
+      "decimales": 2,
+      "esperadoCfg": 16.08,
+      "obtenido": 16.0833,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "promedio_horas_resolucion",
+      "cifra": "Promedio de horas a resolución",
+      "esperadoSpec": 167.28,
+      "decimales": 2,
+      "esperadoCfg": 167.28,
+      "obtenido": 167.28006919494112,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "incidentes_reabiertos",
+      "cifra": "Incidentes con `reopen_count` > 0",
+      "esperadoSpec": 275.0,
+      "decimales": 0,
+      "esperadoCfg": 275,
+      "obtenido": 275,
+      "cuadra": true,
+      "nota": null
+    },
+    {
+      "codigo": "suma_reasignaciones",
+      "cifra": "Suma de `reassignment_count`",
+      "esperadoSpec": 23414.0,
+      "decimales": 0,
+      "esperadoCfg": 23414,
+      "obtenido": 23414,
+      "cuadra": true,
+      "nota": null
+    }
+  ],
+  "noAplica": [
+    {
+      "codigo": "eventos_raw",
+      "motivo": "RAW no entra al modelo; la cuadra CC01 en la capa cifra_control"
+    }
+  ]
+}

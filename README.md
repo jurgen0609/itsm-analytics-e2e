@@ -122,8 +122,11 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
 
 11. Run the QA gate. It gives a GO or NO-GO verdict by layer: style, unit tests, integration
     (two deployments in a row and the warehouse tests), a weekly simulation of the whole log with
-    no blocking rule, the control figures (rule CC01), the report (from T7), secrets (gitleaks),
-    and documentation. The simulation recreates its own `itsm_dw_gate` database, so it needs the
+    no blocking rule, the control figures (rule CC01), the semantic model against those same
+    figures, the report (from T7), secrets (gitleaks), and documentation. The model check reads
+    the evidence in [docs/qa/cuadre-modelo.json](docs/qa/cuadre-modelo.json), measured with DAX in
+    Power BI Desktop by `herramientas/cuadrar_modelo.ps1`; any change to the model's TMDL needs a
+    new measurement. The simulation recreates its own `itsm_dw_gate` database, so it needs the
     API in admin mode (step 9) and `gitleaks` on the `PATH`. `--modo ci` runs the same layers as
     GitHub Actions (`.github/workflows/ci.yml`), where each job leaves its result and the `gate`
     job writes the verdict to the run summary:
