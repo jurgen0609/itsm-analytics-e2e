@@ -306,6 +306,31 @@ en visuales; la validación del reporte se suma al gate en T7.
    del gate, en local y en el CI, reevalúa la evidencia contra la spec y el TMDL del momento; un cambio
    al TMDL sin medir de nuevo da NO-GO. ADR 0014.
 8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
+   **Hecho (2026-12-03)**, con el pitch aprobado (https://claude.ai/artifact/7tyUiV75vWx5TravMyiHqw).
+   - pbir-lint: de 13 avisos T4 a 0 errores y 0 avisos. Las 144 medidas de soporte (`CO`, `HTML`,
+     `LA` y `PA`) van ocultas, y T4 dejó de revisar las ocultas, como decía su documentación
+     (pbi-toolkit#32). Mientras ese arreglo no se publique, `GATE_PBIR_LINT_RUTA` apunta al clon de
+     `sistema/`. La lista de campos muestra solo las 65 medidas base.
+   - BPA: de 555 hallazgos a 0 efectivos. Se corrigen 345 y se aceptan 210, cada uno con su anotación
+     `BestPracticeAnalyzer_IgnoreRules` en el TMDL y su motivo en `docs/qa/bpa.md`. Al ocultar
+     apareció «Remove unnecessary measures» con 72 medidas: 2 no las usaba nadie y salen; las 70 que
+     usan los visuales las cruza la capa nueva `bpa` del gate local con el JSON del reporte. En el CI
+     no aplica. ADR 0015.
+   - Contraste: los 54 pares cumplen AA. Dos pruebas nuevas en `test_diseno.py`, que corren también
+     en el CI: los 36 colores del PBIP son tokens, salvo el transparente y la sombra; y
+     `docs/qa/contraste.md` está al día. El reporte suma la cobertura y los límites de la medición.
+   - Cuadre: las 9 cifras siguen exactas con el modelo nuevo, con la huella nueva en
+     `docs/qa/cuadre-modelo.json`.
+   - Ajuste al paso 4: sale el rol de cierre del modelo (la relación inactiva de
+     `Incidente[IdFechaCierre]`, que ninguna medida activaba, con su columna) y la relación inactiva
+     de `Transicion[IdEstadoAnterior]`, cuya columna se queda porque la usa una medida. Quedan 16
+     relaciones. En gold, `hecho_incidente` conserva `IdFechaCierre`: el modelo la quita en M.
+   - Bloqueo: en modo oscuro, la lista desplegable de los segmentadores sigue poco legible (Límites
+     de `docs/qa/contraste.md`). Hasta su arreglo, en una sesión propia, no se da por cumplida la
+     fila Dashboard UI/UX de la sección 9 de la spec.
+   - Queda para una sesión propia, antes del paso 9: validar el tema base del PBIP
+     (`StaticResources/SharedResources/BaseThemes/`) contra el `reportThemeSchema` de Microsoft. El
+     tema no declara `$schema` y la capa `reporte` no lo valida (decisión del 2026-12-03).
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
    ADR 0004.
 
@@ -338,6 +363,7 @@ tramo donde se toma la decisión.
 | 0012 | Gold preparado para el refresco incremental de Power BI | ajuste a T5 |
 | 0013 | Interruptor de modo claro y oscuro con el chrome en visuales de imagen | T7 |
 | 0014 | Cuadre del modelo con evidencia versionada y huella del TMDL | T7 |
+| 0015 | Best Practice Analyzer en el gate local, con excepciones declaradas en el modelo | T7 |
 
 ## 5. Prerrequisitos
 
