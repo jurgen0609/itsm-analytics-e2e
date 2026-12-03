@@ -2,9 +2,10 @@
 
 Entradas  : ``herramientas.gate_qa`` y documentos armados en una carpeta temporal.
 Salidas   : una prueba por regla del veredicto, de la simulación, de la cifra de control, de la
-            documentación y de la lista negra.
+            documentación, de la lista negra y del Best Practice Analyzer.
 """
 
+import json
 from datetime import datetime
 from pathlib import Path
 
@@ -17,19 +18,25 @@ from herramientas.gate_qa import (
     ESTADO_NO_APLICA,
     ESTADO_OK,
     MODO_CI,
+    REGLA_MEDIDAS_SIN_USO,
     CapaFallidaError,
     EsquemaNoPublicadoError,
+    HallazgoBpa,
     LecturaCifra,
     NoAplica,
     ResultadoCapa,
     armar_reporte,
     buscar_lista_negra,
+    capa_bpa,
     capa_propios,
     consolidar,
     es_go,
     escribir_resultado,
     evaluar_cifra,
     evaluar_simulacion,
+    filtrar_hallazgos_bpa,
+    leer_hallazgos_bpa,
+    leer_medidas_reporte,
     leer_resultados,
     listar_documentos_pbir,
     resumir_pytest,
@@ -131,6 +138,81 @@ def test_el_reporte_escapa_la_barra_del_detalle():
 
 def test_propios_no_aplica_en_el_ci():
     assert isinstance(capa_propios(MODO_CI), NoAplica)
+
+
+# Best Practice Analyzer
+
+SALIDA_BPA = "\n".join(
+    [
+        "Tabular Editor 2.28.0",
+        "Loading model...",
+        "Running Best Practice Analyzer...",
+        "=================================",
+        'Measure [HTML Tarjeta] violates rule "[Maintenance] Remove unnecessary measures"',
+        'Measure [PA Muerta] violates rule "[Maintenance] Remove unnecessary measures"',
+        "Column 'Incidente'[Horas] violates rule \"[Performance] Do not use floating point\"",
+        "=================================",
+    ]
+)
+
+
+def test_bpa_lee_cada_hallazgo():
+    hallazgos = leer_hallazgos_bpa(SALIDA_BPA)
+    assert len(hallazgos) == 3
+    assert hallazgos[0] == HallazgoBpa("Measure [HTML Tarjeta]", REGLA_MEDIDAS_SIN_USO)
+    assert hallazgos[2].objeto == "Column 'Incidente'[Horas]"
+
+
+def test_bpa_sin_hallazgos_da_lista_vacia():
+    assert leer_hallazgos_bpa("Loading model...\nRunning Best Practice Analyzer...\n") == []
+
+
+@pytest.mark.parametrize(
+    "salida",
+    [
+        "Loading model...\nError loading file: TmdlFormatException\n",
+        "Running Best Practice Analyzer...\nError loading file\n",
+        "",
+    ],
+)
+def test_bpa_sin_cargar_el_modelo_falla(salida: str):
+    with pytest.raises(CapaFallidaError, match="no cargó"):
+        leer_hallazgos_bpa(salida)
+
+
+def test_bpa_con_un_hallazgo_que_no_se_puede_leer_falla():
+    salida = "Running Best Practice Analyzer...\nMeasure [X] violates the rule Y\n"
+    with pytest.raises(CapaFallidaError, match="formato"):
+        leer_hallazgos_bpa(salida)
+
+
+def test_bpa_descarta_solo_las_medidas_sin_uso_que_usa_el_reporte():
+    pendientes = filtrar_hallazgos_bpa(leer_hallazgos_bpa(SALIDA_BPA), {"HTML Tarjeta", "Horas"})
+    assert [hallazgo.objeto for hallazgo in pendientes] == [
+        "Measure [PA Muerta]",
+        "Column 'Incidente'[Horas]",
+    ]
+
+
+def test_bpa_lee_las_medidas_del_reporte(tmp_path: Path):
+    visual = {
+        "visual": {
+            "query": {"Values": [{"Measure": {"Expression": {}, "Property": "HTML Tarjeta"}}]},
+            "objects": {"color": [{"Column": {"Expression": {}, "Property": "NombreModo"}}]},
+        }
+    }
+    armar_repo(
+        tmp_path,
+        {
+            "pbip/X.Report/definition/pages/p1/visuals/v1/visual.json": json.dumps(visual),
+            "pbip/X.Report/.pbi/cache.json": json.dumps({"Measure": {"Property": "Cache"}}),
+        },
+    )
+    assert leer_medidas_reporte(tmp_path) == {"HTML Tarjeta"}
+
+
+def test_bpa_no_aplica_en_el_ci():
+    assert isinstance(capa_bpa(MODO_CI), NoAplica)
 
 
 # pytest

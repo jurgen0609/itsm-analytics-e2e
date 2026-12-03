@@ -171,10 +171,10 @@ jobs:
         with:
           pattern: qa-*
           path: ${{ runner.temp }}/qa
-      - name: Capas cuadre_modelo, documentacion, reporte y propios
+      - name: Capas cuadre_modelo, documentacion, reporte, propios y bpa
         run: >-
           python -m herramientas.gate_qa --modo ci
-          --capa cuadre_modelo --capa documentacion --capa reporte --capa propios
+          --capa cuadre_modelo --capa documentacion --capa reporte --capa propios --capa bpa
           --carpeta "$RUNNER_TEMP/qa/qa-gate"
       - name: Veredicto
         if: always()

@@ -2,8 +2,9 @@
 
 Entradas  : el repo (código, ``dw/``, ``docs/`` y lo versionado en git); las variables ``DWH_*``,
             ``API_ITSM_URL`` y ``API_ITSM_KEY`` para las capas que usan el almacén y la API (que
-            tiene que estar en modo administración); en local, ``GATE_VERIFICAR_RUTA`` y
-            ``GATE_LISTA_NEGRA_RUTA`` (ver ``.env.example``); ``gitleaks`` en el PATH.
+            tiene que estar en modo administración); en local, las rutas ``GATE_*`` de
+            ``.env.example`` (linters propios, lista negra, Tabular Editor 2 y sus reglas);
+            ``gitleaks`` en el PATH.
 Salidas   : un resultado por capa (ok, falla o no_aplica); con ``--carpeta``, un
             ``resultado-<capa>.json`` por capa; en local con todas las capas, ``docs/qa/gate.md``;
             con ``--consolidar``, el reporte en Markdown (al ``--resumen`` o a la salida estándar).
@@ -61,7 +62,7 @@ ARGUMENTOS_SIMULACION = (
 
 CAPAS = (
     "estilo", "unitarias", "integracion", "reglas_frena", "cifra_control",
-    "cuadre_modelo", "reporte", "seguridad", "documentacion", "propios",
+    "cuadre_modelo", "reporte", "seguridad", "documentacion", "propios", "bpa",
 )  # fmt: skip
 MODO_LOCAL = "local"
 MODO_CI = "ci"
@@ -83,6 +84,16 @@ NOMBRES_PROPIOS = {".env.example"}
 CLAVE_VERIFICAR = "GATE_VERIFICAR_RUTA"
 CLAVE_LISTA_NEGRA = "GATE_LISTA_NEGRA_RUTA"
 CLAVE_PBIR_LINT = "GATE_PBIR_LINT_RUTA"
+CLAVE_TABULAR_EDITOR = "GATE_TABULAR_EDITOR_RUTA"
+CLAVE_BPA_REGLAS = "GATE_BPA_REGLAS_RUTA"
+# Tabular Editor 2 sale con 0 aunque no cargue el modelo: la marca prueba que el BPA corrió.
+MARCA_BPA_CORRIO = "Running Best Practice Analyzer"
+MARCA_BPA_ERROR_CARGA = "Error loading"
+MARCA_BPA_HALLAZGO = "violates"
+PATRON_HALLAZGO_BPA = re.compile(r'^(?P<objeto>.+?) violates rule "(?P<regla>[^"]+)"$')
+PATRON_MEDIDA_BPA = re.compile(r"^Measure \[(?P<nombre>[^\]]+)\]$")
+# La regla marca toda medida oculta que ninguna otra medida referencia, aunque la use un visual.
+REGLA_MEDIDAS_SIN_USO = "[Maintenance] Remove unnecessary measures"
 CARPETA_REPORTE = RAIZ / "reporte"
 # Archivos del PBIP que declaran su esquema en $schema; .pbi/ es caché local de Desktop.
 EXTENSIONES_PBIR = {".json", ".pbir", ".pbip", ".platform"}
@@ -170,6 +181,18 @@ class LecturaCifra(NamedTuple):
     resultado: str | None
     valor: float | None
     detalle: str | None
+
+
+class HallazgoBpa(NamedTuple):
+    """Línea «violates rule» de la salida del Best Practice Analyzer.
+
+    Attributes:
+        objeto: tipo y nombre del objeto, como lo escribe Tabular Editor (``Measure [X]``).
+        regla: nombre de la regla, con su categoría entre corchetes.
+    """
+
+    objeto: str
+    regla: str
 
 
 type Capa = Callable[[str], str | NoAplica]
@@ -875,6 +898,117 @@ def correr_pbir_lint(proyectos: Sequence[Path]) -> str:
     return f"pbir-lint sin errores en {len(proyectos)} PBIP"
 
 
+def leer_hallazgos_bpa(salida: str) -> list[HallazgoBpa]:
+    """Lee los hallazgos de la salida de Tabular Editor 2 con ``-A``.
+
+    Args:
+        salida: salida estándar y de errores, juntas.
+
+    Returns:
+        Un hallazgo por línea «violates rule», en el orden de la salida.
+
+    Raises:
+        CapaFallidaError: si Tabular Editor no cargó el modelo o no llegó a correr el BPA.
+    """
+    if MARCA_BPA_ERROR_CARGA in salida or MARCA_BPA_CORRIO not in salida:
+        raise CapaFallidaError("Tabular Editor no cargó el modelo o no corrió el BPA", salida)
+    hallazgos = []
+    for linea in salida.splitlines():
+        coincidencia = PATRON_HALLAZGO_BPA.match(linea.strip())
+        if coincidencia:
+            hallazgos.append(HallazgoBpa(coincidencia["objeto"], coincidencia["regla"]))
+        elif MARCA_BPA_HALLAZGO in linea:
+            raise CapaFallidaError("Línea del BPA con un formato que la capa no lee", linea)
+    return hallazgos
+
+
+def leer_medidas_reporte(carpeta: Path) -> set[str]:
+    """Junta las medidas que usan los visuales y filtros del reporte.
+
+    Args:
+        carpeta: carpeta con los ``.Report`` del PBIP.
+
+    Returns:
+        Los nombres de medida de cada referencia ``{"Measure": {..., "Property": nombre}}``.
+    """
+    medidas: set[str] = set()
+    for ruta in carpeta.glob("**/*.Report/**/*.json"):
+        if CARPETA_CACHE_PBIP in ruta.parts:
+            continue
+        pendientes: list[Any] = [json.loads(ruta.read_text(encoding="utf-8"))]
+        while pendientes:
+            nodo = pendientes.pop()
+            if isinstance(nodo, dict):
+                referencia = nodo.get("Measure")
+                if isinstance(referencia, dict) and isinstance(referencia.get("Property"), str):
+                    medidas.add(referencia["Property"])
+                pendientes.extend(nodo.values())
+            elif isinstance(nodo, list):
+                pendientes.extend(nodo)
+    return medidas
+
+
+def filtrar_hallazgos_bpa(
+    hallazgos: Sequence[HallazgoBpa], medidas_reporte: set[str]
+) -> list[HallazgoBpa]:
+    """Descarta las medidas «sin uso» que sí usa el reporte; el resto de los hallazgos queda.
+
+    Args:
+        hallazgos: lo que encontró el BPA.
+        medidas_reporte: medidas referenciadas por el reporte.
+
+    Returns:
+        Los hallazgos que dan NO-GO.
+    """
+    pendientes = []
+    for hallazgo in hallazgos:
+        medida = PATRON_MEDIDA_BPA.match(hallazgo.objeto)
+        usada = medida is not None and medida["nombre"] in medidas_reporte
+        if hallazgo.regla == REGLA_MEDIDAS_SIN_USO and usada:
+            continue
+        pendientes.append(hallazgo)
+    return pendientes
+
+
+def capa_bpa(modo: str) -> str | NoAplica:
+    """Corre el Best Practice Analyzer sobre el modelo semántico, solo en local (ADR 0015).
+
+    Las excepciones aceptadas viven en el modelo, en la anotación
+    ``BestPracticeAnalyzer_IgnoreRules``, y el BPA ya no las informa. Las medidas sin referencias
+    DAX se cruzan con el reporte. Cualquier otro hallazgo da NO-GO.
+
+    Args:
+        modo: en ci no aplica, porque Tabular Editor 2 es de Windows.
+
+    Returns:
+        El detalle.
+
+    Raises:
+        CapaFallidaError: si falta una ruta, Tabular Editor no carga el modelo o queda un hallazgo.
+    """
+    if modo == MODO_CI:
+        return NoAplica("Tabular Editor 2 es de Windows y el CI corre en ubuntu-24.04 (ADR 0015)")
+    definiciones = sorted(CARPETA_REPORTE.glob("**/*.SemanticModel/definition"))
+    if not definiciones:
+        return NoAplica("No hay modelo semántico en reporte/")
+    ejecutable = leer_ruta_entorno(CLAVE_TABULAR_EDITOR)
+    reglas = leer_ruta_entorno(CLAVE_BPA_REGLAS)
+    medidas_reporte = leer_medidas_reporte(CARPETA_REPORTE)
+    aceptadas = 0
+    for definicion in definiciones:
+        salida = exigir([str(ejecutable), str(definicion), "-A", str(reglas)], "Tabular Editor")
+        hallazgos = leer_hallazgos_bpa(salida)
+        pendientes = filtrar_hallazgos_bpa(hallazgos, medidas_reporte)
+        if pendientes:
+            lineas = [f'{hallazgo.objeto}: "{hallazgo.regla}"' for hallazgo in pendientes]
+            raise CapaFallidaError(
+                f"BPA: {len(pendientes)} hallazgos en {definicion.parent.name}",
+                ultimas_lineas("\n".join(lineas)),
+            )
+        aceptadas += len(hallazgos)
+    return f"BPA sin hallazgos; {aceptadas} medidas sin referencias DAX que usa el reporte"
+
+
 FUNCIONES_CAPA: dict[str, Capa] = {
     "estilo": capa_estilo,
     "unitarias": capa_unitarias,
@@ -886,6 +1020,7 @@ FUNCIONES_CAPA: dict[str, Capa] = {
     "seguridad": capa_seguridad,
     "documentacion": capa_documentacion,
     "propios": capa_propios,
+    "bpa": capa_bpa,
 }
 
 
