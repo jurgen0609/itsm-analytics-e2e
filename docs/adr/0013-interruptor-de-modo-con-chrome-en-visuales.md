@@ -52,9 +52,10 @@ falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra 
 - **"Limpiar":** un bookmark por página que lleva solo sus segmentadores al valor con que abre la
   página: Período a "Marzo a mayo de 2016" (D4), Fecha de corte al 31/05/2016 y el resto a "Todas".
   No toca `Modo`. Período y Fecha de corte pasan a selección única con ese valor por defecto.
-- **Contador:** un botón sin relleno con el texto de `LA Filtros Activos` ("Sin filtros", "1 filtro
-  activo", "N filtros activos"), que cuenta los segmentadores filtrados con `ISFILTERED`. Período y
-  Fecha de corte cuentan siempre que tengan valor, como en el prototipo.
+- **Contador:** un HTML Content con `HTML Contador Filtros` ("Sin filtros", "1 filtro activo", "N
+  filtros activos"), que cuenta los segmentadores filtrados con `ISFILTERED`. Período y Fecha de
+  corte cuentan siempre que tengan valor, como en el prototipo. Nació como botón con el texto de
+  una medida `LA`; pasó a HTML Content con cada página del paso 6 de T7.
 - **Color por modo:** el tema base es el claro, con fondo `panel`, borde `bordePanel` y radio de
   12 px para todos los visuales (`herramientas/generar_tema_pbi.py`; en oscuro el borde es
   transparente y el tema toma el color del panel). El color que cambia con el modo va por medida

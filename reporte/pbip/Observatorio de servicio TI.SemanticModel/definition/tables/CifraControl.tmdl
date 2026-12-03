@@ -1,6 +1,8 @@
+/// Propósito : cifras de control de la sección 8 de la spec, de cfg.cifra_control.
 table CifraControl
 	lineageTag: deb493ce-e259-466b-bf9b-57e352b7c15d
 
+	/// Código de la cifra de control.
 	column CodigoCifra
 		dataType: string
 		lineageTag: 0a1d49a9-e295-4d3b-8b64-5e4bbb32ee6a
@@ -9,6 +11,7 @@ table CifraControl
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Nombre de la cifra de control.
 	column NombreCifra
 		dataType: string
 		lineageTag: 86dbeaea-c6b9-47ac-9bb1-aba3cc3b9185
@@ -18,13 +21,17 @@ table CifraControl
 		annotation SummarizationSetBy = Automatic
 
 	column ValorEsperado
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: c1ab656c-927e-4189-8a38-83f78a21379c
 		summarizeBy: none
 		sourceColumn: ValorEsperado
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Reloj de la API desde el que la regla CC01 exige la cifra.
 	column RelojDesde
 		dataType: dateTime
 		lineageTag: e0ca37bb-c35a-425e-94fd-3c10c29c084a
@@ -33,6 +40,7 @@ table CifraControl
 
 		annotation SummarizationSetBy = Automatic
 
+	/// De dónde sale el valor esperado de la cifra.
 	column Origen
 		dataType: string
 		lineageTag: 3183edca-654b-4f96-a77e-28c52624e9f3
@@ -50,9 +58,18 @@ table CifraControl
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "cfg", Item = "cifra_control"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "cfg", Item = "cifra_control"]}[Data],
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        TablaOrigen,
+				        {
+				            {"ValorEsperado", Currency.Type}
+				        }
+				    )
 				in
-				    TablaOrigen
+				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

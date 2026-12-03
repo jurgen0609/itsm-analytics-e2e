@@ -1,3 +1,4 @@
+/// Propósito : hecho de transiciones, una fila por evento del log fuera de cuarentena, de gold.hecho_transicion; se refresca en incremental por FechaEvento (ADR 0012).
 table Transicion
 	lineageTag: 2eeef8e5-309d-46bc-93b5-8f5fb37a6f1b
 
@@ -15,20 +16,23 @@ table Transicion
 			    // El filtro se pliega a SQL y usa el índice sobre FechaEvento (ADR 0012).
 			    FilasDelRango = Table.SelectRows(
 			        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
+			    ),
+			    // IdEvento e IdLotePublicacion son claves técnicas que el reporte no usa.
+			    ColumnasDelModelo = Table.RemoveColumns(
+			        FilasDelRango,
+			        {"IdEvento", "IdLotePublicacion"}
+			    ),
+			    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+			    TiposDelModelo = Table.TransformColumnTypes(
+			        ColumnasDelModelo,
+			        {
+			            {"HorasDesdeAnterior", Currency.Type}
+			        }
 			    )
 			in
-			    FilasDelRango
+			    TiposDelModelo
 
-	column IdEvento
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: fe908e57-5582-43b2-9b0d-3038f700073e
-		summarizeBy: none
-		sourceColumn: IdEvento
-
-		annotation SummarizationSetBy = Automatic
-
+	/// Número del incidente del evento.
 	column NumeroIncidente
 		dataType: string
 		lineageTag: 7ad2804e-9724-4c2b-a7b6-684463eea74f
@@ -37,6 +41,7 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Número de modificación del evento en la fuente.
 	column NumeroModificacion
 		dataType: int64
 		formatString: 0
@@ -46,6 +51,7 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Orden del evento dentro de su incidente.
 	column OrdenEvento
 		dataType: int64
 		formatString: 0
@@ -55,6 +61,7 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha y hora del evento.
 	column FechaEvento
 		dataType: dateTime
 		formatString: General Date
@@ -68,6 +75,7 @@ table Transicion
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 19865c2a-749b-4be9-96d4-b1d851dc1a21
 		summarizeBy: none
 		sourceColumn: IdFechaEvento
@@ -78,6 +86,7 @@ table Transicion
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 2c4f3bba-5a03-4efe-887d-8907a64bed60
 		summarizeBy: none
 		sourceColumn: IdEstado
@@ -88,6 +97,7 @@ table Transicion
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: f14aaad2-6d99-4963-8d05-36532a3f1e63
 		summarizeBy: none
 		sourceColumn: IdEstadoAnterior
@@ -98,6 +108,7 @@ table Transicion
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 89571b77-fda8-487b-b7f0-64e8aa50bb6d
 		summarizeBy: none
 		sourceColumn: IdGrupo
@@ -108,12 +119,14 @@ table Transicion
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: b16f4d7d-90a1-4863-a60d-7a34cd54b5c5
 		summarizeBy: none
 		sourceColumn: IdGrupoAnterior
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el incidente cumplía el SLA en el evento.
 	column CumpleSla
 		dataType: boolean
 		lineageTag: ac570e1d-2336-4b11-ac04-5aa2ae360c71
@@ -122,6 +135,7 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el evento cambia el estado del incidente.
 	column EsCambioEstado
 		dataType: boolean
 		lineageTag: 95bc4804-2c10-44b9-9850-3b70a188c1cb
@@ -130,6 +144,7 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el evento cambia el grupo de asignación.
 	column EsTraspasoGrupo
 		dataType: boolean
 		lineageTag: bf964472-a513-4b12-95ed-1e40a9e45b4f
@@ -138,24 +153,17 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
-	column IdLotePublicacion
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: dc38a646-d289-4da1-b49b-4779a39027c9
-		summarizeBy: none
-		sourceColumn: IdLotePublicacion
-
-		annotation SummarizationSetBy = Automatic
-
+	/// Horas desde el evento anterior del mismo incidente.
 	column HorasDesdeAnterior
-		dataType: double
+		dataType: decimal
+		formatString: #,0.00
 		lineageTag: 7f74d033-f8e8-4269-9376-69ac5515e40e
 		summarizeBy: none
 		sourceColumn: HorasDesdeAnterior
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Reloj del lote que publicó el evento.
 	column FechaPublicacion
 		dataType: dateTime
 		formatString: General Date
@@ -179,9 +187,21 @@ table Transicion
 				    // El filtro se pliega a SQL y usa el índice sobre FechaEvento (ADR 0012).
 				    FilasDelRango = Table.SelectRows(
 				        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
+				    ),
+				    // IdEvento e IdLotePublicacion son claves técnicas que el reporte no usa.
+				    ColumnasDelModelo = Table.RemoveColumns(
+				        FilasDelRango,
+				        {"IdEvento", "IdLotePublicacion"}
+				    ),
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        ColumnasDelModelo,
+				        {
+				            {"HorasDesdeAnterior", Currency.Type}
+				        }
 				    )
 				in
-				    FilasDelRango
+				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
 

@@ -1,3 +1,4 @@
+/// Propósito : ubicaciones del incidente, de gold.dim_ubicacion.
 table Ubicacion
 	lineageTag: c104f411-c424-46e1-b9ee-636bf4a3132f
 
@@ -6,12 +7,14 @@ table Ubicacion
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 18491f48-8081-46e9-a12c-c51ef1536267
 		summarizeBy: none
 		sourceColumn: IdUbicacion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Ubicación del incidente.
 	column NombreUbicacion
 		dataType: string
 		lineageTag: bcdf7069-c6ca-4128-b28f-9216a591bc66
@@ -20,6 +23,7 @@ table Ubicacion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si la ubicación viene sin dato en la fuente.
 	column EsSinDato
 		dataType: boolean
 		lineageTag: 8dee52aa-87d9-4fed-be01-3d4d19248fca

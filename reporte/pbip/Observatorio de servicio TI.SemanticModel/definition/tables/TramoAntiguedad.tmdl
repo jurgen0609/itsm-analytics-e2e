@@ -1,6 +1,8 @@
+/// Propósito : tramos de antigüedad en días del backlog abierto a la fecha de corte.
 table TramoAntiguedad
 	lineageTag: 0b6a3f0e-5d1c-5a8e-9b7d-3c2f1e0a9d41
 
+	/// Rótulo del tramo de antigüedad.
 	column Tramo
 		dataType: string
 		lineageTag: 5e2b8c71-0a4d-5f39-8e16-7d9c3b2a1f50
@@ -11,6 +13,7 @@ table TramoAntiguedad
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Primer día del tramo.
 	column DiasDesde
 		dataType: int64
 		formatString: 0
@@ -21,6 +24,7 @@ table TramoAntiguedad
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Último día del tramo; vacío en el último.
 	column DiasHasta
 		dataType: int64
 		formatString: 0
@@ -33,6 +37,7 @@ table TramoAntiguedad
 
 	column Orden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 6f8a1b05-4d7b-5c82-b149-0a2f6e5d4c83
 		summarizeBy: none
@@ -58,4 +63,6 @@ table TramoAntiguedad
 				)
 
 	annotation PBI_Id = 3d9f6b2c8e1a4f5b9c7d0e2a6b4f8c1d
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

@@ -1,3 +1,4 @@
+/// Propósito : pares de categoría y subcategoría del incidente, de gold.dim_categoria.
 table Categoria
 	lineageTag: d59e41db-5d63-4cf8-805f-14b564bf3b3f
 
@@ -6,12 +7,14 @@ table Categoria
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 80028c73-91c6-4ad7-b169-35d2f23d5d29
 		summarizeBy: none
 		sourceColumn: IdCategoria
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Categoría del incidente.
 	column NombreCategoria
 		dataType: string
 		lineageTag: 0c46800e-bf30-4819-9b96-b80790f8eb59
@@ -20,6 +23,7 @@ table Categoria
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Subcategoría del incidente dentro de su categoría.
 	column NombreSubcategoria
 		dataType: string
 		lineageTag: 2cd218bc-235e-4782-adc8-db266ad6c08e
@@ -28,6 +32,7 @@ table Categoria
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si la categoría o la subcategoría vienen sin dato en la fuente.
 	column EsSinDato
 		dataType: boolean
 		lineageTag: f8f5798f-cdb5-4d57-acfe-6ce67ef05480

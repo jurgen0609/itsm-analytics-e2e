@@ -1,3 +1,4 @@
+/// Propósito : prioridades del incidente, de gold.dim_prioridad.
 table Prioridad
 	lineageTag: de9cc8a9-3c71-48fa-ad04-72f4d817fc74
 
@@ -6,12 +7,14 @@ table Prioridad
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 389ddee5-92c7-4f55-a06d-1e7e3476cd2e
 		summarizeBy: none
 		sourceColumn: IdPrioridad
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Prioridad del incidente.
 	column NombrePrioridad
 		dataType: string
 		lineageTag: 62dfddb3-770a-45ee-a89f-652bcd053cd9
@@ -20,6 +23,7 @@ table Prioridad
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Nivel numérico de la prioridad: 1 es la más alta.
 	column NivelPrioridad
 		dataType: int64
 		formatString: 0

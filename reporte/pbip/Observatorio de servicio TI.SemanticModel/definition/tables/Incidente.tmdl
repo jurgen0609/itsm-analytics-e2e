@@ -1,6 +1,8 @@
+/// Propósito : hecho de incidentes, una fila por incidente con el estado de su último evento publicado, de gold.hecho_incidente.
 table Incidente
 	lineageTag: 7882f1b4-98bd-440c-b191-6e81eeb8eb39
 
+	/// Número del incidente, la clave de negocio.
 	column NumeroIncidente
 		dataType: string
 		lineageTag: d08e5be6-e3d7-4e90-8b01-e616a7d22286
@@ -9,6 +11,7 @@ table Incidente
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha y hora de apertura del incidente.
 	column FechaApertura
 		dataType: dateTime
 		formatString: General Date
@@ -22,12 +25,14 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: a310ced2-40d2-4915-934c-4205f1935ac6
 		summarizeBy: none
 		sourceColumn: IdFechaApertura
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha y hora de resolución; vacía si no se resolvió.
 	column FechaResolucion
 		dataType: dateTime
 		formatString: General Date
@@ -41,12 +46,14 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 50a693f3-a28f-4d82-b7ce-a2a4a85eff4b
 		summarizeBy: none
 		sourceColumn: IdFechaResolucion
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha y hora de cierre; vacía si no se cerró.
 	column FechaCierre
 		dataType: dateTime
 		formatString: General Date
@@ -56,16 +63,7 @@ table Incidente
 
 		annotation SummarizationSetBy = Automatic
 
-	column IdFechaCierre
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 59d346c5-b2c7-41c2-93f0-f76770077da6
-		summarizeBy: none
-		sourceColumn: IdFechaCierre
-
-		annotation SummarizationSetBy = Automatic
-
+	/// De dónde sale la resolución: fuente, log o ninguno.
 	column OrigenResolucion
 		dataType: string
 		lineageTag: d5dfee92-ce77-468f-be5d-98fcdac9e5d3
@@ -78,12 +76,14 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: e2813ae7-2b93-40c7-9e91-9858efca9533
 		summarizeBy: none
 		sourceColumn: IdPrioridad
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Impacto del incidente.
 	column Impacto
 		dataType: string
 		lineageTag: 7ca2b6d3-d4a9-4ab9-89a0-a816fe35b638
@@ -92,6 +92,7 @@ table Incidente
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Urgencia del incidente.
 	column Urgencia
 		dataType: string
 		lineageTag: 9a71bf5b-5125-4ca8-bd46-d1fa83bfba72
@@ -104,6 +105,7 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 90695587-bbf9-4034-9522-686a1024aefd
 		summarizeBy: none
 		sourceColumn: IdCategoria
@@ -114,6 +116,7 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: d7c4ea6e-cd3b-4cb3-93cb-46eedcd1b5cd
 		summarizeBy: none
 		sourceColumn: IdGrupo
@@ -124,6 +127,7 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 5070625f-7906-4d88-ba83-0990931f3f60
 		summarizeBy: none
 		sourceColumn: IdUbicacion
@@ -134,6 +138,7 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: ced5169c-1407-4dd1-b303-33653a62446e
 		summarizeBy: none
 		sourceColumn: IdCanal
@@ -144,12 +149,14 @@ table Incidente
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 72273166-733f-454a-ad71-1e80e38219a9
 		summarizeBy: none
 		sourceColumn: IdEstado
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el incidente cumplió el SLA de la fuente; vacío sin resolución.
 	column CumpleSla
 		dataType: boolean
 		lineageTag: 34777bc8-cd22-4fcf-b03c-78ea214d707c
@@ -158,6 +165,7 @@ table Incidente
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Veces que el incidente se reabrió.
 	column CantidadReaperturas
 		dataType: int64
 		formatString: 0
@@ -169,13 +177,16 @@ table Incidente
 
 	column CantidadReasignaciones
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 57d9e66a-0b42-4052-ae28-9a2bc96491a5
 		summarizeBy: none
 		sourceColumn: CantidadReasignaciones
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Eventos publicados del incidente.
 	column CantidadEventos
 		dataType: int64
 		formatString: 0
@@ -186,7 +197,10 @@ table Incidente
 		annotation SummarizationSetBy = Automatic
 
 	column HorasAResolucion
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: b46b3afb-3f68-4f9e-9826-c312f7447013
 		summarizeBy: none
 		sourceColumn: HorasAResolucion
@@ -194,7 +208,10 @@ table Incidente
 		annotation SummarizationSetBy = Automatic
 
 	column HorasEnCola
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: d3b931a7-3721-4ecc-aeed-fdbaac62d0d3
 		summarizeBy: none
 		sourceColumn: HorasEnCola
@@ -202,7 +219,10 @@ table Incidente
 		annotation SummarizationSetBy = Automatic
 
 	column HorasEnTrabajo
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: d10aaa6e-c790-413f-899f-7840f1f2e343
 		summarizeBy: none
 		sourceColumn: HorasEnTrabajo
@@ -210,7 +230,10 @@ table Incidente
 		annotation SummarizationSetBy = Automatic
 
 	column HorasEnEspera
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: 1bf24103-857f-45d3-8bc0-9f77bba4ffb6
 		summarizeBy: none
 		sourceColumn: HorasEnEspera
@@ -218,13 +241,17 @@ table Incidente
 		annotation SummarizationSetBy = Automatic
 
 	column HorasEnResueltoPrevio
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
 		lineageTag: 6ff79ae7-3113-4324-b940-55a5c4f34aeb
 		summarizeBy: none
 		sourceColumn: HorasEnResueltoPrevio
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Reloj del último lote que publicó un evento del incidente.
 	column FechaPublicacion
 		dataType: dateTime
 		formatString: General Date
@@ -243,9 +270,25 @@ table Incidente
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "hecho_incidente"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "hecho_incidente"]}[Data],
+				    // La fecha de cierre no tiene rol en el reporte: FechaCierre queda sin relación con Fecha.
+				    ColumnasDelModelo = Table.RemoveColumns(
+				        TablaOrigen,
+				        {"IdFechaCierre"}
+				    ),
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        ColumnasDelModelo,
+				        {
+				            {"HorasAResolucion", Currency.Type},
+				            {"HorasEnCola", Currency.Type},
+				            {"HorasEnTrabajo", Currency.Type},
+				            {"HorasEnEspera", Currency.Type},
+				            {"HorasEnResueltoPrevio", Currency.Type}
+				        }
+				    )
 				in
-				    TablaOrigen
+				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
 

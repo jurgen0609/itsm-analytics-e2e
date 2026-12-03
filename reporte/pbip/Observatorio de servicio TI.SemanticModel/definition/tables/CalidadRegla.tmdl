@@ -1,3 +1,4 @@
+/// Propósito : resultado de cada regla de calidad, una fila por lote y regla evaluada, de gold.vw_calidad_regla.
 table CalidadRegla
 	lineageTag: 55ab3016-9573-48e6-9ea3-5b2147fddad5
 
@@ -5,6 +6,7 @@ table CalidadRegla
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 6b22c861-f410-479f-b4e7-2d0d9bf66fba
 		summarizeBy: none
 		sourceColumn: IdLote
@@ -14,52 +16,27 @@ table CalidadRegla
 	column IdRegla
 		dataType: string
 		isHidden
+		isAvailableInMdx: false
 		lineageTag: a41d92c6-80ba-4575-b1d1-8295a95e7960
 		summarizeBy: none
 		sourceColumn: IdRegla
 
 		annotation SummarizationSetBy = Automatic
 
-	column NombreRegla
-		dataType: string
-		lineageTag: 5e54b6f2-09cc-4dc2-b077-88962a2a12ff
-		summarizeBy: none
-		sourceColumn: NombreRegla
-
-		annotation SummarizationSetBy = Automatic
-
-	column Capa
-		dataType: string
-		lineageTag: 7c2005de-a5df-434b-b5ca-32685e007362
-		summarizeBy: none
-		sourceColumn: Capa
-
-		annotation SummarizationSetBy = Automatic
-
-	column Severidad
-		dataType: string
-		lineageTag: 95eb3eeb-8cd3-4f8a-8801-2f26beb76b6d
-		summarizeBy: none
-		sourceColumn: Severidad
-
-		annotation SummarizationSetBy = Automatic
-
-	column Unidad
-		dataType: string
-		lineageTag: 2ae13c04-1ea5-4adf-9995-e5add44cf829
-		summarizeBy: none
-		sourceColumn: Unidad
-
-		annotation SummarizationSetBy = Automatic
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
 
 	column Valor
-		dataType: double
+		dataType: decimal
+		isHidden
+		formatString: #,0.####
+		isAvailableInMdx: false
 		lineageTag: 44316cdc-e6e1-42ac-8d19-c4c7739c92c6
 		summarizeBy: none
 		sourceColumn: Valor
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Resultado de la regla en el lote: OK, AVISA o FRENA.
 	column Resultado
 		dataType: string
 		lineageTag: c3d53523-6302-45f3-84b8-d256bdc58de3
@@ -68,22 +45,7 @@ table CalidadRegla
 
 		annotation SummarizationSetBy = Automatic
 
-	column UmbralAviso
-		dataType: double
-		lineageTag: 55009dc5-0b04-4642-9ef5-faf3acfc968f
-		summarizeBy: none
-		sourceColumn: UmbralAviso
-
-		annotation SummarizationSetBy = Automatic
-
-	column UmbralFreno
-		dataType: double
-		lineageTag: 4668065a-0fbb-410a-a08e-08c9b634b9e7
-		summarizeBy: none
-		sourceColumn: UmbralFreno
-
-		annotation SummarizationSetBy = Automatic
-
+	/// Filas que no cumplen la regla en el lote.
 	column FilasAfectadas
 		dataType: int64
 		formatString: 0
@@ -93,6 +55,7 @@ table CalidadRegla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Detalle del resultado, con el valor medido y su contexto.
 	column Detalle
 		dataType: string
 		lineageTag: e3b0a76b-56d0-427e-aa8f-984f007d66d1
@@ -101,6 +64,7 @@ table CalidadRegla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Momento en que se evaluó la regla, en UTC.
 	column FechaEvaluacionUtc
 		dataType: dateTime
 		formatString: General Date
@@ -119,9 +83,21 @@ table CalidadRegla
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_regla"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_regla"]}[Data],
+				    // Los atributos de la regla vienen de la tabla Regla por IdRegla.
+				    ColumnasDelModelo = Table.RemoveColumns(
+				        TablaOrigen,
+				        {"NombreRegla", "Capa", "Severidad", "Unidad", "UmbralAviso", "UmbralFreno"}
+				    ),
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        ColumnasDelModelo,
+				        {
+				            {"Valor", Currency.Type}
+				        }
+				    )
 				in
-				    TablaOrigen
+				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
 

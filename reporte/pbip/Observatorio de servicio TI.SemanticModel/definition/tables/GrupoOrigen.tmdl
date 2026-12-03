@@ -1,3 +1,4 @@
+/// Propósito : copia de los grupos de asignación que filtra el grupo que entrega un traspaso.
 table GrupoOrigen
 	lineageTag: 9a5966e4-29cb-478b-b4c5-749c1eb3e3b8
 
@@ -6,12 +7,14 @@ table GrupoOrigen
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: c017e529-bade-4d33-a9b6-cf98c1cbba58
 		summarizeBy: none
 		sourceColumn: IdGrupo
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Grupo de asignación que entrega el traspaso.
 	column NombreGrupo
 		dataType: string
 		lineageTag: 1df6a774-1d2f-48b4-9a90-47ad539e4f95
@@ -20,6 +23,7 @@ table GrupoOrigen
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el grupo viene sin dato en la fuente.
 	column EsSinDato
 		dataType: boolean
 		lineageTag: 2ba6390e-c2e4-4b48-a032-30198393ce22

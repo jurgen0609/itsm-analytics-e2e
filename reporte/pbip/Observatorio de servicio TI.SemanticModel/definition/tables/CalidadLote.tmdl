@@ -1,16 +1,20 @@
+/// Propósito : auditoría de la ingesta, una fila por lote, de gold.vw_calidad_lote.
 table CalidadLote
 	lineageTag: 23020a85-8f14-4324-80b2-c1b9f2e9a969
 
 	column IdLote
 		dataType: int64
+		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 9e4c9b10-9ebf-4e9d-9570-7b486f9988fe
 		summarizeBy: none
 		sourceColumn: IdLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Estado final del lote: publicado, frenado, fallido o en_curso.
 	column Estado
 		dataType: string
 		lineageTag: e891d6cb-74d8-4575-ba83-c1db4b8b3439
@@ -19,6 +23,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Reloj de la API simulada con que corrió el lote.
 	column RelojApi
 		dataType: dateTime
 		formatString: General Date
@@ -28,6 +33,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Inicio de la ventana de eventos que pidió el lote.
 	column VentanaDesde
 		dataType: dateTime
 		formatString: General Date
@@ -37,6 +43,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fin de la ventana de eventos que pidió el lote.
 	column VentanaHasta
 		dataType: dateTime
 		formatString: General Date
@@ -46,6 +53,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Inicio de la corrida del lote, en UTC.
 	column FechaInicioUtc
 		dataType: dateTime
 		formatString: General Date
@@ -55,6 +63,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fin de la corrida del lote, en UTC.
 	column FechaFinUtc
 		dataType: dateTime
 		formatString: General Date
@@ -64,6 +73,7 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Mensaje del lote, con la causa si frenó o falló.
 	column Mensaje
 		dataType: string
 		lineageTag: 1b966bca-63fa-4b56-9564-adac8c16084c
@@ -74,13 +84,16 @@ table CalidadLote
 
 	column FilasNuevas
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: ef685fc2-97b2-4be5-8432-3837548f8e33
 		summarizeBy: none
 		sourceColumn: FilasNuevas
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Filas que el lote publicó en gold.
 	column FilasPublicadas
 		dataType: int64
 		formatString: 0
@@ -90,8 +103,10 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Duración de la corrida del lote, en segundos.
 	column DuracionSegundos
-		dataType: double
+		dataType: decimal
+		formatString: #,0.000
 		lineageTag: 72a74295-b2cd-491e-8c0c-a3b1c1c53ab6
 		summarizeBy: none
 		sourceColumn: DuracionSegundos
@@ -100,7 +115,9 @@ table CalidadLote
 
 	column ReglasAvisa
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 2977c4e1-5ae6-42e5-88b7-0c02d05a7105
 		summarizeBy: none
 		sourceColumn: ReglasAvisa
@@ -109,7 +126,9 @@ table CalidadLote
 
 	column ReglasFrena
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 774c5bc9-f553-4ab0-85e0-88a0038daff5
 		summarizeBy: none
 		sourceColumn: ReglasFrena
@@ -125,9 +144,16 @@ table CalidadLote
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_lote"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_lote"]}[Data],
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        TablaOrigen,
+				        {
+				            {"DuracionSegundos", Currency.Type}
+				        }
+				    )
 				in
-				    TablaOrigen
+				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
 

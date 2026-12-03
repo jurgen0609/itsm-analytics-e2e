@@ -1,6 +1,8 @@
+/// Propósito : períodos del segmentador: Marzo a mayo de 2016 (D4) y Todo el registro.
 table Periodo
 	lineageTag: a0f78f4d-a035-45d7-bd54-745c4850f2df
 
+	/// Período con que se leen las páginas.
 	column NombrePeriodo
 		dataType: string
 		lineageTag: 4d93faff-9c32-44f7-a233-57a92cb7647d
@@ -13,6 +15,7 @@ table Periodo
 
 	column Orden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 881e21dd-37a6-4a63-87f9-42782d695bc0
 		summarizeBy: none
@@ -31,4 +34,6 @@ table Periodo
 				)
 
 	annotation PBI_Id = 5a58bd5accbe48a4ba6d10c61abac334
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

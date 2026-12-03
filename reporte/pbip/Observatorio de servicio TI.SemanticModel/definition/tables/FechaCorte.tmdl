@@ -1,6 +1,8 @@
+/// Propósito : fechas que se pueden elegir como corte del backlog en la página Backlog.
 table FechaCorte
 	lineageTag: debcb404-a7ee-44db-8d30-49fd608b3f63
 
+	/// Fecha de corte del backlog.
 	column FechaCorte
 		dataType: dateTime
 		formatString: dd/mm/yyyy
@@ -16,4 +18,6 @@ table FechaCorte
 		source = SELECTCOLUMNS( Fecha, "FechaCorte", Fecha[Fecha] )
 
 	annotation PBI_Id = 8130c87b0ab341af8a2fe421cc5ca8a5
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

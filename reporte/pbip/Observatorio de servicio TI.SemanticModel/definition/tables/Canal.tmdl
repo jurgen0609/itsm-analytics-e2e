@@ -1,3 +1,4 @@
+/// Propósito : canales por los que se abre el incidente, de gold.dim_canal.
 table Canal
 	lineageTag: f79a2242-f808-4206-b7f1-8ccd592f3a2b
 
@@ -6,12 +7,14 @@ table Canal
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 23528f33-8d69-41a9-ac90-209bd23ddd22
 		summarizeBy: none
 		sourceColumn: IdCanal
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Canal por el que se abrió el incidente.
 	column NombreCanal
 		dataType: string
 		lineageTag: 9ecb2fd1-e1fc-49c0-8f17-c0ff54d07836

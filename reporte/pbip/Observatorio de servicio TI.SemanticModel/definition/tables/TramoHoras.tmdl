@@ -4,6 +4,7 @@ table TramoHoras
 
 	column Orden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: d4b24db2-4923-5b14-8705-a99d187e844c
 		summarizeBy: none
@@ -12,8 +13,10 @@ table TramoHoras
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Borde inferior del tramo, en horas.
 	column Desde
-		dataType: double
+		dataType: decimal
+		formatString: #,0.##
 		lineageTag: 3653f85f-2d86-57d3-b09b-02a5633246d6
 		summarizeBy: none
 		isNameInferred
@@ -21,8 +24,10 @@ table TramoHoras
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Borde superior del tramo, en horas; vacío en el último.
 	column Hasta
-		dataType: double
+		dataType: decimal
+		formatString: #,0.##
 		lineageTag: a717dc0f-acca-51c9-ae05-59cd00b75ea2
 		summarizeBy: none
 		isNameInferred
@@ -30,6 +35,7 @@ table TramoHoras
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Rótulo del tramo en el eje del histograma.
 	column Etiqueta
 		dataType: string
 		lineageTag: d62c227c-7a5e-55c5-b641-afacd5d89559
@@ -63,10 +69,12 @@ table TramoHoras
 				        , ( 15, 2048, BLANK(), "2.048 h" )
 				    }
 				    , "Orden", [Value1]
-				    , "Desde", [Value2]
-				    , "Hasta", [Value3]
+				    , "Desde", CURRENCY( [Value2] )
+				    , "Hasta", IF( ISBLANK( [Value3] ), BLANK(), CURRENCY( [Value3] ) )
 				    , "Etiqueta", [Value4]
 				)
 
 	annotation PBI_Id = caaf4d65199d556396bb5f0fd0e6bf41
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

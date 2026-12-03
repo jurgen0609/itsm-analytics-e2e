@@ -1,6 +1,8 @@
+/// Propósito : eventos retenidos en cuarentena, una fila por evento y regla, de gold.vw_calidad_cuarentena.
 table CalidadCuarentena
 	lineageTag: 6ad672ee-bdfa-405c-b6a4-a60ddb66e784
 
+	/// Clave del evento en raw.evento_incidente.
 	column IdEvento
 		dataType: int64
 		formatString: 0
@@ -13,30 +15,27 @@ table CalidadCuarentena
 	column IdRegla
 		dataType: string
 		isHidden
+		isAvailableInMdx: false
 		lineageTag: 28189dc6-be88-4351-b6b0-38bd6bd47e1c
 		summarizeBy: none
 		sourceColumn: IdRegla
 
 		annotation SummarizationSetBy = Automatic
 
-	column NombreRegla
-		dataType: string
-		lineageTag: 501cdd8c-54df-4653-ae39-921b2ffac5e1
-		summarizeBy: none
-		sourceColumn: NombreRegla
-
-		annotation SummarizationSetBy = Automatic
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
 
 	column IdLote
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: e67acb66-8af0-407b-b7b6-afe7f300e631
 		summarizeBy: none
 		sourceColumn: IdLote
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Lote que trajo el evento a RAW.
 	column IdLoteLlegada
 		dataType: int64
 		formatString: 0
@@ -46,6 +45,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Número del incidente del evento retenido.
 	column NumeroIncidente
 		dataType: string
 		lineageTag: cadab2ab-6897-497f-9f70-a8b3c43c603f
@@ -54,6 +54,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Número de modificación del evento en la fuente, como llegó.
 	column NumeroModificacion
 		dataType: string
 		lineageTag: 2a7f121d-0b00-47b4-ab5b-7c6c062fcdea
@@ -62,6 +63,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Estado del incidente en el evento retenido, como llegó.
 	column NombreEstado
 		dataType: string
 		lineageTag: 1d12485c-5a89-45a3-b074-3969adc1bbc8
@@ -70,6 +72,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Motivo por el que la regla retuvo el evento.
 	column Motivo
 		dataType: string
 		lineageTag: 2b0fd075-0312-4a49-9fc6-f1696caeb96c
@@ -78,6 +81,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Momento en que el evento entró a cuarentena, en UTC.
 	column FechaRegistroUtc
 		dataType: dateTime
 		formatString: General Date
@@ -87,6 +91,7 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha de actualización del evento en la fuente.
 	column FechaActualizacion
 		dataType: dateTime
 		formatString: General Date
@@ -105,9 +110,14 @@ table CalidadCuarentena
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_cuarentena"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_cuarentena"]}[Data],
+				    // El nombre de la regla viene de la tabla Regla por IdRegla.
+				    ColumnasDelModelo = Table.RemoveColumns(
+				        TablaOrigen,
+				        {"NombreRegla"}
+				    )
 				in
-				    TablaOrigen
+				    ColumnasDelModelo
 
 	annotation PBI_ResultType = Table
 

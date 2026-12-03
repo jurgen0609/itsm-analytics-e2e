@@ -1,6 +1,8 @@
+/// Propósito : modos de color del interruptor de sol y luna: Claro y Oscuro.
 table Modo
 	lineageTag: 9498692a-6679-4a7f-8686-b62a3a688fea
 
+	/// Modo de color: Claro u Oscuro.
 	column NombreModo
 		dataType: string
 		lineageTag: 83572464-2f54-4e13-b038-3797c367ca9e
@@ -13,6 +15,7 @@ table Modo
 
 	column Orden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 3867424c-1a8e-4fbb-8cc5-b572adac1de6
 		summarizeBy: none
@@ -31,4 +34,6 @@ table Modo
 				)
 
 	annotation PBI_Id = 95c008adaa854433b8d8893d84e9f4e5
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

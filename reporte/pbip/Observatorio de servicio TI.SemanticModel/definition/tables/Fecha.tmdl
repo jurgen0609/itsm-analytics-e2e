@@ -1,3 +1,4 @@
+/// Propósito : calendario del registro, una fila por día; filtra el incidente por su apertura (la resolución, por USERELATIONSHIP) y la transición por su evento.
 table Fecha
 	lineageTag: f1dc21e3-616b-4091-a9be-8eb175009f27
 	dataCategory: Time
@@ -6,12 +7,14 @@ table Fecha
 		dataType: int64
 		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: f6fe4e72-5d90-4fb7-a5fa-10292661e50b
 		summarizeBy: none
 		sourceColumn: IdFecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Día del calendario.
 	column Fecha
 		dataType: dateTime
 		isKey
@@ -22,6 +25,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Año del día.
 	column Anio
 		dataType: int64
 		formatString: 0
@@ -31,6 +35,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Trimestre del año, de 1 a 4.
 	column Trimestre
 		dataType: int64
 		formatString: 0
@@ -40,6 +45,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Mes del año, de 1 a 12.
 	column Mes
 		dataType: int64
 		formatString: 0
@@ -49,6 +55,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Nombre del mes.
 	column NombreMes
 		dataType: string
 		lineageTag: fae6d239-0e1a-441e-826e-f44b1bbde278
@@ -57,6 +64,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Primer día del mes del día.
 	column PrimerDiaMes
 		dataType: dateTime
 		formatString: dd/mm/yyyy
@@ -66,6 +74,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Año y mes en formato aaaa-mm.
 	column AnioMes
 		dataType: string
 		lineageTag: 0667ceee-ac20-42bf-8ccd-55431377c879
@@ -74,6 +83,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Día de la semana, de 1 (lunes) a 7 (domingo).
 	column DiaSemana
 		dataType: int64
 		formatString: 0
@@ -83,6 +93,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Nombre del día de la semana.
 	column NombreDia
 		dataType: string
 		lineageTag: 3d63a284-5131-4448-a749-78a062426c5f
@@ -91,6 +102,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el día cae en sábado o domingo.
 	column EsFinDeSemana
 		dataType: boolean
 		lineageTag: f119ebec-4d1a-42c2-b196-0bedbcbd8b9a
@@ -99,6 +111,7 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Verdadero si el día está en el período representativo D4.
 	column EsPeriodoRepresentativo
 		dataType: boolean
 		lineageTag: bda23c60-7460-47d3-803a-858e08c2d508

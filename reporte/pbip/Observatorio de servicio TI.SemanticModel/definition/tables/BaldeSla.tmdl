@@ -2,6 +2,7 @@
 table BaldeSla
 	lineageTag: 3f26fb5a-68f8-5341-94f9-b761b2336a7e
 
+	/// Grano del balde: Semana dentro de D4 o Mes con todo el registro.
 	column Grano
 		dataType: string
 		lineageTag: 8cf18c98-19f6-5d65-b32e-52a025be3dbb
@@ -11,6 +12,7 @@ table BaldeSla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Primer día del balde.
 	column Inicio
 		dataType: dateTime
 		formatString: Short Date
@@ -21,6 +23,7 @@ table BaldeSla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Último día del balde; la primera y la última semana de D4 pueden ser incompletas.
 	column Fin
 		dataType: dateTime
 		formatString: Short Date
@@ -31,6 +34,7 @@ table BaldeSla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Cantidad de días del balde.
 	column Dias
 		dataType: int64
 		formatString: 0
@@ -41,6 +45,7 @@ table BaldeSla
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Rótulo del balde en el eje de la curva de SLA.
 	column Etiqueta
 		dataType: string
 		lineageTag: 61522fce-1336-5807-aa51-e03b776222e0
@@ -110,4 +115,6 @@ table BaldeSla
 				RETURN _Baldes
 
 	annotation PBI_Id = 9880dde9d61155bcab1a916b235e7434
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

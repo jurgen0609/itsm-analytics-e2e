@@ -12,6 +12,8 @@ annotation PBI_ProTooling = ["DevMode"]
 
 annotation PBI_QueryOrder = ["Fecha", "Prioridad", "Categoria", "Grupo", "GrupoOrigen", "Ubicacion", "Canal", "Estado", "Incidente", "Transicion", "CalidadLote", "CalidadRegla", "CalidadCuarentena", "Regla", "CifraControl", "Medidas", "Servidor", "Base"]
 
+annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PERCENTAGE_FORMATTING"]}
+
 ref table Fecha
 ref table Prioridad
 ref table Categoria

@@ -7,11 +7,6 @@ relationship d842d8cb-2047-4715-b852-fe98526cf261
 	fromColumn: Incidente.IdFechaResolucion
 	toColumn: Fecha.IdFecha
 
-relationship 950148b4-7817-4953-aeab-c50959d951f1
-	isActive: false
-	fromColumn: Incidente.IdFechaCierre
-	toColumn: Fecha.IdFecha
-
 relationship a1fc4b03-f97f-41cc-a273-68d50f169600
 	fromColumn: Incidente.IdPrioridad
 	toColumn: Prioridad.IdPrioridad
@@ -50,11 +45,6 @@ relationship 25eafa16-6778-4947-81b9-fa1197b49b51
 
 relationship 9bcb4103-6dd9-422d-ab59-b784b55652bc
 	fromColumn: Transicion.IdEstado
-	toColumn: Estado.IdEstado
-
-relationship 1aa7f415-5006-4f19-9c33-6c5b3e32c9ed
-	isActive: false
-	fromColumn: Transicion.IdEstadoAnterior
 	toColumn: Estado.IdEstado
 
 relationship 2f736fbc-4a19-42a4-aa3a-401d67b78cfd

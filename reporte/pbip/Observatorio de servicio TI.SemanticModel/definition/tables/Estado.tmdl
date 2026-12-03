@@ -1,3 +1,4 @@
+/// Propósito : estados del incidente con su clase de tiempo, de gold.dim_estado.
 table Estado
 	lineageTag: 5d1d3756-4342-4792-b252-e824c6b876d7
 
@@ -6,12 +7,14 @@ table Estado
 		isHidden
 		isKey
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 8305dc5a-4a6c-4e0e-b8dc-95fac2e12bd5
 		summarizeBy: none
 		sourceColumn: IdEstado
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Estado del incidente.
 	column NombreEstado
 		dataType: string
 		lineageTag: 44b4c07f-a4be-452e-8068-8518229c8185
@@ -20,6 +23,7 @@ table Estado
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Clase de tiempo del estado: cola, trabajo, espera, resuelto o cerrado.
 	column ClaseEstado
 		dataType: string
 		lineageTag: 9df29bd1-1a17-4b9b-812d-2998467211ce
@@ -28,6 +32,7 @@ table Estado
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Orden del estado en el ciclo de vida del incidente.
 	column Orden
 		dataType: int64
 		formatString: 0

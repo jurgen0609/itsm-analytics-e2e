@@ -1,7 +1,7 @@
 {
-  "medido": "2026-12-03 00:44",
+  "medido": "2026-12-03 02:23",
   "desktop": "2.160.1151.0 (26.11)+fa98583fc25e3043c51ca825580d994cef5089a2",
-  "huella": "fd8b2efb802d8f50342aff5a9caf26c5c6d38c86ec058746d4ac88450c02a0c2",
+  "huella": "acd5502a90b8f10520d9c0a8bc04abc3c4c8fe3dd612cce642c9396803f196ef",
   "cifras": [
     {
       "codigo": "eventos_transicion",
@@ -69,7 +69,7 @@
       "esperadoSpec": 167.28,
       "decimales": 2,
       "esperadoCfg": 167.28,
-      "obtenido": 167.28006919494112,
+      "obtenido": 167.2801,
       "cuadra": true,
       "nota": null
     },

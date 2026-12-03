@@ -1,39 +1,47 @@
+/// Propósito : aloja las medidas del modelo; las de soporte del reporte (CO, HTML, LA y PA) van ocultas.
 table Medidas
 	lineageTag: 41433439-3085-44ba-acf4-5427adc65cfa
 
 	/// Propósito : modo de color elegido en el interruptor, Claro sin selección.
 	measure 'PA Modo' = SELECTEDVALUE( Modo[NombreModo], "Claro" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 7f4143f6-2cf8-56e1-8a2e-535e00bfaac6
 
 	/// Propósito : color transparente para el fondo de los botones con relleno SVG.
 	measure 'CO Transparente' = "#FFFFFF00"
+		isHidden
 		displayFolder: Diseño
 		lineageTag: a074c4fa-68b3-52cd-a720-ba4d8625b0bd
 
 	/// Propósito : color de la tinta según el modo, de tokens.json.
 	measure 'CO Tinta' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#1C2128" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 09634d16-daf0-55bd-baa2-871bb69ed7b4
 
 	/// Propósito : color de la tinta suave según el modo, de tokens.json.
 	measure 'CO Tinta Suave' = IF( [PA Modo] = "Oscuro", "#9AA3B0", "#59616E" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: c2c981cd-9caa-5dd6-8a02-e271419b4563
 
 	/// Propósito : color principal según el modo, de tokens.json.
 	measure 'CO Principal' = IF( [PA Modo] = "Oscuro", "#6FA3FF", "#2952B8" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: dddddacb-ea77-513b-8876-f5409bd8d889
 
 	/// Propósito : período con que abre el reporte, igual al de los segmentadores.
 	measure 'PA Periodo Por Defecto' = "Marzo a mayo de 2016"
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 881e811d-1331-512f-8000-c6b1de8b370c
 
 	/// Propósito : fecha de corte con que abre Backlog, igual a la de su segmentador.
 	measure 'PA Fecha Corte Por Defecto' = DATE( 2016, 5, 31 )
 		formatString: Short Date
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 76da2672-b0d9-5314-9d71-196cbeda6546
 
@@ -49,7 +57,7 @@ table Medidas
 			        + INT( ISFILTERED( Regla[NombreRegla] ) )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Diseño
 		lineageTag: be96df81-049e-5fef-8cdc-7a2c62444891
 
@@ -66,26 +74,9 @@ table Medidas
 			    _FiltrosDeAtributo + _FiltrosDeFecha
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Diseño
 		lineageTag: b0825973-48ea-585f-b846-189a0a12a0ef
-
-	/// Propósito : texto del contador de filtros activos.
-	measure 'LA Filtros Activos' =
-			VAR _Cantidad =
-			    [Filtros Activos]
-			
-			VAR _Texto =
-			    SWITCH(
-			        _Cantidad
-			        , 0, "Sin filtros"
-			        , 1, "1 filtro activo"
-			        , _Cantidad & " filtros activos"
-			    )
-			
-			RETURN _Texto
-		displayFolder: Diseño
-		lineageTag: 5b19c5c8-cc0c-5932-be8f-ffebbcc9776e
 
 	/// Propósito : color de Limpiar: principal si algún filtro se aparta del valor por defecto.
 	measure 'CO Limpiar' =
@@ -109,65 +100,81 @@ table Medidas
 			    IF( _HayCambio, [CO Principal], [CO Tinta Suave] )
 			
 			RETURN _Color
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
 
 	/// Propósito : locale de los textos: punto de miles y coma decimal, como el prototipo.
 	measure 'PA Locale' = "es-ES"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: f8b80b24-e696-508b-816f-b10f812ed987
 
 	/// Propósito : formato de un entero con separador de miles.
 	measure 'PA Formato Entero' = "#,0"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: fd1adc3a-ba8b-53e9-98e1-3663d55d2317
 
 	/// Propósito : formato de un número con un decimal.
 	measure 'PA Formato Un Decimal' = "#,0.0"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: c2111f27-34ab-5e4f-93d8-5ae1e6834038
 
 	/// Propósito : formato de un número con dos decimales.
 	measure 'PA Formato Dos Decimales' = "#,0.00"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 0bef33a5-8ab6-5212-b59f-7888cc8ce404
 
 	/// Propósito : formato de una fecha en los textos.
 	measure 'PA Formato Fecha' = "dd/MM/yyyy"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: dff70974-d3a2-54ef-9ef6-ff509ad8c89f
 
 	/// Propósito : percentil alto del tiempo de resolución (K3).
 	measure 'PA Percentil Alto' = 0.9
 		formatString: 0.0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
 
 	/// Propósito : decimales con que se cuadra la cifra de control (CC01).
 	measure 'PA Decimales Cuadre' = 2
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: eeb44977-1ed7-52ff-9480-1221c47cc04b
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : nombre del estado resuelto en la fuente.
 	measure 'PA Estado Resuelto' = "Resolved"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 7e3465b7-5677-509a-ae96-e29355bf5340
 
 	/// Propósito : nivel más bajo que cuenta como prioridad alta.
 	measure 'PA Nivel Prioridad Alta Maximo' = 2
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: b80092d4-9660-5360-8d4e-9187d7534466
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : nivel de la prioridad contra la que se comparan las altas.
 	measure 'PA Nivel Prioridad Referencia' = 3
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: a7122f79-d539-55aa-b81c-2a99a66eeaed
 
 	/// Propósito : nombre del período con todo el registro.
 	measure 'PA Periodo Todo' = "Todo el registro"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 7dce5f23-9bd9-51bb-a1a7-a7d5d26119ea
 
@@ -177,6 +184,7 @@ table Medidas
 			    SELECTEDVALUE( Periodo[NombrePeriodo], [PA Periodo Por Defecto] )
 			
 			RETURN _Periodo
+		isHidden
 		displayFolder: Base\Periodo
 		lineageTag: 0489104d-4e52-568d-8a56-bf8cb91aa23d
 
@@ -189,6 +197,7 @@ table Medidas
 			    _Periodo = [PA Periodo Por Defecto]
 			
 			RETURN _EsRepresentativo
+		isHidden
 		displayFolder: Base\Periodo
 		lineageTag: e0adba62-c701-57a9-a729-6fe8aafa3128
 
@@ -662,6 +671,7 @@ table Medidas
 			
 			RETURN _Fecha
 		formatString: Short Date
+		isHidden
 		displayFolder: Base\Backlog
 		lineageTag: 1b0c39eb-105f-5e6a-8553-c936d7fa3d93
 
@@ -840,7 +850,7 @@ table Medidas
 			    CALCULATE( MAX( CalidadLote[IdLote] ), REMOVEFILTERS( CalidadLote ), CalidadLote[RelojApi] = _Reloj )
 			
 			RETURN _IdLote
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 6391e7ec-b19f-57b5-8d15-8dbcd4c32cf8
 
@@ -857,6 +867,7 @@ table Medidas
 			    )
 			
 			RETURN _Estado
+		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 9d143562-32a2-52ee-af9e-51c44f4daadb
 
@@ -873,7 +884,7 @@ table Medidas
 			    )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 63078f0d-76f8-5adc-92c1-2d322a0e07c0
 
@@ -890,7 +901,7 @@ table Medidas
 			    )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 2b30cf84-cd68-59dc-8d6e-a786f2c3111c
 
@@ -920,6 +931,7 @@ table Medidas
 			    FORMAT( _Cuadran, "0" ) & " de " & FORMAT( _Total, "0" )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
 
@@ -930,6 +942,7 @@ table Medidas
 			
 			RETURN _Mes
 		formatString: Short Date
+		isHidden
 		displayFolder: Titular Resumen
 		lineageTag: 1fa89f77-6733-514f-90fc-7d2a7fcfecc6
 
@@ -959,48 +972,6 @@ table Medidas
 		displayFolder: Titular Resumen
 		lineageTag: a208b4e9-af41-5436-a56c-ea5531b4dcb4
 
-	/// Propósito : titular de Resumen: % en SLA del período y el último mes de D4 contra el anterior.
-	measure 'LA Titular Resumen' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _UltimoMes =
-			    [PA Ultimo Mes D4]
-			
-			VAR _UltimoPorcentaje =
-			    [% En Sla Ultimo Mes D4]
-			
-			VAR _Variacion =
-			    ( _UltimoPorcentaje - [% En Sla Mes Anterior D4] ) * 100
-			
-			// La variación lleva signo siempre: + si sube y el signo menos tipográfico si baja, como el prototipo.
-			VAR _FormatoVariacion =
-			    "+" & _FormatoDecimal & ";" & UNICHAR( 8722 ) & _FormatoDecimal & ";" & _FormatoDecimal
-			
-			VAR _Texto =
-			    FORMAT( [% En Sla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        & " de los incidentes resueltos cumplió el SLA; "
-			        & FORMAT( _UltimoMes, "MMMM", _Locale )
-			        & " cerró en "
-			        & FORMAT( _UltimoPorcentaje * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        & ", "
-			        & FORMAT( _Variacion, _FormatoVariacion, _Locale )
-			        & " puntos sobre "
-			        & FORMAT( EDATE( _UltimoMes, -1 ), "MMMM", _Locale )
-			
-			RETURN _Texto
-		displayFolder: Titular Resumen
-		lineageTag: 7e7897b7-3770-58a2-ae58-a463c7daaa15
-
 	/// Propósito : contexto del titular de Resumen: resueltos y abiertos del período.
 	measure 'LA Contexto Resumen' =
 			VAR _Locale =
@@ -1024,6 +995,7 @@ table Medidas
 			        & " abiertos"
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Resumen
 		lineageTag: 8d145485-afdc-5a11-8eda-87895e1ba318
 
@@ -1081,6 +1053,7 @@ table Medidas
 			        & MAXX( _Referencia, [@Nombre] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular SLA y resolución
 		lineageTag: 9df09f83-6ab7-5cca-a0d4-3cfe45d04307
 
@@ -1109,6 +1082,7 @@ table Medidas
 			        & " h"
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular SLA y resolución
 		lineageTag: 6f9483fc-9419-5947-8a26-16c6f68e1ba3
 
@@ -1154,6 +1128,7 @@ table Medidas
 			        & LOWER( _TramoAbierto )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Backlog
 		lineageTag: 8fa07bd8-ad96-5d3a-87de-450b2855f17c
 
@@ -1183,6 +1158,7 @@ table Medidas
 			        & FORMAT( [Fecha Pico Backlog], _FormatoFecha, _Locale )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Backlog
 		lineageTag: b4728753-f8ee-5a32-bc1a-c965b0c6c047
 
@@ -1256,6 +1232,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Flujo
 		lineageTag: 88681229-fa87-5a8a-b963-02ee3c0225b5
 
@@ -1298,6 +1275,7 @@ table Medidas
 			    [LA Periodo] & ": " & _TextoReasignaciones & "; " & _TextoReabiertos
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Flujo
 		lineageTag: 8b1a37cd-af38-5185-b306-c95be75b7b47
 
@@ -1329,6 +1307,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Tiempo en espera
 		lineageTag: d035915b-2278-575d-b33e-1f8424a46799
 
@@ -1355,6 +1334,7 @@ table Medidas
 			        )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Tiempo en espera
 		lineageTag: c9c07673-f356-57d4-a09a-03845de37659
 
@@ -1385,6 +1365,7 @@ table Medidas
 			        & " cifras de control cuadran"
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Calidad de datos
 		lineageTag: 786bc133-f6e7-5805-99ef-7ee6c4bd1f80
 
@@ -1416,96 +1397,115 @@ table Medidas
 			        & _Cierre
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Titular Calidad de datos
 		lineageTag: e52266c2-a0e5-58e1-8b75-5c4d3c9a8b8c
 
 	/// Propósito : color lienzo según el modo, de tokens.json.
 	measure 'CO Lienzo' = IF( [PA Modo] = "Oscuro", "#11151B", "#F3F4F6" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 251f3bc1-36ae-574e-bfcb-e05ff178a6b7
 
 	/// Propósito : color panel según el modo, de tokens.json.
 	measure 'CO Panel' = IF( [PA Modo] = "Oscuro", "#1A2028", "#FFFFFF" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 246ba70b-43df-5db7-8117-db54277d6903
 
 	/// Propósito : color panel alto según el modo, de tokens.json.
 	measure 'CO Panel Alto' = IF( [PA Modo] = "Oscuro", "#232A34", "#FFFFFF" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 8681c77a-c7da-5d34-a00e-90a8b61ce6ca
 
 	/// Propósito : color borde según el modo, de tokens.json.
 	measure 'CO Borde' = IF( [PA Modo] = "Oscuro", "#2E3642", "#D5D9E0" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
 
 	/// Propósito : color borde de panel según el modo, de tokens.json.
 	measure 'CO Borde Panel' = IF( [PA Modo] = "Oscuro", "#1A202800", "#D5D9E0" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: bf789bc0-22dd-5446-812f-6bc6ea166f04
 
 	/// Propósito : color reja de los gráficos según el modo, de tokens.json.
 	measure 'CO Reja' = IF( [PA Modo] = "Oscuro", "#262D37", "#E6E9EE" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: e66ee9e4-020e-530d-ae0b-6ef7932857e9
 
 	/// Propósito : color chip según el modo, de tokens.json.
 	measure 'CO Chip' = IF( [PA Modo] = "Oscuro", "#232A34", "#F3F4F6" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: fa5466bd-9d43-52fa-8280-fda676f5b299
 
 	/// Propósito : color borde de filtro y serie secundaria según el modo, de tokens.json.
 	measure 'CO Filtro Borde' = IF( [PA Modo] = "Oscuro", "#68737F", "#848D9A" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 8346dbc0-df56-5e64-b674-3ae777faa8ca
 
 	/// Propósito : color gris tenue según el modo, de tokens.json.
 	measure 'CO Gris Tenue' = IF( [PA Modo] = "Oscuro", "#68737F52", "#848D9A38" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: ad1792bf-e73b-59d3-ac70-165b0193c6ed
 
 	/// Propósito : color principal tenue según el modo, de tokens.json.
 	measure 'CO Principal Tenue' = IF( [PA Modo] = "Oscuro", "#6FA3FF24", "#2952B81A" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: aae571b9-564f-5fae-9725-a2cc390fb933
 
 	/// Propósito : color texto sobre el principal según el modo, de tokens.json.
 	measure 'CO Sobre Principal' = IF( [PA Modo] = "Oscuro", "#0B0E13", "#FFFFFF" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: aa17ec9d-755d-5be4-9eb7-d5bb40aad5c2
 
 	/// Propósito : color aviso según el modo, de tokens.json.
 	measure 'CO Aviso' = IF( [PA Modo] = "Oscuro", "#E2B04B", "#946000" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: ece22da5-4780-5ddb-b9fe-c592acf2f13c
 
 	/// Propósito : color bien según el modo, de tokens.json.
 	measure 'CO Bien' = IF( [PA Modo] = "Oscuro", "#43B98E", "#1C7355" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 224c9c3d-9e8c-5ab7-b6d0-f4bc7403b13c
 
 	/// Propósito : color falla según el modo, de tokens.json.
 	measure 'CO Falla' = IF( [PA Modo] = "Oscuro", "#FF7B66", "#B83A28" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 32438cde-c3a0-5021-abdc-926811e01b8e
 
 	/// Propósito : color texto de la cabecera según el modo, de tokens.json.
 	measure 'CO Cabecera Texto' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#FFFFFF" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 2f46640d-d194-5b1d-846c-64876f6b1d88
 
 	/// Propósito : color texto suave de la cabecera según el modo, de tokens.json.
 	measure 'CO Cabecera Suave' = IF( [PA Modo] = "Oscuro", "#8FB4FF", "#A9BCEB" )
+		isHidden
 		displayFolder: Diseño
 		lineageTag: cfb290b6-e4ae-5749-9797-fa79bad3e416
 
 	/// Propósito : explicación del aviso D1: la meta de SLA de la fuente no es pública.
 	measure 'LA Explicacion D1' = "La meta de SLA de la fuente no es pública; el dato es made_sla del último evento"
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 8a421ea1-904e-5759-855a-93469504ef21
 
 	/// Propósito : explicación del aviso D4: fuera de marzo a mayo de 2016 los meses no son representativos.
 	measure 'LA Explicacion D4' = "Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: esos meses no son representativos"
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 0660ab94-2a22-5c51-b8c5-acac156ad32b
 
@@ -1520,6 +1520,7 @@ table Medidas
 			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D1</span>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 325e344f-448c-5299-a973-61ac574b8495
 
@@ -1534,6 +1535,7 @@ table Medidas
 			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D1: meta no pública</span>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: b4717e98-d571-5694-a447-040a099b943b
 
@@ -1553,6 +1555,7 @@ table Medidas
 			    )
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: ba0e49d3-b303-5914-8ea1-758ff97c10dc
 
@@ -1572,6 +1575,7 @@ table Medidas
 			    )
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 92505863-6b16-5c6a-99fc-78533d02cef5
 
@@ -1581,6 +1585,7 @@ table Medidas
 			    IF( [PA Es Periodo Representativo], "Semana", "Mes" )
 			
 			RETURN _Grano
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: e35dbc4b-1544-58d2-b0e2-6b6161678824
 
@@ -1594,6 +1599,7 @@ table Medidas
 			
 			RETURN _Desde
 		formatString: Short Date
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 5762fb88-ae6d-5b50-a244-cc9a516ef1e9
 
@@ -1607,6 +1613,7 @@ table Medidas
 			
 			RETURN _Hasta
 		formatString: Short Date
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: f4ece80a-8e66-5c15-87c2-30f1304cca5f
 
@@ -1620,6 +1627,7 @@ table Medidas
 			
 			RETURN _Dia
 		formatString: Short Date
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 4475ca40-cce2-52eb-a837-156e82c30fda
 
@@ -1633,6 +1641,7 @@ table Medidas
 			
 			RETURN _Dia
 		formatString: Short Date
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 2bf4de0f-9b7a-5cf2-8793-1676a03ed933
 
@@ -1649,6 +1658,7 @@ table Medidas
 			    IF( _EnRango, FORMAT( _Dia, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: d059ea88-e4bc-5874-8cbb-eff1a381efbe
 
@@ -1797,6 +1807,7 @@ table Medidas
 			    MAXX( _Balde, BaldeSla[Etiqueta] )
 			
 			RETURN _Etiqueta
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: f9caf870-a3c9-5639-b56c-52c5341cefac
 
@@ -1819,6 +1830,7 @@ table Medidas
 			    IF( NOT ISEMPTY( _Balde ), FORMAT( _Fin, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 8afc2781-7f0b-55a5-a58c-19fbe087faef
 
@@ -1832,6 +1844,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 3a9692a5-0e0e-5912-87bd-dbca9cc4291a
 
@@ -1941,6 +1954,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Curva Resumen
 		lineageTag: 4b6abe6f-80a5-5601-9754-15ba5ae9c7a4
 
@@ -2065,14 +2079,14 @@ table Medidas
 			    MAXX( _Serie, BaldeSla[Inicio] )
 			
 			VAR _Pasos =
-			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			    MAX( DIVIDE( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ), 7 ), 1 )
 			
 			VAR _Puntos =
 			    ADDCOLUMNS(
 			        _Serie
 			        , "@X", _MargenMinilinea
-			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
-			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			            + DIVIDE( DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) * ( _AnchoMinilinea - 2 * _MargenMinilinea ), 7 * _Pasos )
+			        , "@Y", _AltoMinilinea - DIVIDE( ( [@Valor] - _Minimo ) * ( _AltoMinilinea - 8 ), _Rango ) - 4
 			    )
 			
 			VAR _Trazo =
@@ -2115,6 +2129,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Resumen
 		lineageTag: c328850d-cf1c-5878-a074-993fe331b753
 
@@ -2239,14 +2254,14 @@ table Medidas
 			    MAXX( _Serie, BaldeSla[Inicio] )
 			
 			VAR _Pasos =
-			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			    MAX( DIVIDE( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ), 7 ), 1 )
 			
 			VAR _Puntos =
 			    ADDCOLUMNS(
 			        _Serie
 			        , "@X", _MargenMinilinea
-			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
-			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			            + DIVIDE( DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) * ( _AnchoMinilinea - 2 * _MargenMinilinea ), 7 * _Pasos )
+			        , "@Y", _AltoMinilinea - DIVIDE( ( [@Valor] - _Minimo ) * ( _AltoMinilinea - 8 ), _Rango ) - 4
 			    )
 			
 			VAR _Trazo =
@@ -2301,6 +2316,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Resumen
 		lineageTag: fd06787a-4c2a-5e25-92fb-5d4d0a6e9b20
 
@@ -2425,14 +2441,14 @@ table Medidas
 			    MAXX( _Serie, BaldeSla[Inicio] )
 			
 			VAR _Pasos =
-			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			    MAX( DIVIDE( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ), 7 ), 1 )
 			
 			VAR _Puntos =
 			    ADDCOLUMNS(
 			        _Serie
 			        , "@X", _MargenMinilinea
-			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
-			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			            + DIVIDE( DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) * ( _AnchoMinilinea - 2 * _MargenMinilinea ), 7 * _Pasos )
+			        , "@Y", _AltoMinilinea - DIVIDE( ( [@Valor] - _Minimo ) * ( _AltoMinilinea - 8 ), _Rango ) - 4
 			    )
 			
 			VAR _Trazo =
@@ -2475,6 +2491,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Resumen
 		lineageTag: 6ed73609-02ff-5b6c-8afe-741cac30b8fe
 
@@ -2599,14 +2616,14 @@ table Medidas
 			    MAXX( _Serie, BaldeSla[Inicio] )
 			
 			VAR _Pasos =
-			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			    MAX( DIVIDE( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ), 7 ), 1 )
 			
 			VAR _Puntos =
 			    ADDCOLUMNS(
 			        _Serie
 			        , "@X", _MargenMinilinea
-			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
-			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			            + DIVIDE( DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) * ( _AnchoMinilinea - 2 * _MargenMinilinea ), 7 * _Pasos )
+			        , "@Y", _AltoMinilinea - DIVIDE( ( [@Valor] - _Minimo ) * ( _AltoMinilinea - 8 ), _Rango ) - 4
 			    )
 			
 			VAR _Trazo =
@@ -2649,6 +2666,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Resumen
 		lineageTag: 55eb01f2-c567-53bf-9f9b-b2f93f742c61
 
@@ -2773,14 +2791,14 @@ table Medidas
 			    MAXX( _Serie, BaldeSla[Inicio] )
 			
 			VAR _Pasos =
-			    MAX( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ) / 7, 1 )
+			    MAX( DIVIDE( DATEDIFF( _PrimerInicio, _UltimoInicio, DAY ), 7 ), 1 )
 			
 			VAR _Puntos =
 			    ADDCOLUMNS(
 			        _Serie
 			        , "@X", _MargenMinilinea
-			            + DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) / 7 * ( _AnchoMinilinea - 2 * _MargenMinilinea ) / _Pasos
-			        , "@Y", _AltoMinilinea - 4 - ( [@Valor] - _Minimo ) / _Rango * ( _AltoMinilinea - 8 )
+			            + DIVIDE( DATEDIFF( _PrimerInicio, BaldeSla[Inicio], DAY ) * ( _AnchoMinilinea - 2 * _MargenMinilinea ), 7 * _Pasos )
+			        , "@Y", _AltoMinilinea - DIVIDE( ( [@Valor] - _Minimo ) * ( _AltoMinilinea - 8 ), _Rango ) - 4
 			    )
 			
 			VAR _Trazo =
@@ -2823,6 +2841,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Resumen
 		lineageTag: 0a7ce83d-11b9-578e-a0e1-3cd441a21812
 
@@ -2930,6 +2949,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Fuera Sla Resumen
 		lineageTag: a7f8c11a-28bb-5c05-b327-80544a43b382
 
@@ -3005,6 +3025,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Historias Resumen
 		lineageTag: 2ff3ad67-3b8a-50ce-901a-f01f8ee7a10f
 
@@ -3070,6 +3091,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Historias Resumen
 		lineageTag: ffc0f08b-16cc-50fa-b5b2-8656ce7e79b4
 
@@ -3134,6 +3156,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Historias Resumen
 		lineageTag: 6277de5a-3d1b-5abb-b863-e4bbdc83039d
 
@@ -3187,6 +3210,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Resumen] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular Resumen
 		lineageTag: eeea9a41-0502-5ffc-8ee9-2466059c2c39
 
@@ -3200,6 +3224,7 @@ table Medidas
 			        & "font-family:Segoe UI,sans-serif;font-size:12px;color:" & [CO Tinta Suave] & "'>" & _Texto & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Pie
 		lineageTag: a64bd6a6-bedf-50a8-b4c6-0945b40da0a8
 
@@ -3223,6 +3248,7 @@ table Medidas
 			        & "font-family:Segoe UI,sans-serif;font-size:13px;color:" & [CO Tinta Suave] & "'>" & _Contenido & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Diseño
 		lineageTag: 7d679168-9e59-510b-8e97-2244ace746d3
 
@@ -3238,6 +3264,7 @@ table Medidas
 			        & "<path d='M12 17h.01'/></svg>¿Cómo leer?</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: fd7a5bd6-7ade-538c-80a5-14f8ee8a72b5
 
@@ -3249,6 +3276,7 @@ table Medidas
 			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>1</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: a9be705f-3a80-5e7d-aea8-f5b9b1b40ce1
 
@@ -3260,6 +3288,7 @@ table Medidas
 			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>2</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: ea1d15bb-19df-5ab8-8d7f-4a2a69873a4a
 
@@ -3271,6 +3300,7 @@ table Medidas
 			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>3</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: cd938852-ead3-57ca-84f5-bfd314e9c02e
 
@@ -3282,6 +3312,7 @@ table Medidas
 			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>4</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6e28df6f-000c-5907-8d50-15e0e0f8e851
 
@@ -3293,6 +3324,7 @@ table Medidas
 			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>5</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 3af27f87-3ed5-5241-aca6-160304f04605
 
@@ -3370,6 +3402,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: aab3df5a-8c9c-56d8-8790-470c0b16aed4
 
@@ -3383,6 +3416,7 @@ table Medidas
 			
 			RETURN _Valor
 		formatString: 0
+		isHidden
 		displayFolder: Prioridad Sla
 		lineageTag: 8757d835-6b27-513a-83e6-f2c15e77f940
 
@@ -3446,6 +3480,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Prioridad Sla
 		lineageTag: 68ccb7ec-c5e2-5353-8f5c-58d6a25d054c
 
@@ -3455,6 +3490,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Incidentes Resueltos] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Prioridad Sla
 		lineageTag: 8550a874-bf22-5376-8108-00e227ffe4a4
 
@@ -3548,6 +3584,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Prioridad Sla
 		lineageTag: a8af16cd-b989-511d-8519-36fa12916c5a
 
@@ -3586,6 +3623,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Incidentes Tramo Horas] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Histograma Sla
 		lineageTag: 6c5b6ab1-7e78-56a3-bff0-9db1d7666c5f
 
@@ -3616,7 +3654,7 @@ table Medidas
 			    "La mitad se resuelve en menos de "
 			        & FORMAT( [Mediana Horas A Resolucion], _FormatoDecimal, _Locale ) & " h y el "
 			        & FORMAT( _PorcentajeCola, _FormatoEntero, _Locale ) & _SufijoPorcentaje & " tarda más de "
-			        & FORMAT( [P90 Horas A Resolucion] / 24, _FormatoEntero, _Locale ) & " días"
+			        & FORMAT( DIVIDE( [P90 Horas A Resolucion], 24 ), _FormatoEntero, _Locale ) & " días"
 			
 			VAR _EstiloChip =
 			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
@@ -3639,6 +3677,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Histograma Sla
 		lineageTag: 4c6383fc-6257-556c-8480-f7d91437b432
 
@@ -3703,6 +3742,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Tendencia Sla
 		lineageTag: d9cec041-e49f-50bc-9422-e2d878abbbb1
 
@@ -3712,6 +3752,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Mediana Horas Mes] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Tendencia Sla
 		lineageTag: 03657c41-5007-5400-af4d-b9471953ee5a
 
@@ -3791,6 +3832,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tendencia Sla
 		lineageTag: e20c395e-77f6-557a-a88d-b4b97b525e8a
 
@@ -3900,7 +3942,7 @@ table Medidas
 			    IF( _EnTop && NOT ISBLANK( _Resueltos ), _Orden )
 			
 			RETURN _Valor
-		formatString: 0
+		formatString: #,0
 		displayFolder: Matriz Sla
 		lineageTag: 49a36ba2-d172-5237-a0dd-636f69f30d52
 
@@ -3947,6 +3989,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Incidentes Resueltos Matriz] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] & ";" & [CO Chip] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Matriz Sla
 		lineageTag: 3617040a-3c79-58b9-8a4d-248482fc2056
 
@@ -4026,6 +4069,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Matriz Sla
 		lineageTag: 377ba51c-1c71-57f3-9cee-48bfc417e4f7
 
@@ -4065,6 +4109,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Sla] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular SLA y resolución
 		lineageTag: 37dd8951-986a-548d-8cf9-63e1c18c40c2
 
@@ -4128,6 +4173,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
 
@@ -4146,6 +4192,7 @@ table Medidas
 			    _Corte >= _InicioD4 && _Corte <= _FinD4
 			
 			RETURN _EnD4
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 2aaeb7b2-c7bb-53e8-a0ce-649ef3136191
 
@@ -4165,6 +4212,7 @@ table Medidas
 			    )
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 166b382b-be59-5023-aad3-fb856044a334
 
@@ -4184,6 +4232,7 @@ table Medidas
 			    )
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 457c293a-5416-5237-a658-9e73a94cbfac
 
@@ -4200,6 +4249,7 @@ table Medidas
 			    IF( _EnRango, FORMAT( _Dia, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Area Backlog
 		lineageTag: e474799c-8af1-5688-a5ba-e8ca6828a824
 
@@ -4223,6 +4273,7 @@ table Medidas
 			
 			RETURN _Valor
 		formatString: 0
+		isHidden
 		displayFolder: Area Backlog
 		lineageTag: 72c676bd-e8aa-538a-8b7a-47a581f1e89a
 
@@ -4235,6 +4286,7 @@ table Medidas
 			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), FORMAT( _Corte, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Area Backlog
 		lineageTag: a92f4472-b024-5951-b6f0-e23969f6c027
 
@@ -4255,6 +4307,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Backlog Area] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Area Backlog
 		lineageTag: 4cd44c4f-fe57-5385-80cb-5562bca04992
 
@@ -4327,6 +4380,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Area Backlog
 		lineageTag: 6109372a-4f79-58aa-b6c1-abb716674ee5
 
@@ -4373,6 +4427,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Backlog
 		lineageTag: 87f4bf89-bcb2-58b4-bcde-962569be2d40
 
@@ -4464,6 +4519,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Backlog
 		lineageTag: c9a486cf-0baa-53fd-a797-57a3800034ab
 
@@ -4513,6 +4569,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Backlog
 		lineageTag: 2b767c50-79c7-5c0e-b3fc-db1074c8b77c
 
@@ -4548,7 +4605,7 @@ table Medidas
 			    )
 			
 			RETURN _Orden
-		formatString: 0
+		formatString: #,0
 		displayFolder: Grupos Backlog
 		lineageTag: 28c54a51-5eef-5527-b92a-62128a46ba20
 
@@ -4578,6 +4635,7 @@ table Medidas
 			    IF( NOT ISBLANK( [Backlog Grupo Tramo] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Grupos Backlog
 		lineageTag: e8472e2c-678a-504f-a879-379433447e1c
 
@@ -4676,6 +4734,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Grupos Backlog
 		lineageTag: afb38670-645f-53d8-a6ce-47229770560a
 
@@ -4729,6 +4788,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Backlog] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular Backlog
 		lineageTag: 14ef18ce-6174-59e9-848c-6fd1ba035527
 
@@ -4786,20 +4846,27 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6ef5aabf-d96e-501f-b4e5-02e87e63444f
 
 	/// Propósito : cantidad de grupos con más movimiento que se muestran en el Sankey y el mapa de calor de Flujo.
 	measure 'PA Grupos Visibles Flujo' = 10
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 5163110a-eaa8-43ca-bf8b-58cb8adcd4b1
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : cantidad de rutas de traspaso más frecuentes que dibuja el Sankey de Flujo.
 	measure 'PA Rutas Visibles Flujo' = 10
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 52c52b14-82f8-4b37-8bf1-b1b2b801b34b
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : titular de Flujo con las dos cifras resaltadas, y su contexto.
 	measure 'HTML Titular Flujo' =
@@ -4851,6 +4918,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Flujo] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular Flujo
 		lineageTag: 4aeb4db2-4765-4a7e-a424-b12d02863d87
 
@@ -4863,6 +4931,7 @@ table Medidas
 			    )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Sankey Flujo
 		lineageTag: bacd5190-12a1-4900-a6a8-3a7546577e58
 
@@ -5073,6 +5142,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Sankey Flujo
 		lineageTag: fdd16b81-cef2-48f3-a3b5-35cf20cf6292
 
@@ -5106,6 +5176,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Flujo
 		lineageTag: b65c802e-91f5-45eb-b624-33cb4c9ae09f
 
@@ -5198,6 +5269,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Tarjetas Flujo
 		lineageTag: 80e90087-767c-4f9f-9e81-d859e4cabe54
 
@@ -5324,6 +5396,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Mapa Flujo
 		lineageTag: ef8224b3-defd-4fed-ac87-137ca05202e6
 
@@ -5419,14 +5492,18 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: e8e1ab4c-7b0b-40e1-90d4-fa0f02ce694b
 
 	/// Propósito : cantidad de grupos con más horas a resolución que muestra el panel de espera por grupo.
 	measure 'PA Grupos Visibles Espera' = 10
 		formatString: 0
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: 603b758d-8e55-4f88-a65a-1d8ab9ce6e68
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : colores del modo para los specs de Tiempo en espera, separados por punto y coma; vacío sin horas.
 	measure 'LA Colores Espera' =
@@ -5438,11 +5515,13 @@ table Medidas
 			    IF( [Horas A Resolucion] > 0, _Colores )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Anatomía Espera
 		lineageTag: 353f59fb-e14f-4dea-a712-e7d35efc156c
 
 	/// Propósito : explicación del aviso H7: las horas por estado se miden entre eventos observados.
 	measure 'LA Explicacion H7' = "El log no trae todas las actualizaciones: las horas por estado se miden entre eventos observados"
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 35197305-9d7a-4c43-a645-d31274a53859
 
@@ -5457,6 +5536,7 @@ table Medidas
 			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7</span>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: 916c2500-d085-4fd7-9396-fae2ba080344
 
@@ -5471,6 +5551,7 @@ table Medidas
 			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7: aproximación</span>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Avisos
 		lineageTag: b426fe04-92e7-4126-a435-074dd0718445
 
@@ -5548,6 +5629,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Anatomía Espera
 		lineageTag: ba64483f-578e-42f3-a39d-a6a7b001537a
 
@@ -5649,6 +5731,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Pesas Espera
 		lineageTag: 498875b3-ce13-4b66-8c8b-992ade6a4cb0
 
@@ -5728,6 +5811,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Grupos Espera
 		lineageTag: c3c02d7b-a434-4d12-90aa-be4588dc58ef
 
@@ -5788,6 +5872,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Espera] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular Tiempo en espera
 		lineageTag: 2808b1d1-4edc-40c5-aa4c-91cee4966d4c
 
@@ -5828,7 +5913,7 @@ table Medidas
 			    15659
 			
 			VAR _TextoConHuecos =
-			    FORMAT( ( 1 - DIVIDE( _IncidentesSinHuecos, _IncidentesFuente ) ) * 100, [PA Formato Un Decimal], _Locale ) & UNICHAR( 160 ) & "%"
+			    FORMAT( DIVIDE( _IncidentesFuente - _IncidentesSinHuecos, _IncidentesFuente ) * 100, [PA Formato Un Decimal], _Locale ) & UNICHAR( 160 ) & "%"
 			
 			VAR _DesdeD4 =
 			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
@@ -5889,11 +5974,13 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6113e0a4-2814-446f-9b06-3fd0adf1fbf5
 
 	/// Propósito : estado de un lote que llegó a gold, como lo escribe ctrl.lote.
 	measure 'PA Estado Publicado' = "publicado"
+		isHidden
 		displayFolder: Parámetros
 		lineageTag: fef5ded9-11ad-5b8d-8c3e-a7cb22a05653
 
@@ -5936,6 +6023,7 @@ table Medidas
 			    CALCULATE( SELECTEDVALUE( CalidadRegla[Resultado] ), CalidadRegla[IdLote] = _IdLote )
 			
 			RETURN _Resultado
+		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 781e38cb-cb76-53be-844b-98e44ca6081b
 
@@ -5960,6 +6048,7 @@ table Medidas
 			    IF( NOT ISBLANK( _Valor ), FORMAT( _Valor, _Formato, [PA Locale] ) & _Sufijo )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 4a462a3c-ee11-5e3a-a734-c6ba406e6d49
 
@@ -5969,7 +6058,7 @@ table Medidas
 			    CALCULATE( DISTINCTCOUNT( CalidadRegla[IdLote] ), CalidadRegla[Resultado] = "AVISA" )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 3417fbd9-8c30-5557-90ec-e59c7f7d01ed
 
@@ -5979,7 +6068,7 @@ table Medidas
 			    CALCULATE( DISTINCTCOUNT( CalidadRegla[IdLote] ), CalidadRegla[Resultado] = "FRENA" )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 1abf2a02-c828-5e13-a61e-215c4cb1d164
 
@@ -5989,7 +6078,7 @@ table Medidas
 			    COUNTROWS( CalidadLote )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 2562ea20-7530-5a81-a08c-751e3adb9c3b
 
@@ -6016,7 +6105,7 @@ table Medidas
 			    IF( NOT ISEMPTY( _Lotes ), _Mayor + 0 )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 64b70141-f42c-50b1-b763-ba7b87fb72ba
 
@@ -6033,7 +6122,7 @@ table Medidas
 			    IF( NOT ISEMPTY( _Lotes ), _Mayor + 0 )
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: fa1125fb-e77a-55c0-83bd-8a8b2e065997
 
@@ -6075,7 +6164,7 @@ table Medidas
 			    COUNTROWS( FILTER( _Dias, [@Avisa] > _Mediana || [@Frena] > 0 ) ) + 0
 			
 			RETURN _Cantidad
-		formatString: 0
+		formatString: #,0
 		displayFolder: Base\Calidad
 		lineageTag: 86c83e17-4f0c-5df9-b9bf-009f1531bfba
 
@@ -6088,6 +6177,7 @@ table Medidas
 			    IF( NOT ISBLANK( _Reloj ), FORMAT( _Reloj, "yyyy-MM-dd" ) )
 			
 			RETURN _Texto
+		isHidden
 		displayFolder: Calendario Calidad
 		lineageTag: 19aea807-ce82-553c-8e0e-c43fb9e42217
 
@@ -6098,6 +6188,7 @@ table Medidas
 			        & ";" & [CO Chip] & ";" & [CO Tinta] & ";" & [CO Tinta Suave] & ";" & [CO Panel]
 			
 			RETURN _Colores
+		isHidden
 		displayFolder: Calendario Calidad
 		lineageTag: a267c926-294b-554b-83bd-952dbe13b95a
 
@@ -6187,6 +6278,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Reglas Calidad
 		lineageTag: 8bc6d852-f70e-515e-98f4-3cbe2cda1fd0
 
@@ -6308,6 +6400,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Cifras Calidad
 		lineageTag: a358da7d-9c08-5a77-aa23-ffd480f16e66
 
@@ -6398,6 +6491,7 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Calendario Calidad
 		lineageTag: 003e95d9-68ed-5c27-81ef-4745eb51b6c3
 
@@ -6436,6 +6530,7 @@ table Medidas
 			        & "color:" & _ColorSuave & "'>" & [LA Contexto Calidad] & "</div></div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Titular Calidad de datos
 		lineageTag: 8967d89b-6805-592c-8ae1-deb16cd3b888
 
@@ -6514,17 +6609,21 @@ table Medidas
 			        & "</div>"
 			
 			RETURN _Html
+		isHidden
 		displayFolder: Ayuda
 		lineageTag: 721ab866-ffc8-5520-a232-d3a923354fd2
 
 	column Columna1
 		dataType: string
 		isHidden
+		isAvailableInMdx: false
 		lineageTag: 7dc50a67-8073-40bc-b51c-44ae5b76eff5
 		summarizeBy: none
 		sourceColumn: Columna1
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
 
 	partition Medidas = m
 		mode: import
@@ -6539,4 +6638,6 @@ table Medidas
 				    Fuente
 
 	annotation PBI_ResultType = Table
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 
