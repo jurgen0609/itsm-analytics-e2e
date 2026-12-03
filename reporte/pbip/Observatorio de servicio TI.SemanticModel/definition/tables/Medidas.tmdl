@@ -1331,13 +1331,10 @@ table Medidas
 		displayFolder: Titular Flujo
 		lineageTag: 8b1a37cd-af38-5185-b306-c95be75b7b47
 
-	/// Propósito : titular de Tiempo en espera: cola y espera contra trabajo en las horas a resolución.
+	/// Propósito : titular de Tiempo en espera: cola y espera contra trabajo, en % de las horas a resolución.
 	measure 'LA Titular Espera' =
 			VAR _Locale =
 			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
 			
 			VAR _FormatoDecimal =
 			    [PA Formato Un Decimal]
@@ -1345,14 +1342,21 @@ table Medidas
 			VAR _SufijoPorcentaje =
 			    UNICHAR( 160 ) & "%"
 			
+			VAR _HayHoras =
+			    [Horas A Resolucion] > 0
+			
 			VAR _ColaYEspera =
 			    [% Tiempo En Cola] + [% Tiempo En Espera]
 			
 			VAR _Texto =
-			    "Cola y espera suman "
-			        & FORMAT( _ColaYEspera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        & " de las horas a resolución; el trabajo, "
-			        & FORMAT( [% Tiempo En Trabajo] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			    IF(
+			        _HayHoras
+			        , "Cola y espera suman "
+			            & FORMAT( _ColaYEspera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			            & " de las horas a resolución; el trabajo, "
+			            & FORMAT( [% Tiempo En Trabajo] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        , "Sin incidentes resueltos con los filtros de la página"
+			    )
 			
 			RETURN _Texto
 		displayFolder: Titular Tiempo en espera
@@ -1363,22 +1367,22 @@ table Medidas
 			VAR _Locale =
 			    [PA Locale]
 			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
 			VAR _FormatoDecimal =
 			    [PA Formato Un Decimal]
 			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
+			VAR _HayHoras =
+			    [Horas A Resolucion] > 0
 			
 			VAR _Texto =
 			    [LA Periodo]
-			        & ": "
-			        & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
-			        & " h promedio por incidente resuelto; la mediana de espera es "
-			        & FORMAT( [Mediana Horas En Espera], _FormatoDecimal, _Locale )
-			        & " h"
+			        & IF(
+			            _HayHoras
+			            , ": " & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
+			                & " h promedio por incidente resuelto; la mediana de espera es "
+			                & FORMAT( [Mediana Horas En Espera], _FormatoDecimal, _Locale )
+			                & " h"
+			            , ": sin incidentes resueltos"
+			        )
 			
 			RETURN _Texto
 		displayFolder: Titular Tiempo en espera
@@ -5433,6 +5437,476 @@ table Medidas
 			RETURN _Html
 		displayFolder: Ayuda
 		lineageTag: e8e1ab4c-7b0b-40e1-90d4-fa0f02ce694b
+
+	/// Propósito : cantidad de grupos con más horas a resolución que muestra el panel de espera por grupo.
+	measure 'PA Grupos Visibles Espera' = 10
+		formatString: 0
+		displayFolder: Parámetros
+		lineageTag: 603b758d-8e55-4f88-a65a-1d8ab9ce6e68
+
+	/// Propósito : colores del modo para los specs de Tiempo en espera, separados por punto y coma; vacío sin horas.
+	measure 'LA Colores Espera' =
+			VAR _Colores =
+			    [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Gris Tenue] & ";" & [CO Reja]
+			        & ";" & [CO Tinta] & ";" & [CO Tinta Suave] & ";" & [CO Panel]
+			
+			VAR _Texto =
+			    IF( [Horas A Resolucion] > 0, _Colores )
+			
+			RETURN _Texto
+		displayFolder: Anatomía Espera
+		lineageTag: 353f59fb-e14f-4dea-a712-e7d35efc156c
+
+	/// Propósito : explicación del aviso H7: las horas por estado se miden entre eventos observados.
+	measure 'LA Explicacion H7' = "El log no trae todas las actualizaciones: las horas por estado se miden entre eventos observados"
+		displayFolder: Avisos
+		lineageTag: 35197305-9d7a-4c43-a645-d31274a53859
+
+	/// Propósito : insignia corta H7 para la cabecera de un panel angosto.
+	measure 'HTML Insignia H7' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			VAR _Html =
+			    "<span title='" & [LA Explicacion H7] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7</span>"
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: 916c2500-d085-4fd7-9396-fae2ba080344
+
+	/// Propósito : insignia larga H7 para la cabecera de un gráfico.
+	measure 'HTML Insignia H7 Larga' =
+			VAR _Color =
+			    [CO Aviso]
+			
+			VAR _Html =
+			    "<span title='" & [LA Explicacion H7] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
+			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
+			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7: aproximación</span>"
+			
+			RETURN _Html
+		displayFolder: Avisos
+		lineageTag: b426fe04-92e7-4126-a435-074dd0718445
+
+	/// Propósito : fondo y cabecera de la anatomía de un ticket: qué es, insignias, qué dice el dato, cola y espera, y MTTR.
+	measure 'HTML Panel Anatomia Espera' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _HayHoras =
+			    [Horas A Resolucion] > 0
+			
+			VAR _Cola =
+			    [% Tiempo En Cola]
+			
+			VAR _Trabajo =
+			    [% Tiempo En Trabajo]
+			
+			VAR _Espera =
+			    [% Tiempo En Espera]
+			
+			VAR _TextoSinTrabajo =
+			    FORMAT( ( _Cola + _Espera ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			VAR _TextoTrabajo =
+			    FORMAT( _Trabajo * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			VAR _TextoEspera =
+			    FORMAT( _Espera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			
+			// Si la espera supera al trabajo, el dato lo dice primero; si no, compara cola y espera juntas contra el trabajo.
+			VAR _Dice =
+			    SWITCH(
+			        TRUE()
+			        , NOT _HayHoras, "Sin incidentes resueltos con los filtros de la página"
+			        , _Espera > _Trabajo
+			            , "La espera (" & _TextoEspera & ") supera al trabajo (" & _TextoTrabajo & "); con la cola, "
+			                & _TextoSinTrabajo & " de las horas pasan sin trabajo"
+			        , "Cola y espera suman " & _TextoSinTrabajo & " de las horas a resolución; el trabajo, " & _TextoTrabajo
+			    )
+			
+			VAR _Pie =
+			    IF(
+			        _HayHoras
+			        , "<div style='position:absolute;left:24px;top:228px;height:32px;line-height:32px;padding:0 16px;border-radius:16px;"
+			            & "font-size:13px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>"
+			            & "<b style='color:" & _ColorTinta & "'>Cola y espera: " & _TextoSinTrabajo & "</b>"
+			            & " de las horas, sin nadie trabajando el ticket</div>"
+			            & "<div style='position:absolute;right:24px;top:234px;font-size:13px;line-height:20px;white-space:nowrap;"
+			            & "color:" & _ColorTintaSuave & "'>Total " & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
+			            & " h por incidente resuelto (MTTR)</div>"
+			        , ""
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1800px;height:300px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Anatomía de un ticket: horas promedio por incidente resuelto, por estado (K10, D2)"
+			        & [HTML Insignia H7 Larga] & [HTML Insignia D4 Larga] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Pie
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Anatomía Espera
+		lineageTag: ba64483f-578e-42f3-a39d-a6a7b001537a
+
+	/// Propósito : fondo y cabecera de las pesas de trabajo contra espera por prioridad: qué es, qué dice el dato y leyenda.
+	measure 'HTML Panel Pesas Espera' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Prioridades =
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE(
+			                SUMMARIZE( Prioridad, Prioridad[NivelPrioridad], Prioridad[NombrePrioridad] )
+			                , ALLSELECTED( Prioridad )
+			            )
+			            , "@Nombre"
+			                , VAR _Posicion = SEARCH( " - ", Prioridad[NombrePrioridad], 1, 0 )
+			                RETURN IF( _Posicion > 0, MID( Prioridad[NombrePrioridad], _Posicion + 3, 100 ), Prioridad[NombrePrioridad] )
+			            , "@Horas", [Horas A Resolucion]
+			            , "@Espera", [% Tiempo En Espera]
+			            , "@Trabajo", [% Tiempo En Trabajo]
+			        )
+			        , [@Horas] > 0
+			    )
+			
+			VAR _Cantidad =
+			    COUNTROWS( _Prioridades ) + 0
+			
+			VAR _CantidadEsperaMayor =
+			    COUNTROWS( FILTER( _Prioridades, [@Espera] > [@Trabajo] ) ) + 0
+			
+			// La brecha es espera menos trabajo: si en ninguna prioridad la espera es mayor, la de mayor brecha es la más cercana.
+			VAR _Mayor =
+			    TOPN(
+			        1
+			        , ADDCOLUMNS( _Prioridades, "@Brecha", [@Espera] - [@Trabajo] )
+			        , [@Brecha], DESC
+			        , Prioridad[NivelPrioridad], ASC
+			    )
+			
+			VAR _NombreMayor =
+			    MAXX( _Mayor, [@Nombre] )
+			
+			VAR _Comparacion =
+			    " la espera (" & FORMAT( MAXX( _Mayor, [@Espera] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & ")" & IF( _CantidadEsperaMayor = 0, " no supera", " supera" )
+			        & " al trabajo (" & FORMAT( MAXX( _Mayor, [@Trabajo] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & ")"
+			
+			VAR _Dice =
+			    SWITCH(
+			        TRUE()
+			        , _Cantidad = 0, "Sin incidentes resueltos con los filtros de la página"
+			        , _Cantidad = 1, "En " & _NombreMayor & _Comparacion
+			        , _CantidadEsperaMayor = 0
+			            , "En ninguna de las " & _Cantidad & " prioridades la espera supera al trabajo; la más cercana, " & _NombreMayor
+			        , _CantidadEsperaMayor = 1, "Solo en " & _NombreMayor & _Comparacion
+			        , _CantidadEsperaMayor = _Cantidad
+			            , "En las " & _Cantidad & " prioridades la espera supera al trabajo; la mayor brecha, " & _NombreMayor
+			        , "En " & _CantidadEsperaMayor & " de " & _Cantidad & " prioridades la espera supera al trabajo; la mayor brecha, "
+			            & _NombreMayor
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    IF(
+			        _Cantidad = 0
+			        , ""
+			        , "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			            & "<circle cx='6' cy='6' r='5' fill='" & [CO Principal] & "'/></svg>Espera</span>"
+			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			            & "<circle cx='6' cy='6' r='5' fill='" & [CO Filtro Borde] & "'/></svg>Trabajo</span>"
+			            & "</div>"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:564px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>% de las horas a resolución en trabajo y en espera, por prioridad (K10)</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Pesas Espera
+		lineageTag: 498875b3-ce13-4b66-8c8b-992ade6a4cb0
+
+	/// Propósito : fondo y cabecera del % en espera por grupo: qué es, insignia H7 y el grupo que más espera.
+	measure 'HTML Panel Grupos Espera' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoDecimal =
+			    [PA Formato Un Decimal]
+			
+			VAR _SufijoPorcentaje =
+			    UNICHAR( 160 ) & "%"
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Visibles =
+			    [PA Grupos Visibles Espera]
+			
+			VAR _Grupos =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES( Grupo[NombreGrupo] )
+			            , "@Horas", [Horas A Resolucion]
+			            , "@Espera", [% Tiempo En Espera]
+			        )
+			        , [@Horas] > 0
+			    )
+			
+			VAR _CantidadTotal =
+			    COUNTROWS( _Grupos ) + 0
+			
+			// El panel muestra los grupos con más horas a resolución; un empate se resuelve por nombre, como en el spec.
+			VAR _Top =
+			    TOPN( _Visibles, _Grupos, [@Horas], DESC, Grupo[NombreGrupo], ASC )
+			
+			VAR _Cantidad =
+			    COUNTROWS( _Top ) + 0
+			
+			VAR _Mayor =
+			    TOPN( 1, _Top, [@Espera], DESC, Grupo[NombreGrupo], ASC )
+			
+			VAR _TextoMayor =
+			    MAXX( _Mayor, Grupo[NombreGrupo] ) & " pasa "
+			        & FORMAT( MAXX( _Mayor, [@Espera] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
+			        & " de sus horas en espera"
+			
+			VAR _Que =
+			    "% del tiempo en espera"
+			        & SWITCH(
+			            TRUE()
+			            , _Cantidad = 0, " por grupo"
+			            , _CantidadTotal = 1, ": el único grupo con horas a resolución"
+			            , _CantidadTotal <= _Visibles, ": los " & _Cantidad & " grupos con horas a resolución"
+			            , ": los " & _Cantidad & " grupos con más horas a resolución"
+			        )
+			
+			VAR _Dice =
+			    SWITCH(
+			        TRUE()
+			        , _Cantidad = 0, "Sin incidentes resueltos con los filtros de la página"
+			        , _Cantidad = 1, _TextoMayor
+			        , _TextoMayor & ", el más alto"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:564px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>" & _Que & [HTML Insignia H7] & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:48px;font-size:17px;line-height:24px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Grupos Espera
+		lineageTag: c3c02d7b-a434-4d12-90aa-be4588dc58ef
+
+	/// Propósito : titular de Tiempo en espera con las dos cifras resaltadas, y su contexto.
+	measure 'HTML Titular Espera' =
+			VAR _ColorTexto =
+			    [CO Cabecera Texto]
+			
+			VAR _ColorSuave =
+			    [CO Cabecera Suave]
+			
+			VAR _Titular =
+			    [LA Titular Espera]
+			
+			VAR _AperturaResalte =
+			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			
+			VAR _AnclaUno =
+			    " suman "
+			
+			VAR _AnclaFinUno =
+			    " de las horas"
+			
+			VAR _AnclaDos =
+			    "el trabajo, "
+			
+			// Las cifras resaltadas son el % sin trabajo y el % de trabajo, como en el prototipo; sin resueltos no hay anclas.
+			VAR _PosicionUno =
+			    SEARCH( _AnclaUno, _Titular, 1, 0 )
+			
+			VAR _PosicionFinUno =
+			    SEARCH( _AnclaFinUno, _Titular, 1, 0 )
+			
+			VAR _PosicionDos =
+			    SEARCH( _AnclaDos, _Titular, 1, 0 )
+			
+			VAR _InicioUno =
+			    _PosicionUno + LEN( _AnclaUno )
+			
+			VAR _InicioDos =
+			    _PosicionDos + LEN( _AnclaDos )
+			
+			VAR _Lead =
+			    IF(
+			        _PosicionUno > 0 && _PosicionFinUno > _InicioUno && _PosicionDos > _PosicionFinUno
+			        , LEFT( _Titular, _InicioUno - 1 )
+			            & _AperturaResalte & MID( _Titular, _InicioUno, _PosicionFinUno - _InicioUno ) & "</b>"
+			            & MID( _Titular, _PosicionFinUno, _InicioDos - _PosicionFinUno )
+			            & _AperturaResalte & MID( _Titular, _InicioDos, 100 ) & "</b>"
+			        , _Titular
+			    )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			        & _Lead & "</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+			        & "color:" & _ColorSuave & "'>" & [LA Contexto Espera] & "</div></div>"
+			
+			RETURN _Html
+		displayFolder: Titular Tiempo en espera
+		lineageTag: 2808b1d1-4edc-40c5-aa4c-91cee4966d4c
+
+	/// Propósito : panel «¿Cómo leer esta página?» de Tiempo en espera, con sus entradas numeradas y la nota de los filtros.
+	measure 'HTML Ayuda Espera' =
+			VAR _ColorPanelAlto =
+			    [CO Panel Alto]
+			
+			VAR _ColorBorde =
+			    [CO Borde]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorSobrePrincipal =
+			    [CO Sobre Principal]
+			
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _FormatoFecha =
+			    [PA Formato Fecha]
+			
+			VAR _TextoGrupos =
+			    FORMAT( [PA Grupos Visibles Espera], "0" )
+			
+			// H7 del spec: de los 24.918 incidentes de la fuente, 15.659 no tienen huecos en sys_mod_count.
+			VAR _IncidentesFuente =
+			    24918
+			
+			VAR _IncidentesSinHuecos =
+			    15659
+			
+			VAR _TextoConHuecos =
+			    FORMAT( ( 1 - DIVIDE( _IncidentesSinHuecos, _IncidentesFuente ) ) * 100, [PA Formato Un Decimal], _Locale ) & UNICHAR( 160 ) & "%"
+			
+			VAR _DesdeD4 =
+			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			
+			VAR _HastaD4 =
+			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			
+			VAR _EstiloFila =
+			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
+			
+			VAR _EstiloNumero =
+			    "float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;"
+			        & "background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal
+			
+			VAR _EstiloTitulo =
+			    "font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta
+			
+			VAR _EstiloTexto =
+			    "margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave
+			
+			VAR _Entradas =
+			    "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>1</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Anatomía de un ticket (K10, D2)</div>"
+			        & "<div style='" & _EstiloTexto & "'>Horas promedio por incidente resuelto en cada clase de estado, en el orden en que suele "
+			        & "vivirlas un ticket: cola, trabajo, espera (Awaiting) y resuelto antes de la resolución final. Suman el MTTR. Va el promedio "
+			        & "y no la mediana porque la mediana de espera es 0 h: la mayoría de los tickets nunca espera, y los que esperan concentran "
+			        & "las horas. Pase el cursor por un tramo para ver sus horas.</div></div></div>"
+			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>2</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Trabajo contra espera</div>"
+			        & "<div style='" & _EstiloTexto & "'>Por prioridad, el % de las horas a resolución en estados de trabajo y en Awaiting. "
+			        & "Pase el cursor por una fila para ver el resto.</div></div></div>"
+			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>3</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Espera por grupo y aproximación (H7)</div>"
+			        & "<div style='" & _EstiloTexto & "'>Los " & _TextoGrupos & " grupos con más horas a resolución, ordenados por su % en espera. "
+			        & "Cada intervalo va de un evento al siguiente y toma el estado del que lo abre. El " & _TextoConHuecos
+			        & " de los incidentes de la fuente tiene huecos en sys_mod_count: las duraciones son entre eventos observados.</div></div></div>"
+			
+			VAR _Nota =
+			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
+			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Prioridad, Grupo y Categoría filtran el incidente; "
+			        & "las horas cuentan por la fecha de resolución. Fuera del período representativo, del "
+			        & FORMAT( _DesdeD4, _FormatoFecha, _Locale ) & " al " & FORMAT( _HastaD4, _FormatoFecha, _Locale )
+			        & ", aparece la insignia D4. La página no muestra cifras de SLA, por eso no lleva la insignia D1.</div>"
+			
+			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
+			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
+			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
+			        & "Los números coinciden con los marcadores sobre la página.</div>"
+			        & _Entradas
+			        & _Nota
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 6113e0a4-2814-446f-9b06-3fd0adf1fbf5
 
 	column Columna1
 		dataType: string

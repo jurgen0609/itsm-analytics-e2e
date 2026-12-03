@@ -1,0 +1,397 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "p5_grf_pesas",
+  "position": {
+    "x": 120,
+    "y": 576,
+    "z": 1021,
+    "height": 444,
+    "width": 1140,
+    "tabOrder": 1021
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Prioridad"
+                    }
+                  },
+                  "Property": "NivelPrioridad"
+                }
+              },
+              "queryRef": "Prioridad.NivelPrioridad",
+              "nativeQueryRef": "Nivel",
+              "displayName": "Nivel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Prioridad"
+                    }
+                  },
+                  "Property": "NombrePrioridad"
+                }
+              },
+              "queryRef": "Prioridad.NombrePrioridad",
+              "nativeQueryRef": "NombrePrioridad",
+              "displayName": "NombrePrioridad"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Espera"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Espera",
+              "nativeQueryRef": "Espera",
+              "displayName": "Espera"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Trabajo"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Trabajo",
+              "nativeQueryRef": "Trabajo",
+              "displayName": "Trabajo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Cola"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Cola",
+              "nativeQueryRef": "Cola",
+              "displayName": "Cola"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Resuelto Previo"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Resuelto Previo",
+              "nativeQueryRef": "Previo",
+              "displayName": "Previo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Horas A Resolucion"
+                }
+              },
+              "queryRef": "Medidas.Horas A Resolucion",
+              "nativeQueryRef": "Horas",
+              "displayName": "Horas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "LA Colores Espera"
+                }
+              },
+              "queryRef": "Medidas.LA Colores Espera",
+              "nativeQueryRef": "Colores",
+              "displayName": "Colores"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"description\": \"Tiempo en espera: % de las horas a resoluci\\u00f3n en trabajo y en espera, por prioridad.\",\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"width\": \"container\",\n  \"height\": \"container\",\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"padding\": 0,\n  \"background\": \"transparent\",\n  \"params\": [\n    {\n      \"name\": \"colores\",\n      \"expr\": \"length(data(\\u0027dataset\\u0027)) > 0 && isValid(data(\\u0027dataset\\u0027)[0].Colores) ? split(data(\\u0027dataset\\u0027)[0].Colores, \\u0027;\\u0027) : [\\u0027#2952B8\\u0027, \\u0027#848D9A\\u0027, \\u0027#848D9A38\\u0027, \\u0027#E6E9EE\\u0027, \\u0027#1C2128\\u0027, \\u0027#59616E\\u0027, \\u0027#FFFFFF\\u0027]\"\n    },\n    {\n      \"name\": \"cPrincipal\",\n      \"expr\": \"colores[0]\"\n    },\n    {\n      \"name\": \"cFiltroBorde\",\n      \"expr\": \"colores[1]\"\n    },\n    {\n      \"name\": \"cGrisTenue\",\n      \"expr\": \"colores[2]\"\n    },\n    {\n      \"name\": \"cReja\",\n      \"expr\": \"colores[3]\"\n    },\n    {\n      \"name\": \"cTinta\",\n      \"expr\": \"colores[4]\"\n    },\n    {\n      \"name\": \"cTintaSuave\",\n      \"expr\": \"colores[5]\"\n    },\n    {\n      \"name\": \"cPanel\",\n      \"expr\": \"colores[6]\"\n    }\n  ],\n  \"transform\": [],\n  \"layer\": [\n    {\n      \"data\": {\n        \"values\": [\n          {\n            \"marca\": 0\n          },\n          {\n            \"marca\": 0.25\n          },\n          {\n            \"marca\": 0.5\n          },\n          {\n            \"marca\": 0.75\n          },\n          {\n            \"marca\": 1\n          }\n        ]\n      },\n      \"transform\": [\n        {\n          \"calculate\": \"176 + datum.marca * 900\",\n          \"as\": \"px\"\n        },\n        {\n          \"calculate\": \"34\",\n          \"as\": \"py0\"\n        },\n        {\n          \"calculate\": \"374\",\n          \"as\": \"py1\"\n        },\n        {\n          \"calculate\": \"382\",\n          \"as\": \"pyRotulo\"\n        },\n        {\n          \"calculate\": \"format(datum.marca * 100, \\u0027.0f\\u0027) + \\u0027 %\\u0027\",\n          \"as\": \"rotulo\"\n        }\n      ],\n      \"layer\": [\n        {\n          \"mark\": {\n            \"type\": \"rule\",\n            \"stroke\": {\n              \"expr\": \"cReja\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"px\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py0\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y2\": {\n              \"field\": \"py1\"\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"center\",\n            \"baseline\": \"top\",\n            \"fontSize\": 12,\n            \"fontWeight\": 400,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cTintaSuave\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"px\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"pyRotulo\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"rotulo\"\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"transform\": [\n        {\n          \"filter\": \"isValid(datum.Horas) && datum.Horas > 0\"\n        },\n        {\n          \"window\": [\n            {\n              \"op\": \"row_number\",\n              \"as\": \"fila\"\n            }\n          ],\n          \"sort\": [\n            {\n              \"field\": \"Nivel\",\n              \"order\": \"ascending\"\n            }\n          ]\n        },\n        {\n          \"calculate\": \"indexof(datum.NombrePrioridad, \\u0027 - \\u0027) >= 0 ? split(datum.NombrePrioridad, \\u0027 - \\u0027)[1] : datum.NombrePrioridad\",\n          \"as\": \"nombre\"\n        },\n        {\n          \"calculate\": \"isValid(datum.Espera) ? datum.Espera : 0\",\n          \"as\": \"espera\"\n        },\n        {\n          \"calculate\": \"isValid(datum.Trabajo) ? datum.Trabajo : 0\",\n          \"as\": \"trabajo\"\n        },\n        {\n          \"calculate\": \"176 + datum.espera * 900\",\n          \"as\": \"pxEspera\"\n        },\n        {\n          \"calculate\": \"176 + datum.trabajo * 900\",\n          \"as\": \"pxTrabajo\"\n        },\n        {\n          \"calculate\": \"80 + (datum.fila - 1) * 86\",\n          \"as\": \"py\"\n        },\n        {\n          \"calculate\": \"datum.espera >= datum.trabajo\",\n          \"as\": \"esperaDerecha\"\n        },\n        {\n          \"calculate\": \"format(datum.espera * 100, \\u0027,.1f\\u0027) + \\u0027 %\\u0027\",\n          \"as\": \"textoEspera\"\n        },\n        {\n          \"calculate\": \"format(datum.trabajo * 100, \\u0027,.1f\\u0027) + \\u0027 %\\u0027\",\n          \"as\": \"textoTrabajo\"\n        },\n        {\n          \"calculate\": \"format(((isValid(datum.Cola) ? datum.Cola : 0) + (isValid(datum.Previo) ? datum.Previo : 0)) * 100, \\u0027,.1f\\u0027) + \\u0027 %\\u0027\",\n          \"as\": \"textoResto\"\n        },\n        {\n          \"calculate\": \"format(datum.Horas, \\u0027,.0f\\u0027) + \\u0027 h\\u0027\",\n          \"as\": \"textoHoras\"\n        },\n        {\n          \"calculate\": \"min(datum.pxEspera, datum.pxTrabajo)\",\n          \"as\": \"pxIzquierdo\"\n        },\n        {\n          \"calculate\": \"max(datum.pxEspera, datum.pxTrabajo)\",\n          \"as\": \"pxDerecho\"\n        },\n        {\n          \"calculate\": \"datum.pxIzquierdo - 72 >= 168 ? \\u0027fuera\\u0027 : (datum.pxDerecho - datum.pxIzquierdo >= 88 ? \\u0027entre\\u0027 : \\u0027despues\\u0027)\",\n          \"as\": \"modoIzquierdo\"\n        },\n        {\n          \"calculate\": \"datum.modoIzquierdo == \\u0027fuera\\u0027 ? datum.pxIzquierdo - 16 : (datum.modoIzquierdo == \\u0027entre\\u0027 ? datum.pxIzquierdo + 16 : datum.pxDerecho + 88)\",\n          \"as\": \"pxRotuloIzquierdo\"\n        },\n        {\n          \"calculate\": \"datum.pxDerecho + 16\",\n          \"as\": \"pxRotuloDerecho\"\n        },\n        {\n          \"calculate\": \"datum.esperaDerecha ? datum.pxRotuloDerecho : datum.pxRotuloIzquierdo\",\n          \"as\": \"pxRotuloEspera\"\n        },\n        {\n          \"calculate\": \"datum.esperaDerecha ? datum.pxRotuloIzquierdo : datum.pxRotuloDerecho\",\n          \"as\": \"pxRotuloTrabajo\"\n        },\n        {\n          \"calculate\": \"!datum.esperaDerecha && datum.modoIzquierdo == \\u0027fuera\\u0027\",\n          \"as\": \"esperaAlineaDerecha\"\n        },\n        {\n          \"calculate\": \"datum.esperaDerecha && datum.modoIzquierdo == \\u0027fuera\\u0027\",\n          \"as\": \"trabajoAlineaDerecha\"\n        },\n        {\n          \"calculate\": \"156\",\n          \"as\": \"pxNombre\"\n        },\n        {\n          \"calculate\": \"0\",\n          \"as\": \"pxZona0\"\n        },\n        {\n          \"calculate\": \"1140\",\n          \"as\": \"pxZona1\"\n        },\n        {\n          \"calculate\": \"datum.py - 43\",\n          \"as\": \"pyZona0\"\n        },\n        {\n          \"calculate\": \"datum.py + 43\",\n          \"as\": \"pyZona1\"\n        }\n      ],\n      \"layer\": [\n        {\n          \"mark\": {\n            \"type\": \"rule\",\n            \"stroke\": {\n              \"expr\": \"cReja\"\n            },\n            \"strokeWidth\": 8,\n            \"strokeCap\": \"round\"\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxTrabajo\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"x2\": {\n              \"field\": \"pxEspera\"\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"point\",\n            \"filled\": true,\n            \"size\": 254,\n            \"opacity\": 1,\n            \"fill\": {\n              \"expr\": \"cFiltroBorde\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxTrabajo\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"point\",\n            \"filled\": true,\n            \"size\": 254,\n            \"opacity\": 1,\n            \"fill\": {\n              \"expr\": \"cPrincipal\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxEspera\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"right\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 14,\n            \"fontWeight\": 600,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cTinta\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxNombre\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"nombre\"\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"right\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 13,\n            \"fontWeight\": 700,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cPrincipal\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxRotuloEspera\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"textoEspera\"\n            }\n          },\n          \"transform\": [\n            {\n              \"filter\": \"datum.esperaAlineaDerecha\"\n            }\n          ]\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"right\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 14,\n            \"fontWeight\": 400,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cTinta\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxRotuloTrabajo\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"textoTrabajo\"\n            }\n          },\n          \"transform\": [\n            {\n              \"filter\": \"datum.trabajoAlineaDerecha\"\n            }\n          ]\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"left\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 13,\n            \"fontWeight\": 700,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cPrincipal\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxRotuloEspera\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"textoEspera\"\n            }\n          },\n          \"transform\": [\n            {\n              \"filter\": \"!datum.esperaAlineaDerecha\"\n            }\n          ]\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"left\",\n            \"baseline\": \"middle\",\n            \"fontSize\": 14,\n            \"fontWeight\": 400,\n            \"font\": \"Segoe UI\",\n            \"fill\": {\n              \"expr\": \"cTinta\"\n            }\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxRotuloTrabajo\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"py\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"text\": {\n              \"field\": \"textoTrabajo\"\n            }\n          },\n          \"transform\": [\n            {\n              \"filter\": \"!datum.trabajoAlineaDerecha\"\n            }\n          ]\n        },\n        {\n          \"mark\": {\n            \"type\": \"rect\",\n            \"fill\": {\n              \"expr\": \"cPanel\"\n            },\n            \"fillOpacity\": 0,\n            \"cursor\": \"pointer\"\n          },\n          \"encoding\": {\n            \"x\": {\n              \"field\": \"pxZona0\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  0,\n                  1140\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"y\": {\n              \"field\": \"pyZona0\",\n              \"type\": \"quantitative\",\n              \"axis\": null,\n              \"scale\": {\n                \"domain\": [\n                  444,\n                  0\n                ],\n                \"nice\": false,\n                \"zero\": false\n              }\n            },\n            \"x2\": {\n              \"field\": \"pxZona1\"\n            },\n            \"y2\": {\n              \"field\": \"pyZona1\"\n            },\n            \"tooltip\": [\n              {\n                \"field\": \"nombre\",\n                \"title\": \"Prioridad\"\n              },\n              {\n                \"field\": \"textoEspera\",\n                \"title\": \"En espera\"\n              },\n              {\n                \"field\": \"textoTrabajo\",\n                \"title\": \"En trabajo\"\n              },\n              {\n                \"field\": \"textoResto\",\n                \"title\": \"En cola y resuelto previo\"\n              },\n              {\n                \"field\": \"textoHoras\",\n                \"title\": \"Horas a resoluci\\u00f3n\"\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ],\n  \"config\": {\n    \"view\": {\n      \"stroke\": null\n    },\n    \"font\": \"Segoe UI\",\n    \"locale\": {\n      \"number\": {\n        \"decimal\": \",\",\n        \"thousands\": \".\",\n        \"grouping\": [\n          3\n        ],\n        \"currency\": [\n          \"\",\n          \" \\u20ac\"\n        ]\n      }\n    }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "444D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1140D"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'GRF Pesas'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

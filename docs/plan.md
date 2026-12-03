@@ -262,8 +262,23 @@ en visuales; la validación del reporte se suma al gate en T7.
      en Resumen con Prioridad y Canal). En el servicio se corrigió el tooltip de la celda, que no salía
      sobre el número (pbi-toolkit#30); el `nativeQueryRef` repetido de las dos columnas de grupo
      rompía la consulta de los Deneb (pbi-toolkit#29).
-   - **Pendientes:** p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
-     cada una con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
+   - **p5 Tiempo en espera: hecha (2026-12-02).** 10 medidas nuevas (paneles HTML de anatomía,
+     pesas y grupos, titular, ayuda, insignias H7 corta y larga, explicación H7, colores y el
+     parámetro de 10 grupos visibles) y estado vacío en `LA Titular Espera` y `LA Contexto Espera`.
+     16 visuales nuevos en p5 con el patrón de panel: barra apilada de las 4 clases de estado
+     (anatomía), pesas de trabajo contra espera por prioridad y barras del % en espera de los 10 grupos
+     con más horas a resolución, todos con tooltip en una zona transparente encima; `p5_txt_filtros`
+     pasa al contador HTML. Overlay con los bookmarks `ComoLeerAbrirP5` y `ComoLeerCerrarP5` (H7 con
+     el 37,2 % de la fuente, D4 en dd/mm/yyyy, sin D1 porque la página no muestra SLA). Verificado:
+     70 cifras por ADOMD contra `prototipo/datos.json` en D4 y todo el registro (4 clases, MTTR,
+     mediana, 4 prioridades, 10 grupos y su orden), textos en singular, plural y vacío, medidas en frío
+     con 255 ms como máximo, specs en Node en claro y oscuro, `pbir-lint` con 0 errores, gate GO y
+     pruebas funcionales en el servicio (tooltips sobre marca y rótulo, overlay con ✕ y fondo, en claro
+     y oscuro, capas, modo oscuro, "Todo el registro" con la insignia D4, Prioridad, Grupo, Limpiar,
+     riel e historia de Espera en Resumen). En el servicio se corrigió el rótulo izquierdo de las pesas,
+     que pisaba el nombre de la fila con un valor cerca de 0 % (Group 10, High): ahora va fuera si
+     cabe, entre los puntos si no, y después del otro rótulo como último recurso.
+   - **Pendientes:** p6 Calidad de datos, con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
      fondo blanco y texto gris claro, poco legible, en todas las páginas. En Resumen, con Prioridad
      1 - Critical en D4, la tarjeta de tasa de reapertura muestra "s/d %" (la unidad queda después de
      "s/d") y la historia de la curva de SLA conserva la plantilla de la ola ("se hundió a 5,0 % con la

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "p5_grf_grupos",
+  "position": {
+    "x": 1320,
+    "y": 576,
+    "z": 1031,
+    "height": 444,
+    "width": 552,
+    "tabOrder": 1031
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Grupo"
+                    }
+                  },
+                  "Property": "NombreGrupo"
+                }
+              },
+              "queryRef": "Grupo.NombreGrupo",
+              "nativeQueryRef": "Grupo",
+              "displayName": "Grupo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Horas A Resolucion"
+                }
+              },
+              "queryRef": "Medidas.Horas A Resolucion",
+              "nativeQueryRef": "Horas",
+              "displayName": "Horas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Espera"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Espera",
+              "nativeQueryRef": "Espera",
+              "displayName": "Espera"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "% Tiempo En Trabajo"
+                }
+              },
+              "queryRef": "Medidas.% Tiempo En Trabajo",
+              "nativeQueryRef": "Trabajo",
+              "displayName": "Trabajo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "LA Colores Espera"
+                }
+              },
+              "queryRef": "Medidas.LA Colores Espera",
+              "nativeQueryRef": "Colores",
+              "displayName": "Colores"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\",\n  \"description\": \"Tiempo en espera: % del tiempo en espera de los grupos con m\\u00e1s horas a resoluci\\u00f3n.\",\n  \"data\": {\n    \"name\": \"dataset\"\n  },\n  \"width\": \"container\",\n  \"height\": \"container\",\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"padding\": 0,\n  \"background\": \"transparent\",\n  \"params\": [\n    {\n      \"name\": \"colores\",\n      \"expr\": \"length(data(\\u0027dataset\\u0027)) > 0 && isValid(data(\\u0027dataset\\u0027)[0].Colores) ? split(data(\\u0027dataset\\u0027)[0].Colores, \\u0027;\\u0027) : [\\u0027#2952B8\\u0027, \\u0027#848D9A\\u0027, \\u0027#848D9A38\\u0027, \\u0027#E6E9EE\\u0027, \\u0027#1C2128\\u0027, \\u0027#59616E\\u0027, \\u0027#FFFFFF\\u0027]\"\n    },\n    {\n      \"name\": \"cPrincipal\",\n      \"expr\": \"colores[0]\"\n    },\n    {\n      \"name\": \"cFiltroBorde\",\n      \"expr\": \"colores[1]\"\n    },\n    {\n      \"name\": \"cGrisTenue\",\n      \"expr\": \"colores[2]\"\n    },\n    {\n      \"name\": \"cReja\",\n      \"expr\": \"colores[3]\"\n    },\n    {\n      \"name\": \"cTinta\",\n      \"expr\": \"colores[4]\"\n    },\n    {\n      \"name\": \"cTintaSuave\",\n      \"expr\": \"colores[5]\"\n    },\n    {\n      \"name\": \"cPanel\",\n      \"expr\": \"colores[6]\"\n    }\n  ],\n  \"transform\": [\n    {\n      \"filter\": \"isValid(datum.Horas) && datum.Horas > 0 && isValid(datum.Grupo)\"\n    },\n    {\n      \"window\": [\n        {\n          \"op\": \"row_number\",\n          \"as\": \"puestoHoras\"\n        }\n      ],\n      \"sort\": [\n        {\n          \"field\": \"Horas\",\n          \"order\": \"descending\"\n        },\n        {\n          \"field\": \"Grupo\",\n          \"order\": \"ascending\"\n        }\n      ]\n    },\n    {\n      \"filter\": \"datum.puestoHoras <= 10\"\n    },\n    {\n      \"calculate\": \"isValid(datum.Espera) ? datum.Espera : 0\",\n      \"as\": \"espera\"\n    },\n    {\n      \"window\": [\n        {\n          \"op\": \"row_number\",\n          \"as\": \"fila\"\n        }\n      ],\n      \"sort\": [\n        {\n          \"field\": \"espera\",\n          \"order\": \"descending\"\n        },\n        {\n          \"field\": \"Grupo\",\n          \"order\": \"ascending\"\n        }\n      ]\n    },\n    {\n      \"joinaggregate\": [\n        {\n          \"op\": \"max\",\n          \"field\": \"espera\",\n          \"as\": \"mayorEspera\"\n        }\n      ]\n    },\n    {\n      \"calculate\": \"124\",\n      \"as\": \"px0\"\n    },\n    {\n      \"calculate\": \"124 + max(3, datum.mayorEspera > 0 ? datum.espera / datum.mayorEspera * 300 : 0)\",\n      \"as\": \"px1\"\n    },\n    {\n      \"calculate\": \"datum.px1 + 10\",\n      \"as\": \"pxCifra\"\n    },\n    {\n      \"calculate\": \"112\",\n      \"as\": \"pxNombre\"\n    },\n    {\n      \"calculate\": \"26 + (datum.fila - 1) * 42\",\n      \"as\": \"py\"\n    },\n    {\n      \"calculate\": \"datum.py - 11\",\n      \"as\": \"py0\"\n    },\n    {\n      \"calculate\": \"datum.py + 11\",\n      \"as\": \"py1\"\n    },\n    {\n      \"calculate\": \"datum.fila == 1 ? cPrincipal : cFiltroBorde\",\n      \"as\": \"relleno\"\n    },\n    {\n      \"calculate\": \"format(datum.espera * 100, \\u0027,.1f\\u0027) + \\u0027 %\\u0027\",\n      \"as\": \"textoEspera\"\n    },\n    {\n      \"calculate\": \"format((isValid(datum.Trabajo) ? datum.Trabajo : 0) * 100, \\u0027,.1f\\u0027) + \\u0027 %\\u0027\",\n      \"as\": \"textoTrabajo\"\n    },\n    {\n      \"calculate\": \"format(datum.Horas, \\u0027,.0f\\u0027) + \\u0027 h\\u0027\",\n      \"as\": \"textoHoras\"\n    },\n    {\n      \"calculate\": \"0\",\n      \"as\": \"pxZona0\"\n    },\n    {\n      \"calculate\": \"552\",\n      \"as\": \"pxZona1\"\n    },\n    {\n      \"calculate\": \"datum.py - 21\",\n      \"as\": \"pyZona0\"\n    },\n    {\n      \"calculate\": \"datum.py + 21\",\n      \"as\": \"pyZona1\"\n    }\n  ],\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"rect\",\n        \"cornerRadius\": 4\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"px0\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              0,\n              552\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"y\": {\n          \"field\": \"py0\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              444,\n              0\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"x2\": {\n          \"field\": \"px1\"\n        },\n        \"y2\": {\n          \"field\": \"py1\"\n        },\n        \"color\": {\n          \"field\": \"relleno\",\n          \"type\": \"nominal\",\n          \"scale\": null,\n          \"legend\": null\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"right\",\n        \"baseline\": \"middle\",\n        \"fontSize\": 13,\n        \"fontWeight\": 400,\n        \"font\": \"Segoe UI\",\n        \"fill\": {\n          \"expr\": \"cTinta\"\n        }\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"pxNombre\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              0,\n              552\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"y\": {\n          \"field\": \"py\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              444,\n              0\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"text\": {\n          \"field\": \"Grupo\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"fontSize\": 13,\n        \"fontWeight\": 700,\n        \"font\": \"Segoe UI\",\n        \"fill\": {\n          \"expr\": \"cTinta\"\n        }\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"pxCifra\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              0,\n              552\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"y\": {\n          \"field\": \"py\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              444,\n              0\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"text\": {\n          \"field\": \"textoEspera\"\n        }\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"rect\",\n        \"fill\": {\n          \"expr\": \"cPanel\"\n        },\n        \"fillOpacity\": 0,\n        \"cursor\": \"pointer\"\n      },\n      \"encoding\": {\n        \"x\": {\n          \"field\": \"pxZona0\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              0,\n              552\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"y\": {\n          \"field\": \"pyZona0\",\n          \"type\": \"quantitative\",\n          \"axis\": null,\n          \"scale\": {\n            \"domain\": [\n              444,\n              0\n            ],\n            \"nice\": false,\n            \"zero\": false\n          }\n        },\n        \"x2\": {\n          \"field\": \"pxZona1\"\n        },\n        \"y2\": {\n          \"field\": \"pyZona1\"\n        },\n        \"tooltip\": [\n          {\n            \"field\": \"Grupo\",\n            \"title\": \"Grupo asignado\"\n          },\n          {\n            \"field\": \"textoEspera\",\n            \"title\": \"En espera\"\n          },\n          {\n            \"field\": \"textoTrabajo\",\n            \"title\": \"En trabajo\"\n          },\n          {\n            \"field\": \"textoHoras\",\n            \"title\": \"Horas a resoluci\\u00f3n\"\n          }\n        ]\n      }\n    }\n  ],\n  \"config\": {\n    \"view\": {\n      \"stroke\": null\n    },\n    \"font\": \"Segoe UI\",\n    \"locale\": {\n      \"number\": {\n        \"decimal\": \",\",\n        \"thousands\": \".\",\n        \"grouping\": [\n          3\n        ],\n        \"currency\": [\n          \"\",\n          \" \\u20ac\"\n        ]\n      }\n    }\n  }\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "444D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "552D"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'GRF Grupos'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
