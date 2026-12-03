@@ -244,9 +244,30 @@ en visuales; la validación del reporte se suma al gate en T7.
      funcionales en el servicio (tooltips de los 2 gráficos, overlay con ✕ y fondo, capas, modo oscuro,
      corte al 31/12/2016 con insignias D4, segmentadores de prioridad y grupo, Limpiar y navegación).
      Aparte: la serie diaria del área (`Backlog Area`) tarda 9 s en Desktop y ~20 s en el servicio.
-   - **Pendientes:** p4 Flujo, p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
+   - **p4 Flujo: hecha (2026-12-02).** `Traspasos` e `Incidentes Con Vuelta Desde Resuelto` llevan
+     los filtros de `Incidente` a `Transicion` con `TREATAS` por número de incidente, así que
+     Prioridad, Canal y Categoría filtran los traspasos (también la historia de Flujo en Resumen); sin
+     filtro, las cifras no cambian. Grupo filtra el grupo que recibe y se dice en la cabecera y en el
+     overlay. 9 medidas nuevas (cabecera del Sankey, tarjetas K7 y K9 con RA01, cabecera del mapa de
+     calor, colores, 2 parámetros y ayuda), titular y contexto reescritos, y 16 visuales nuevos en p4
+     con el patrón de panel de Resumen: un Sankey de las 10 rutas más frecuentes y una matriz de los 10
+     grupos con más movimiento más "Otros", los dos sobre un solo dataset de pares origen y destino;
+     `p4_txt_filtros` pasa al contador HTML. Overlay con los bookmarks `ComoLeerAbrirP4` y
+     `ComoLeerCerrarP4`. Verificado: cifras por ADOMD contra `prototipo/datos.json` en D4 y todo el
+     registro (total, el que más recibe, 10 rutas y su orden, rebote, celdas de la matriz, K7, K9 y
+     RA01), Prioridad 1 - Critical contra SQL de gold, medidas en frío con 158 ms como máximo, specs
+     compilados en Node en claro y oscuro, `pbir-lint` con 0 errores, gate GO y pruebas funcionales en
+     el servicio (tooltips de cintas, nodos y celdas, overlay con ✕ y fondo, capas, modo oscuro,
+     "Todo el registro" con insignias D4, Prioridad, Grupo, Limpiar, navegación y la historia de Flujo
+     en Resumen con Prioridad y Canal). En el servicio se corrigió el tooltip de la celda, que no salía
+     sobre el número (pbi-toolkit#30); el `nativeQueryRef` repetido de las dos columnas de grupo
+     rompía la consulta de los Deneb (pbi-toolkit#29).
+   - **Pendientes:** p5 Tiempo en espera y p6 Calidad de datos, en ese orden,
      cada una con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
-     fondo blanco y texto gris claro, poco legible, en todas las páginas.
+     fondo blanco y texto gris claro, poco legible, en todas las páginas. En Resumen, con Prioridad
+     1 - Critical en D4, la tarjeta de tasa de reapertura muestra "s/d %" (la unidad queda después de
+     "s/d") y la historia de la curva de SLA conserva la plantilla de la ola ("se hundió a 5,0 % con la
+     ola de tickets"), que con tan pocos resueltos por semana no describe el dato.
 7. Cuadre: consultas DAX sobre el modelo contra la sección 8.
 8. pbir-lint limpio, Best Practice Analyzer y contraste AA; pbir-lint entra al gate.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
