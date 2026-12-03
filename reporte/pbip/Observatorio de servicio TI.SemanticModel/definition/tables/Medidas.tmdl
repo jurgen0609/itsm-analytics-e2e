@@ -896,55 +896,25 @@ table Medidas
 
 	/// Propósito : cifras de control del reporte que cuadran con cfg.cifra_control, como «7 de 7» (CC01).
 	measure 'LA Cuadre Cifras De Control' =
-			VAR _PeriodoTodo =
-			    [PA Periodo Todo]
-			
 			VAR _Decimales =
 			    [PA Decimales Cuadre]
 			
-			// CC01 se mide con todo el registro y sin los filtros de la página, igual que cfg.cifra_control.
-			VAR _Obtenidas =
-			    SELECTCOLUMNS(
-			        CALCULATETABLE(
-			            {
-			                ( "incidentes", [Incidentes] )
-			                , ( "incidentes_resueltos", [Incidentes Resueltos] )
-			                , ( "incidentes_en_sla", [Incidentes Con Made Sla] )
-			                , ( "mediana_horas_resolucion", [Mediana Horas A Resolucion] )
-			                , ( "promedio_horas_resolucion", [MTTR Horas] )
-			                , ( "incidentes_reabiertos", [Incidentes Reabiertos] )
-			                , ( "suma_reasignaciones", [Suma Reasignaciones] )
-			            }
-			            , REMOVEFILTERS()
-			            , Periodo[NombrePeriodo] = _PeriodoTodo
-			        )
-			        , "@Codigo", [Value1]
-			        , "@Obtenido", [Value2]
-			    )
-			
+			// CC01 compara las cifras que el reporte calcula, con todo el registro y sin los filtros de la página, igual que cfg.cifra_control.
 			VAR _Comparadas =
-			    ADDCOLUMNS(
-			        _Obtenidas
-			        , "@Esperado"
-			        , VAR _Codigo = [@Codigo]
-			        RETURN
-			            CALCULATE(
-			                LOOKUPVALUE( CifraControl[ValorEsperado], CifraControl[CodigoCifra], _Codigo )
-			                , REMOVEFILTERS( CifraControl )
-			            )
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE( VALUES( CifraControl[CodigoCifra] ), REMOVEFILTERS( CifraControl ) )
+			            , "@Obtenido", [Valor Cifra De Control]
+			            , "@Esperado", CALCULATE( MAX( CifraControl[ValorEsperado] ) )
+			        )
+			        , NOT ISBLANK( [@Obtenido] ) && NOT ISBLANK( [@Esperado] )
 			    )
 			
 			VAR _Total =
-			    COUNTROWS( FILTER( _Comparadas, NOT ISBLANK( [@Esperado] ) ) )
+			    COUNTROWS( _Comparadas )
 			
 			VAR _Cuadran =
-			    COUNTROWS(
-			        FILTER(
-			            _Comparadas
-			            , NOT ISBLANK( [@Esperado] )
-			                && ROUND( [@Obtenido], _Decimales ) = ROUND( [@Esperado], _Decimales )
-			        )
-			    )
+			    COUNTROWS( FILTER( _Comparadas, ROUND( [@Obtenido], _Decimales ) = ROUND( [@Esperado], _Decimales ) ) )
 			
 			VAR _Texto =
 			    FORMAT( _Cuadran, "0" ) & " de " & FORMAT( _Total, "0" )
@@ -1388,7 +1358,7 @@ table Medidas
 		displayFolder: Titular Tiempo en espera
 		lineageTag: c9c07673-f356-57d4-a09a-03845de37659
 
-	/// Propósito : titular de Calidad de datos: último lote, reglas en freno y cuadre de CC01.
+	/// Propósito : titular de Calidad de datos: estado del último lote, reglas en freno y cuadre.
 	measure 'LA Titular Calidad' =
 			VAR _Frena =
 			    [Reglas Frena Ultimo Lote]
@@ -1400,14 +1370,17 @@ table Medidas
 			        , "El último lote no pasó las compuertas: lote "
 			    )
 			
+			VAR _TextoFrena =
+			    IF( _Frena = 1, "1 regla en freno", FORMAT( _Frena, "0" ) & " reglas en freno" )
+			
 			VAR _Texto =
 			    _Apertura
 			        & FORMAT( [Ultimo Lote], "0" )
 			        & " "
 			        & [LA Estado Ultimo Lote]
 			        & ", "
-			        & FORMAT( _Frena, "0" )
-			        & " reglas en freno y "
+			        & _TextoFrena
+			        & " y "
 			        & [LA Cuadre Cifras De Control]
 			        & " cifras de control cuadran"
 			
@@ -1420,15 +1393,26 @@ table Medidas
 			VAR _Frena =
 			    [Reglas Frena Ultimo Lote]
 			
+			VAR _Avisa =
+			    [Reglas Avisa Ultimo Lote]
+			
+			VAR _TextoAvisa =
+			    IF( _Avisa = 1, "1 regla en aviso", FORMAT( _Avisa, "0" ) & " reglas en aviso" )
+			
 			VAR _Cierre =
-			    IF( _Frena = 0, "ninguna frena la publicación", FORMAT( _Frena, "0" ) & " frenan la publicación" )
+			    SWITCH(
+			        TRUE()
+			        , _Frena = 0, IF( _Avisa = 1, "no frena la publicación", "ninguna frena la publicación" )
+			        , _Frena = 1, "1 frena la publicación"
+			        , FORMAT( _Frena, "0" ) & " frenan la publicación"
+			    )
 			
 			VAR _Texto =
 			    "Reloj de la API "
 			        & FORMAT( [Reloj Ultimo Lote], [PA Formato Fecha], [PA Locale] )
 			        & "; "
-			        & FORMAT( [Reglas Avisa Ultimo Lote], "0" )
-			        & " reglas en aviso, "
+			        & _TextoAvisa
+			        & ", "
 			        & _Cierre
 			
 			RETURN _Texto
@@ -5907,6 +5891,631 @@ table Medidas
 			RETURN _Html
 		displayFolder: Ayuda
 		lineageTag: 6113e0a4-2814-446f-9b06-3fd0adf1fbf5
+
+	/// Propósito : estado de un lote que llegó a gold, como lo escribe ctrl.lote.
+	measure 'PA Estado Publicado' = "publicado"
+		displayFolder: Parámetros
+		lineageTag: fef5ded9-11ad-5b8d-8c3e-a7cb22a05653
+
+	/// Propósito : valor que calcula el reporte para la cifra de control del contexto, con todo el registro (CC01).
+	measure 'Valor Cifra De Control' =
+			VAR _Codigo =
+			    SELECTEDVALUE( CifraControl[CodigoCifra] )
+			
+			VAR _PeriodoTodo =
+			    [PA Periodo Todo]
+			
+			// Solo las cifras que el reporte calcula: las de RAW y hecho_transicion no tienen medida y quedan en blanco.
+			VAR _Valor =
+			    CALCULATE(
+			        SWITCH(
+			            _Codigo
+			            , "incidentes", [Incidentes]
+			            , "incidentes_resueltos", [Incidentes Resueltos]
+			            , "incidentes_en_sla", [Incidentes Con Made Sla]
+			            , "mediana_horas_resolucion", [Mediana Horas A Resolucion]
+			            , "promedio_horas_resolucion", [MTTR Horas]
+			            , "incidentes_reabiertos", [Incidentes Reabiertos]
+			            , "suma_reasignaciones", [Suma Reasignaciones]
+			        )
+			        , REMOVEFILTERS()
+			        , Periodo[NombrePeriodo] = _PeriodoTodo
+			    )
+			
+			RETURN _Valor
+		formatString: #,0.##
+		displayFolder: Base\Calidad
+		lineageTag: e8568720-25ac-5e14-b90d-d5f47668efc0
+
+	/// Propósito : resultado de la regla del contexto en el último lote: OK, AVISA o FRENA.
+	measure 'LA Resultado Regla Ultimo Lote' =
+			VAR _IdLote =
+			    [Ultimo Lote]
+			
+			VAR _Resultado =
+			    CALCULATE( SELECTEDVALUE( CalidadRegla[Resultado] ), CalidadRegla[IdLote] = _IdLote )
+			
+			RETURN _Resultado
+		displayFolder: Base\Calidad
+		lineageTag: 781e38cb-cb76-53be-844b-98e44ca6081b
+
+	/// Propósito : valor medido de la regla del contexto en el último lote, con su unidad.
+	measure 'LA Valor Regla Ultimo Lote' =
+			VAR _IdLote =
+			    [Ultimo Lote]
+			
+			VAR _Valor =
+			    CALCULATE( MAX( CalidadRegla[Valor] ), CalidadRegla[IdLote] = _IdLote )
+			
+			VAR _Unidad =
+			    SELECTEDVALUE( Regla[Unidad] )
+			
+			VAR _Formato =
+			    IF( _Valor = INT( _Valor ), [PA Formato Entero], [PA Formato Dos Decimales] )
+			
+			VAR _Sufijo =
+			    IF( _Unidad = "porcentaje", UNICHAR( 160 ) & "%", " " & _Unidad )
+			
+			VAR _Texto =
+			    IF( NOT ISBLANK( _Valor ), FORMAT( _Valor, _Formato, [PA Locale] ) & _Sufijo )
+			
+			RETURN _Texto
+		displayFolder: Base\Calidad
+		lineageTag: 4a462a3c-ee11-5e3a-a734-c6ba406e6d49
+
+	/// Propósito : lotes en que la regla del contexto dio AVISA.
+	measure 'Lotes Avisa Regla' =
+			VAR _Cantidad =
+			    CALCULATE( DISTINCTCOUNT( CalidadRegla[IdLote] ), CalidadRegla[Resultado] = "AVISA" )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 3417fbd9-8c30-5557-90ec-e59c7f7d01ed
+
+	/// Propósito : lotes en que la regla del contexto dio FRENA.
+	measure 'Lotes Frena Regla' =
+			VAR _Cantidad =
+			    CALCULATE( DISTINCTCOUNT( CalidadRegla[IdLote] ), CalidadRegla[Resultado] = "FRENA" )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 1abf2a02-c828-5e13-a61e-215c4cb1d164
+
+	/// Propósito : lotes del contexto.
+	measure 'Lotes Calidad' =
+			VAR _Cantidad =
+			    COUNTROWS( CalidadLote )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 2562ea20-7530-5a81-a08c-751e3adb9c3b
+
+	/// Propósito : filas nuevas que trajeron los lotes del contexto.
+	measure 'Filas Nuevas Lote' =
+			VAR _Filas =
+			    SUM( CalidadLote[FilasNuevas] )
+			
+			RETURN _Filas
+		formatString: #,0
+		displayFolder: Base\Calidad
+		lineageTag: fdefda50-064c-5802-9dc0-d458dd570862
+
+	/// Propósito : reglas en aviso del lote del contexto, contadas con los filtros de Regla.
+	measure 'Reglas Avisa Lote' =
+			VAR _Lotes =
+			    VALUES( CalidadLote[IdLote] )
+			
+			// Un día del reloj puede tener dos lotes: el día toma el lote con más reglas en aviso.
+			VAR _Mayor =
+			    MAXX( _Lotes, CALCULATE( COUNTROWS( CalidadRegla ), CalidadRegla[Resultado] = "AVISA" ) )
+			
+			VAR _Cantidad =
+			    IF( NOT ISEMPTY( _Lotes ), _Mayor + 0 )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 64b70141-f42c-50b1-b763-ba7b87fb72ba
+
+	/// Propósito : reglas en freno del lote del contexto, contadas con los filtros de Regla.
+	measure 'Reglas Frena Lote' =
+			VAR _Lotes =
+			    VALUES( CalidadLote[IdLote] )
+			
+			// Un día del reloj puede tener dos lotes: el día toma el lote con más reglas en freno.
+			VAR _Mayor =
+			    MAXX( _Lotes, CALCULATE( COUNTROWS( CalidadRegla ), CalidadRegla[Resultado] = "FRENA" ) )
+			
+			VAR _Cantidad =
+			    IF( NOT ISEMPTY( _Lotes ), _Mayor + 0 )
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: fa1125fb-e77a-55c0-83bd-8a8b2e065997
+
+	/// Propósito : mediana de reglas en aviso por lote, sobre todos los lotes y con los filtros de Regla.
+	measure 'Mediana Reglas Avisa Lote' =
+			VAR _PorLote =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            VALUES( CalidadLote[IdLote] )
+			            , "@Avisa", CALCULATE( COUNTROWS( CalidadRegla ), CalidadRegla[Resultado] = "AVISA" ) + 0
+			        )
+			        , REMOVEFILTERS( CalidadLote )
+			    )
+			
+			VAR _Mediana =
+			    MEDIANX( _PorLote, [@Avisa] )
+			
+			RETURN _Mediana
+		formatString: 0.#
+		displayFolder: Base\Calidad
+		lineageTag: df1353fb-e475-5d15-b1ea-a51b4d2dff89
+
+	/// Propósito : días del reloj con más reglas en aviso que la mediana por lote, o con alguna en freno.
+	measure 'Dias Atipicos Lotes' =
+			VAR _Mediana =
+			    [Mediana Reglas Avisa Lote]
+			
+			VAR _Dias =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            VALUES( CalidadLote[RelojApi] )
+			            , "@Avisa", [Reglas Avisa Lote]
+			            , "@Frena", [Reglas Frena Lote]
+			        )
+			        , REMOVEFILTERS( CalidadLote )
+			    )
+			
+			VAR _Cantidad =
+			    COUNTROWS( FILTER( _Dias, [@Avisa] > _Mediana || [@Frena] > 0 ) ) + 0
+			
+			RETURN _Cantidad
+		formatString: 0
+		displayFolder: Base\Calidad
+		lineageTag: 86c83e17-4f0c-5df9-b9bf-009f1531bfba
+
+	/// Propósito : día del reloj de la API del contexto en ISO, para que el spec lo lea sin zona horaria.
+	measure 'LA Fecha Reloj Lote' =
+			VAR _Reloj =
+			    MAX( CalidadLote[RelojApi] )
+			
+			VAR _Texto =
+			    IF( NOT ISBLANK( _Reloj ), FORMAT( _Reloj, "yyyy-MM-dd" ) )
+			
+			RETURN _Texto
+		displayFolder: Calendario Calidad
+		lineageTag: 19aea807-ce82-553c-8e0e-c43fb9e42217
+
+	/// Propósito : colores del modo para los specs de Calidad de datos, separados por punto y coma.
+	measure 'LA Colores Calidad' =
+			VAR _Colores =
+			    [CO Principal] & ";" & [CO Bien] & ";" & [CO Aviso] & ";" & [CO Falla] & ";" & [CO Reja]
+			        & ";" & [CO Chip] & ";" & [CO Tinta] & ";" & [CO Tinta Suave] & ";" & [CO Panel]
+			
+			RETURN _Colores
+		displayFolder: Calendario Calidad
+		lineageTag: a267c926-294b-554b-83bd-952dbe13b95a
+
+	/// Propósito : fondo y cabecera de las reglas por capa: qué es, qué dice el último lote y la leyenda.
+	measure 'HTML Panel Reglas Calidad' =
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _Reglas =
+			    ADDCOLUMNS( VALUES( Regla[IdRegla] ), "@Resultado", [LA Resultado Regla Ultimo Lote] )
+			
+			VAR _Cantidad =
+			    COUNTROWS( _Reglas ) + 0
+			
+			VAR _Avisan =
+			    COUNTROWS( FILTER( _Reglas, [@Resultado] = "AVISA" ) ) + 0
+			
+			VAR _Frenan =
+			    COUNTROWS( FILTER( _Reglas, [@Resultado] = "FRENA" ) ) + 0
+			
+			VAR _EnVerde =
+			    COUNTROWS( FILTER( _Reglas, [@Resultado] = "OK" ) ) + 0
+			
+			VAR _TextoAvisan =
+			    IF( _Avisan = 1, "1 avisa", FORMAT( _Avisan, "0" ) & " avisan" )
+			
+			VAR _TextoEnVerde =
+			    IF( _EnVerde = 1, "1 está en verde", FORMAT( _EnVerde, "0" ) & " están en verde" )
+			
+			VAR _Detalle =
+			    SWITCH(
+			        TRUE()
+			        , _Avisan = 0, IF( _Cantidad = 1, "está en verde", "todas están en verde" )
+			        , _EnVerde = 0, _TextoAvisan
+			        , _TextoAvisan & " y " & _TextoEnVerde
+			    )
+			
+			VAR _Que =
+			    SWITCH(
+			        TRUE()
+			        , _Cantidad = 0, "Reglas de calidad por capa"
+			        , _Cantidad = 1, "La regla de calidad elegida, con su resultado en el último lote"
+			        , "Las " & FORMAT( _Cantidad, "0" ) & " reglas de calidad por capa, con su resultado en el último lote"
+			    )
+			
+			VAR _Unica =
+			    IF( _Cantidad = 1, SELECTEDVALUE( Regla[IdRegla] ) & " " & SELECTEDVALUE( Regla[NombreRegla] ) )
+			
+			VAR _Dice =
+			    SWITCH(
+			        TRUE()
+			        , _Cantidad = 0, "Ninguna regla con los filtros de la página"
+			        , _Cantidad = 1 && _Frenan = 1, _Unica & " frena el último lote"
+			        , _Cantidad = 1 && _Avisan = 1, _Unica & " avisa en el último lote"
+			        , _Cantidad = 1 && _EnVerde = 1, _Unica & " está en verde en el último lote"
+			        , _Cantidad = 1, _Unica & " no se evaluó en el último lote"
+			        , _Frenan = 1, "1 regla frena el último lote"
+			        , _Frenan > 1, FORMAT( _Frenan, "0" ) & " reglas frenan el último lote"
+			        , "Ninguna regla frena el último lote: " & _Detalle
+			    )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<circle cx='6' cy='6' r='5' fill='" & [CO Bien] & "'/></svg>OK</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<circle cx='6' cy='6' r='5' fill='" & [CO Aviso] & "'/></svg>AVISA</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<circle cx='6' cy='6' r='5' fill='" & [CO Falla] & "'/></svg>FRENA</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:500px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>" & _Que & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Reglas Calidad
+		lineageTag: 8bc6d852-f70e-515e-98f4-3cbe2cda1fd0
+
+	/// Propósito : estado del último lote, cifras de control con su cuadre y la cuarentena, con todo el registro.
+	measure 'HTML Panel Cifras Calidad' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _Decimales =
+			    [PA Decimales Cuadre]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorBien =
+			    [CO Bien]
+			
+			VAR _ColorFalla =
+			    [CO Falla]
+			
+			VAR _Estado =
+			    [LA Estado Ultimo Lote]
+			
+			VAR _EstadoPublicado =
+			    [PA Estado Publicado]
+			
+			VAR _Lotes =
+			    CALCULATE( COUNTROWS( CalidadLote ), REMOVEFILTERS( CalidadLote ) )
+			
+			VAR _Publicados =
+			    CALCULATE( COUNTROWS( CalidadLote ), REMOVEFILTERS( CalidadLote ), CalidadLote[Estado] = _EstadoPublicado )
+			
+			VAR _Cifras =
+			    FILTER(
+			        ADDCOLUMNS(
+			            CALCULATETABLE( VALUES( CifraControl[CodigoCifra] ), REMOVEFILTERS( CifraControl ) )
+			            , "@Nombre", CALCULATE( MAX( CifraControl[NombreCifra] ) )
+			            , "@Obtenido", [Valor Cifra De Control]
+			            , "@Esperado", CALCULATE( MAX( CifraControl[ValorEsperado] ) )
+			        )
+			        , NOT ISBLANK( [@Obtenido] ) && NOT ISBLANK( [@Esperado] )
+			    )
+			
+			VAR _IconoCuadra =
+			    "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='" & _ColorBien & "' stroke-width='2.6' "
+			        & "stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>"
+			
+			VAR _IconoNoCuadra =
+			    "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='" & _ColorFalla & "' stroke-width='2.6' "
+			        & "stroke-linecap='round' style='flex:none'><path d='M6 6l12 12M18 6L6 18'/></svg>"
+			
+			VAR _Filas =
+			    CONCATENATEX(
+			        _Cifras
+			        , "<div style='display:flex;align-items:center;gap:10px;height:34px;margin-top:6px;border-top:1px solid " & [CO Reja] & "'>"
+			            & IF( ROUND( [@Obtenido], _Decimales ) = ROUND( [@Esperado], _Decimales ), _IconoCuadra, _IconoNoCuadra )
+			            & "<span style='flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & _ColorTinta & "'>"
+			            & [@Nombre] & "</span>"
+			            & "<b style='font-size:13px;color:" & _ColorTinta & "'>"
+			            & FORMAT(
+			                [@Obtenido]
+			                , IF( [@Esperado] = INT( [@Esperado] ), [PA Formato Entero], [PA Formato Dos Decimales] )
+			                , _Locale
+			            )
+			            & "</b></div>"
+			        , ""
+			        , CifraControl[CodigoCifra], ASC
+			    )
+			
+			VAR _Cuarentena =
+			    CALCULATETABLE(
+			        ADDCOLUMNS( VALUES( CalidadCuarentena[IdRegla] ), "@Eventos", CALCULATE( COUNTROWS( CalidadCuarentena ) ) )
+			        , REMOVEFILTERS( CalidadCuarentena )
+			        , REMOVEFILTERS( Regla )
+			    )
+			
+			VAR _EventosCuarentena =
+			    SUMX( _Cuarentena, [@Eventos] ) + 0
+			
+			VAR _DetalleCuarentena =
+			    CONCATENATEX( _Cuarentena, CalidadCuarentena[IdRegla] & " " & FORMAT( [@Eventos], [PA Formato Entero], _Locale ), ", ", CalidadCuarentena[IdRegla], ASC )
+			
+			VAR _Nota =
+			    SWITCH(
+			        TRUE()
+			        , _EventosCuarentena = 0, "Ningún evento en cuarentena"
+			        , _EventosCuarentena = 1, "1 evento en cuarentena, retirado de silver con su motivo: " & _DetalleCuarentena
+			        , FORMAT( _EventosCuarentena, [PA Formato Entero], _Locale )
+			            & " eventos en cuarentena, retirados de silver con su motivo: " & _DetalleCuarentena
+			    )
+			
+			VAR _ColorEstado =
+			    IF( _Estado = _EstadoPublicado, _ColorBien, _ColorFalla )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:600px;height:500px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>Cifras de control de la spec contra gold, "
+			        & "con todo el registro (CC01)</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:48px;font-size:17px;line-height:24px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & [LA Cuadre Cifras De Control] & " cifras de control cuadran a "
+			        & FORMAT( _Decimales, "0" ) & " decimales</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:100px'>"
+			        & "<div style='display:flex;align-items:center;gap:8px;font-size:20px;line-height:26px;font-weight:700;color:" & _ColorTinta & "'>"
+			        & "<span style='width:14px;height:14px;border-radius:7px;background:" & _ColorEstado & "'></span>"
+			        & "Lote " & FORMAT( [Ultimo Lote], "0" ) & ": " & _Estado & "</div>"
+			        & "<div style='margin-top:2px;font-size:13px;color:" & _ColorTintaSuave & "'>reloj de la API "
+			        & FORMAT( [Reloj Ultimo Lote], [PA Formato Fecha], _Locale ) & "; "
+			        & FORMAT( _Publicados, [PA Formato Entero], _Locale ) & " de " & FORMAT( _Lotes, [PA Formato Entero], _Locale )
+			        & " lotes publicados</div>"
+			        & _Filas
+			        & "</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;bottom:16px;padding:8px 12px;border-radius:10px;font-size:12px;"
+			        & "line-height:18px;background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Cifras Calidad
+		lineageTag: a358da7d-9c08-5a77-aa23-ffd480f16e66
+
+	/// Propósito : fondo y cabecera del calendario de lotes: qué es, lotes publicados, días atípicos y la leyenda.
+	measure 'HTML Panel Calendario Calidad' =
+			VAR _Locale =
+			    [PA Locale]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _EstadoPublicado =
+			    [PA Estado Publicado]
+			
+			VAR _Lotes =
+			    CALCULATE( COUNTROWS( CalidadLote ), REMOVEFILTERS( CalidadLote ) )
+			
+			VAR _Publicados =
+			    CALCULATE( COUNTROWS( CalidadLote ), REMOVEFILTERS( CalidadLote ), CalidadLote[Estado] = _EstadoPublicado )
+			
+			VAR _Frenados =
+			    _Lotes - _Publicados
+			
+			VAR _Mediana =
+			    [Mediana Reglas Avisa Lote]
+			
+			VAR _Dias =
+			    [Dias Atipicos Lotes]
+			
+			VAR _TextoMediana =
+			    IF( _Mediana = INT( _Mediana ), FORMAT( _Mediana, "0" ), FORMAT( _Mediana, [PA Formato Un Decimal], _Locale ) )
+			
+			VAR _TextoReglas =
+			    IF( _Mediana = 1, " regla", " reglas" )
+			
+			VAR _TextoDias =
+			    IF( _Dias = 1, "en 1 día", "en " & FORMAT( _Dias, [PA Formato Entero], _Locale ) & " días" )
+			
+			VAR _TextoLotes =
+			    FORMAT( _Publicados, [PA Formato Entero], _Locale ) & " de " & FORMAT( _Lotes, [PA Formato Entero], _Locale )
+			        & " lotes publicados, "
+			        & SWITCH(
+			            TRUE()
+			            , _Frenados = 0, "ninguno frenado"
+			            , _Frenados = 1, "1 frenado"
+			            , FORMAT( _Frenados, [PA Formato Entero], _Locale ) & " frenados"
+			        )
+			
+			// Con una mediana de 0 reglas, el borde marca los días en que avisó al menos una.
+			VAR _TextoAtipicos =
+			    SWITCH(
+			        TRUE()
+			        , _Mediana = 0 && _Dias = 0, "ningún día avisó una regla"
+			        , _Mediana = 0, _TextoDias & " avisó al menos una regla"
+			        , _Dias = 0, "ningún día superó la mediana de " & _TextoMediana & _TextoReglas & " en aviso por lote"
+			        , _TextoDias & " avisaron más de " & _TextoMediana & _TextoReglas & ", la mediana por lote"
+			    )
+			
+			VAR _TextoBorde =
+			    IF( _Mediana = 0, "Alguna regla en aviso", "Más de " & _TextoMediana & _TextoReglas & " en aviso" )
+			
+			VAR _EstiloChip =
+			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
+			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			
+			VAR _Leyenda =
+			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<rect width='12' height='12' rx='3' fill='" & [CO Principal] & "' fill-opacity='0.3'/></svg>Pocas filas</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<rect width='12' height='12' rx='3' fill='" & [CO Principal] & "'/></svg>Muchas filas</span>"
+			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
+			        & "<rect x='1' y='1' width='10' height='10' rx='2' fill='none' stroke='" & [CO Aviso] & "' stroke-width='2'/></svg>"
+			        & _TextoBorde & "</span>"
+			        & "</div>"
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1800px;height:364px;border-radius:12px;"
+			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
+			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
+			        & "color:" & _ColorTintaSuave & "'>Un cuadro por día del reloj de la API: el tono crece con las filas nuevas</div>"
+			        & "<div style='position:absolute;left:24px;right:24px;top:48px;font-size:17px;line-height:24px;font-weight:600;"
+			        & "color:" & _ColorTinta & "'>" & _TextoLotes & "; " & _TextoAtipicos & "</div>"
+			        & _Leyenda
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Calendario Calidad
+		lineageTag: 003e95d9-68ed-5c27-81ef-4745eb51b6c3
+
+	/// Propósito : titular de Calidad de datos con el lote y el cuadre resaltados, y su contexto.
+	measure 'HTML Titular Calidad' =
+			VAR _ColorTexto =
+			    [CO Cabecera Texto]
+			
+			VAR _ColorSuave =
+			    [CO Cabecera Suave]
+			
+			VAR _Titular =
+			    [LA Titular Calidad]
+			
+			VAR _AperturaResalte =
+			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			
+			VAR _TextoLote =
+			    "lote " & FORMAT( [Ultimo Lote], "0" ) & " "
+			
+			VAR _TextoCuadre =
+			    [LA Cuadre Cifras De Control] & " cifras"
+			
+			// Las cifras resaltadas son el id del lote y el cuadre, como en el prototipo.
+			VAR _ConLote =
+			    SUBSTITUTE( _Titular, _TextoLote, "lote " & _AperturaResalte & FORMAT( [Ultimo Lote], "0" ) & "</b> ", 1 )
+			
+			VAR _Lead =
+			    SUBSTITUTE( _ConLote, _TextoCuadre, _AperturaResalte & [LA Cuadre Cifras De Control] & "</b> cifras", 1 )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+			        & _Lead & "</div>"
+			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+			        & "color:" & _ColorSuave & "'>" & [LA Contexto Calidad] & "</div></div>"
+			
+			RETURN _Html
+		displayFolder: Titular Calidad de datos
+		lineageTag: 8967d89b-6805-592c-8ae1-deb16cd3b888
+
+	/// Propósito : panel «¿Cómo leer esta página?» de Calidad de datos, con sus entradas numeradas y la nota de los filtros.
+	measure 'HTML Ayuda Calidad' =
+			VAR _ColorPanelAlto =
+			    [CO Panel Alto]
+			
+			VAR _ColorBorde =
+			    [CO Borde]
+			
+			VAR _ColorTinta =
+			    [CO Tinta]
+			
+			VAR _ColorTintaSuave =
+			    [CO Tinta Suave]
+			
+			VAR _ColorPrincipal =
+			    [CO Principal]
+			
+			VAR _ColorSobrePrincipal =
+			    [CO Sobre Principal]
+			
+			VAR _Decimales =
+			    FORMAT( [PA Decimales Cuadre], "0" )
+			
+			VAR _EstiloFila =
+			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
+			
+			VAR _EstiloNumero =
+			    "float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;"
+			        & "background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal
+			
+			VAR _EstiloTitulo =
+			    "font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta
+			
+			VAR _EstiloTexto =
+			    "margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave
+			
+			VAR _Entradas =
+			    "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>1</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>FRENA y AVISA</div>"
+			        & "<div style='" & _EstiloTexto & "'>FRENA retiene el lote y gold queda en el último lote bueno; AVISA publica y queda a la "
+			        & "vista aquí. Cada mosaico es una regla, en el carril de la capa donde se evalúa. Pase el cursor por uno para ver su "
+			        & "valor y en cuántos lotes avisó o frenó.</div></div></div>"
+			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>2</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Cifra de control (CC01)</div>"
+			        & "<div style='" & _EstiloTexto & "'>Cuadre entre capas en cada lote y, con el log completo, las cifras de la sección 8 de "
+			        & "la spec que calcula el reporte, a " & _Decimales & " decimales. La cuarentena retira de silver los eventos con clave "
+			        & "repetida (GR01) o estado fuera de dominio (ES01).</div></div></div>"
+			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>3</div>"
+			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Calendario de lotes</div>"
+			        & "<div style='" & _EstiloTexto & "'>Un lote por día del reloj de la API. El borde marca los días con más reglas en aviso "
+			        & "que la mediana de los lotes, y en rojo los días con alguna regla en freno. Pase el cursor por un día para ver sus "
+			        & "filas y sus reglas.</div></div></div>"
+			
+			VAR _Nota =
+			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
+			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Capa, Severidad y Regla filtran los mosaicos y las reglas "
+			        & "que cuenta el calendario; las cifras de control y la cuarentena son siempre de todo el registro. La página no usa el "
+			        & "período representativo ni muestra cifras de SLA, por eso no lleva las insignias D4 ni D1.</div>"
+			
+			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
+			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
+			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
+			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
+			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
+			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
+			        & "Los números coinciden con los marcadores sobre la página.</div>"
+			        & _Entradas
+			        & _Nota
+			        & "</div>"
+			
+			RETURN _Html
+		displayFolder: Ayuda
+		lineageTag: 721ab866-ffc8-5520-a232-d3a923354fd2
 
 	column Columna1
 		dataType: string

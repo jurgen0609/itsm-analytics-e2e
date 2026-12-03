@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Cómo leer Calidad de datos, abrir",
+  "name": "ComoLeerAbrirP6",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "p6_btn_fondo_ayuda",
+      "p6_txt_marca_1",
+      "p6_txt_marca_2",
+      "p6_txt_marca_3",
+      "p6_pnl_ayuda",
+      "p6_btn_cerrar_ayuda"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "p6",
+    "sections": {
+      "p6": {
+        "visualContainers": {
+          "p6_btn_fondo_ayuda": {
+            "singleVisual": {}
+          },
+          "p6_txt_marca_1": {
+            "singleVisual": {}
+          },
+          "p6_txt_marca_2": {
+            "singleVisual": {}
+          },
+          "p6_txt_marca_3": {
+            "singleVisual": {}
+          },
+          "p6_pnl_ayuda": {
+            "singleVisual": {}
+          },
+          "p6_btn_cerrar_ayuda": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

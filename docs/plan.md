@@ -278,7 +278,18 @@ en visuales; la validación del reporte se suma al gate en T7.
      riel e historia de Espera en Resumen). En el servicio se corrigió el rótulo izquierdo de las pesas,
      que pisaba el nombre de la fila con un valor cerca de 0 % (Group 10, High): ahora va fuera si
      cabe, entre los puntos si no, y después del otro rótulo como último recurso.
-   - **Pendientes:** p6 Calidad de datos, con su overlay. Aparte: en modo oscuro, la lista desplegable de los segmentadores sale con
+   - **p6 Calidad de datos: hecha (2026-12-02).** 19 medidas nuevas y 3 reescritas (`LA Cuadre` lee
+     `Valor Cifra De Control`; titular y contexto con singular y plural). 15 visuales nuevos en p6 con
+     el patrón de panel: mosaicos de las 16 reglas por capa y calendario de lotes por día (Deneb), y
+     paneles HTML de reglas, cifras de control con la cuarentena y calendario; `p6_txt_filtros` pasa
+     al contador HTML. Overlay con los bookmarks `ComoLeerAbrirP6` y `ComoLeerCerrarP6`. Verificado:
+     cifras por ADOMD en frío con 0 diferencias contra `prototipo/datos.json` (16 reglas, 357 días,
+     mediana 3, 26 días con borde, 7 de 7 cifras, cuarentena 10; FR01 sola: 6 días), specs compilados
+     en Node (20 casos), `pbir-lint` con 0 errores, captura en claro y oscuro, gate GO y pruebas
+     funcionales en el servicio (tooltips de mosaico y de día, overlay con ✕ y fondo en claro y
+     oscuro, capas, modo oscuro, Capa, Severidad y Regla sobre mosaicos y calendario, Limpiar, riel
+     y estado por defecto).
+   - **Pendientes:** en modo oscuro, la lista desplegable de los segmentadores sale con
      fondo blanco y texto gris claro, poco legible, en todas las páginas. En Resumen, con Prioridad
      1 - Critical en D4, la tarjeta de tasa de reapertura muestra "s/d %" (la unidad queda después de
      "s/d") y la historia de la curva de SLA conserva la plantilla de la ola ("se hundió a 5,0 % con la

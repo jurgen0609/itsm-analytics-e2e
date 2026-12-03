@@ -54,6 +54,12 @@
     },
     {
       "name": "ComoLeerCerrarP5"
+    },
+    {
+      "name": "ComoLeerAbrirP6"
+    },
+    {
+      "name": "ComoLeerCerrarP6"
     }
   ]
 }
