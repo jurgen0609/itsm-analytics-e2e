@@ -355,7 +355,7 @@ en visuales; la validación del reporte se suma al gate en T7.
      acceso a través de una red de Internet pública» ya estaba deshabilitado; el aviso que lo pide es
      texto fijo del ajuste.
    - Origen: «Mi área de trabajo» de la cuenta de prueba, porque su licencia gratuita no crea un área
-     Pro. Publicado desde Desktop con el PBIP de 57da895; guardar no cambió archivos. Sin refresco
+     Pro. Publicado desde Desktop con el PBIP de aa6fcea; guardar no cambió archivos. Sin refresco
      programado: el servicio conserva el snapshot de Desktop.
    - Antes de crear el código: lista negra con 0 coincidencias y `gitleaks` sin hallazgos.
    - Validado con Chrome sin sesión, en español y en inglés: las 6 páginas con HTML Content y Deneb en

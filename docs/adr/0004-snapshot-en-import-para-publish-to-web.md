@@ -39,7 +39,7 @@ respondió sin tocar el bloqueo.
 - **Tenant:** se habilita «Permitir a los usuarios crear nuevos códigos para insertar», para toda la
   organización (decisión de Jurgen, 2026-12-04). El bloqueo de Internet pública no se toca.
 - **Origen:** el informe «Observatorio de servicio TI» de «Mi área de trabajo» de la cuenta de prueba,
-  publicado desde Desktop con el PBIP de `main` (57da895). Al guardar antes de publicar, Desktop no
+  publicado desde Desktop con el PBIP de `main` (aa6fcea). Al guardar antes de publicar, Desktop no
   cambió ningún archivo.
 - **Un solo código para insertar, del informe completo**, que abre en Resumen y navega con el riel.
   Enlace: <https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9>
