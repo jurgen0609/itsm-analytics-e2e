@@ -45,3 +45,8 @@ repo anterior quedó privado.
 | 4 | Capturas | `docs/img/` | Sin cambios desde la revisión visual de T8 |
 | 5 | Archivos que no se versionan | `.pbix`, `cache.abf`, `localSettings.json`, `.env` | 0 versionados |
 | 6 | Rastro en GitHub | Commits de la historia anterior y vista de actividad del repo nuevo | Commit anterior no encontrado; la actividad empieza en c2ca6af |
+
+El CI de este registro falló por una transitiva publicada ese día: `opentelemetry-api` 1.46.0 cambió
+la firma de `get_logger` y la telemetría de `fastapi` 0.163.1 dejó de responder. Se fijó la 1.45.2 en
+el grupo `ejecucion`. Ese cambio se escaneó aparte con la lista negra (0 coincidencias) y con `gitleaks`
+(sin fugas). El cambio de visibilidad espera al CI en verde sobre ese commit.

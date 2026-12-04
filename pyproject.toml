@@ -17,6 +17,8 @@ ejecucion = [
     "fastapi==0.163.1",
     # Transitiva de fastapi, fijada: su TestClient usa httpx2, el mismo cliente HTTP de la ingesta.
     "starlette==1.10.0",
+    # Transitiva de fastapi, fijada: la 1.46.0 cambió la firma de get_logger y su telemetría falla.
+    "opentelemetry-api==1.45.2",
     "uvicorn==0.54.0",
 ]
 # Lo que necesitan el despliegue del almacén y la ingesta para hablar con SQL Server y con la API.
