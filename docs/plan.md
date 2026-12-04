@@ -372,6 +372,24 @@ en visuales; la validación del reporte se suma al gate en T7.
 - ADR completos.
 - Checklist de publicación segura antes de abrir el repo.
 
+**Hecho (2026-12-04)**, con el pitch aprobado (https://claude.ai/artifact/89DqkuHzVMZWZHx1XBu7cu):
+
+- README como caso de negocio: problema, enlace público y captura, preguntas por página, hallazgos del
+  reporte, cómo está construido, ingeniería, quickstart, fuente con CC BY 4.0 y resumen en español.
+  Los 11 pasos de desarrollo pasan sin cambios de fondo a `docs/development.md`.
+- `docs/arquitectura.md`: flujo de punta a punta, secuencia de un lote y CI en Mermaid (renderizados sin
+  error en Chrome headless), capas, decisiones por capa y camino de crecimiento.
+- `docs/diccionario-datos.md`: las 36 columnas de la fuente con su linaje, las 9 tablas y 3 vistas de
+  gold, las tablas de `cfg` que lee el modelo y el mapa de K1 a K11 a sus medidas.
+  `pruebas/integracion/test_diccionario.py` lo compara en los dos sentidos con `INFORMATION_SCHEMA` de
+  un DW recién desplegado.
+- `docs/adr/README.md`: índice de los 15 ADR; el ADR 0013 suma su seguimiento.
+- La capa `documentacion` del gate exige además la arquitectura y el diccionario, que el índice nombre
+  cada ADR y que todo enlace relativo de los Markdown versionados llegue a algo versionado.
+- Capturas de Resumen, Flujo y Calidad en oscuro, tomadas del enlace público en el asiento.
+- Checklist de publicación segura con evidencia en `docs/qa/publicacion.md`: lista negra en 0 sobre
+  el árbol y toda la historia, `gitleaks` sin hallazgos en la historia.
+
 ## 4. ADR previstos
 
 En `docs/adr/`, con contexto, decisión, alternativas y consecuencias. Cada uno se escribe en el
