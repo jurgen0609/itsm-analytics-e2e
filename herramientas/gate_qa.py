@@ -103,6 +103,12 @@ HTTP_NO_ENCONTRADO = 404
 # Versión de un esquema de Microsoft en su URL: .../<mayor>.<menor>.<parche>/schema*.json.
 PATRON_VERSION_ESQUEMA = re.compile(r"/(\d+)\.(\d+)\.\d+/(schema[^/]*\.json)$")
 ERRORES_POR_ARCHIVO = 3
+# El esquema de temas de Power BI valida visualStyles["*"] con un comodín que acepta cualquier
+# objeto y cualquier valor simple: el bloque "*" se valida además copiado en cada tipo de visual.
+MARCA_ESQUEMA_TEMA = "reportThemeSchema"
+ESTILO_TODOS = "*"
+SUFIJO_TEMA_TIPADO = " (bloque * por tipo de visual)"
+PATRON_VISUAL_PBIR = "**/*.Report/definition/pages/*/visuals/*/visual.json"
 LINEAS_SALIDA = 25
 CODIGO_SALIDA_NO_GO = 1
 
@@ -646,6 +652,54 @@ def listar_documentos_pbir(carpeta: Path) -> dict[str, dict[str, Any]]:
     return documentos
 
 
+def leer_tipos_visual(carpeta: Path) -> list[str]:
+    """Lista los tipos de visual que usa el reporte.
+
+    Args:
+        carpeta: carpeta con los ``.Report`` del PBIP.
+
+    Returns:
+        Cada ``visualType`` una vez, en orden alfabético; un grupo de visuales no tiene tipo.
+    """
+    tipos = set()
+    for ruta in carpeta.glob(PATRON_VISUAL_PBIR):
+        if CARPETA_CACHE_PBIP in ruta.parts:
+            continue
+        visual = json.loads(ruta.read_text(encoding="utf-8-sig")).get("visual", {})
+        if visual.get("visualType"):
+            tipos.add(visual["visualType"])
+    return sorted(tipos)
+
+
+def tipar_temas(
+    documentos: Mapping[str, Mapping[str, Any]], tipos: Sequence[str]
+) -> dict[str, dict[str, Any]]:
+    """Arma, por cada tema con bloque ``visualStyles["*"]["*"]``, una copia tipada para validar.
+
+    Power BI aplica ese bloque a todo visual, pero el esquema lo acepta con un comodín sin tipos.
+    La copia lo repite en ``visualStyles[<tipo>]["*"]``, donde el esquema sí tipa cada propiedad.
+    Un tipo que el tema ya declara queda como está: su propio bloque ya se valida tipado.
+
+    Args:
+        documentos: documentos por ruta, cada uno con ``$schema``.
+        tipos: tipos de visual del reporte.
+
+    Returns:
+        Las copias, por la ruta del tema seguida de ``SUFIJO_TEMA_TIPADO``.
+    """
+    copias = {}
+    for ruta, documento in documentos.items():
+        if MARCA_ESQUEMA_TEMA not in documento["$schema"]:
+            continue
+        estilos = documento.get("visualStyles", {})
+        bloque = estilos.get(ESTILO_TODOS, {}).get(ESTILO_TODOS)
+        if not bloque:
+            continue
+        tipados = {tipo: {ESTILO_TODOS: bloque} for tipo in tipos if tipo not in estilos}
+        copias[ruta + SUFIJO_TEMA_TIPADO] = {**documento, "visualStyles": {**estilos, **tipados}}
+    return copias
+
+
 def versiones_anteriores(url: str) -> list[str]:
     """Arma las URL del mismo esquema con versión menor más baja, de la más alta a la más baja.
 
@@ -765,6 +819,9 @@ def descargar_esquema(url: str) -> dict[str, Any]:
 def capa_reporte(_modo: str) -> str | NoAplica:
     """Valida cada archivo del PBIR y del PBIP contra el esquema que declara.
 
+    Un tema de Power BI se valida dos veces: tal cual y con su bloque ``"*"`` tipado por cada
+    tipo de visual del reporte (``tipar_temas``).
+
     Args:
         _modo: local o ci; la capa es igual en los dos.
 
@@ -779,14 +836,18 @@ def capa_reporte(_modo: str) -> str | NoAplica:
     documentos = listar_documentos_pbir(CARPETA_REPORTE)
     if not documentos:
         raise CapaFallidaError("El PBIP de reporte/ no tiene archivos con $schema")
-    validacion = validar_contra_esquemas(documentos, descargar_esquema)
+    temas_tipados = tipar_temas(documentos, leer_tipos_visual(CARPETA_REPORTE))
+    validacion = validar_contra_esquemas({**documentos, **temas_tipados}, descargar_esquema)
     if validacion.problemas:
         raise CapaFallidaError(
             f"{len(validacion.problemas)} errores de esquema en el PBIP",
             ultimas_lineas("\n".join(validacion.problemas)),
         )
     esquemas = {documento["$schema"] for documento in documentos.values()}
-    detalle = f"{len(documentos)} archivos del PBIP válidos contra {len(esquemas)} esquemas"
+    detalle = (
+        f"{len(documentos)} archivos del PBIP válidos contra {len(esquemas)} esquemas, "
+        f"{len(temas_tipados)} temas también tipados por tipo de visual"
+    )
     avisos = [
         f"AVISO: {declarada} no está publicado, se validó contra {usada}"
         for declarada, usada in validacion.sustituciones.items()

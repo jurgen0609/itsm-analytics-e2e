@@ -4,7 +4,8 @@ Entradas  : ``reporte/diseno/tokens.json`` (DTCG) y el modo (``claro`` u ``oscur
 Salidas   : ``reporte/diseno/tema-<modo>.json``, un tema de informe de Power BI con la paleta, los
             colores semánticos, las clases de texto, los visuales sobre fondo ``panel`` con borde
             ``bordePanel`` y el radio del design system, y la página transparente para que se vea
-            el chrome.
+            el chrome. Declara en ``$schema`` el ``reportThemeSchema`` de la versión de Desktop,
+            y así la capa ``reporte`` del gate lo valida.
 Ejecución : ``.venv/Scripts/python -m herramientas.generar_tema_pbi --modo claro``; reescribe la
             salida, así que es reejecutable.
 """
@@ -20,6 +21,11 @@ RUTA_TOKENS = RAIZ / "reporte" / "diseno" / "tokens.json"
 CARPETA_SALIDA = RAIZ / "reporte" / "diseno"
 MODOS = ("claro", "oscuro")
 NOMBRE_TEMA = "Observatorio de servicio TI"
+# Esquema de temas de la versión de Power BI Desktop con la que se construye el reporte (2.160).
+ESQUEMA_TEMA = (
+    "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/"
+    "Report%20Theme%20JSON%20Schema/reportThemeSchema-2.160.json"
+)
 # Power BI expresa los tamaños de letra del tema en puntos: 1 px son 0,75 pt a 96 ppp.
 PUNTOS_POR_PIXEL = 0.75
 # La paleta de series va de la serie que lidera a las de apoyo; no repite los semánticos.
@@ -140,6 +146,7 @@ def armar_tema(tokens: dict, modo: str) -> dict:
     tamano_kpi = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "kpi"))
     radio = leer_pixeles(tokens, "dimension", "radio")
     return {
+        "$schema": ESQUEMA_TEMA,
         "name": f"{NOMBRE_TEMA} ({modo})",
         "dataColors": [colores[rol] for rol in ROLES_SERIES],
         "foreground": colores["tinta"],

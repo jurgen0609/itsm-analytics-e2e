@@ -338,11 +338,20 @@ en visuales; la validación del reporte se suma al gate en T7.
      archivo. Observación para el juicio de UX: en oscuro, la caja cerrada lleva el contorno de 1 px
      que pinta Power BI, `#949598`; en claro casi no se ve. `contraste.md` ya lo deja fuera de la
      medición. El servicio quedó con los valores predeterminados restablecidos, en claro.
-   - Queda para una sesión propia, antes del paso 9: validar el tema base del PBIP
-     (`StaticResources/SharedResources/BaseThemes/`) contra el `reportThemeSchema` de Microsoft. El
-     tema no declara `$schema` y la capa `reporte` no lo valida (decisión del 2026-12-03).
+   - Tema base contra `reportThemeSchema`, **hecho (2026-12-04)**. El tema del PBIP y sus orígenes
+     `reporte/diseno/tema-claro.json` y `tema-oscuro.json` cumplen el esquema 2.160 (el de Desktop
+     instalado) y el 2.159, sin ninguna diferencia. El esquema acepta `visualStyles["*"]` con un
+     comodín sin tipos: un `radius` de texto pasa. Por eso `generar_tema_pbi.py` escribe ahora
+     `$schema` en los dos temas, y la capa `reporte` del gate valida cada tema dos veces: tal cual y
+     con el bloque `"*"` copiado en cada tipo de visual del reporte (`tipar_temas`), donde el esquema
+     sí tipa cada propiedad. Con un `radius` de texto, la validación tipada frena en `slicer`,
+     `actionButton` e `image`. Desktop abrió el PBIP con el tema nuevo, y al guardar conservó
+     `$schema`. La capa pasa de 253 a 256 archivos y 12 esquemas.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
    ADR 0004.
+   Tenant revisado (2026-12-04), sin cambios: «Publicar en la web» está habilitado para toda la
+   organización, pero «Permitir a los usuarios crear nuevos códigos para insertar» está apagado y,
+   para encenderlo, el portal exige deshabilitar antes «Bloquear el acceso público a Internet».
 
 ### T8. Documentación (cierra la fila Documentación)
 

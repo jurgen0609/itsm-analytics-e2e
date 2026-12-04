@@ -38,9 +38,11 @@ from herramientas.gate_qa import (
     leer_hallazgos_bpa,
     leer_medidas_reporte,
     leer_resultados,
+    leer_tipos_visual,
     listar_documentos_pbir,
     resumir_pytest,
     revisar_documentacion,
+    tipar_temas,
     validar_contra_esquemas,
     versiones_anteriores,
 )
@@ -437,3 +439,104 @@ def test_esquema_sin_ninguna_version_publicada_frena():
     documentos = {"report.json": {"$schema": URL_REPORTE.format("3.4.0")}}
     with pytest.raises(EsquemaNoPublicadoError, match=r"3\.4\.0"):
         validar_contra_esquemas(documentos, obtener_esquema_publicado_hasta("4.0.0"))
+
+
+# Tema de Power BI tipado por tipo de visual
+
+URL_TEMA = "https://esquemas.prueba/reportThemeSchema-1.0.json"
+# Reproduce la forma del esquema de Microsoft: slicer tipado y el resto por un comodín sin tipos.
+ESQUEMA_TEMA = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+        "visualStyles": {
+            "type": "object",
+            "properties": {
+                "slicer": {
+                    "type": "object",
+                    "properties": {
+                        "*": {
+                            "type": "object",
+                            "properties": {
+                                "border": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {"radius": {"type": "number"}},
+                                    },
+                                }
+                            },
+                        }
+                    },
+                }
+            },
+            "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": {"type": "array"},
+                },
+            },
+        }
+    },
+}
+
+
+def obtener_esquema_tema(url: str) -> dict:
+    if url != URL_TEMA:
+        raise EsquemaNoPublicadoError(f"El esquema {url} no está publicado")
+    return ESQUEMA_TEMA
+
+
+def armar_tema_prueba(radio) -> dict:
+    return {"$schema": URL_TEMA, "visualStyles": {"*": {"*": {"border": [{"radius": radio}]}}}}
+
+
+def test_un_radio_de_texto_pasa_el_comodin_y_frena_tipado():
+    documentos = {"tema.json": armar_tema_prueba("doce")}
+    assert validar_contra_esquemas(documentos, obtener_esquema_tema).problemas == []
+    tipados = tipar_temas(documentos, ["slicer"])
+    problemas = validar_contra_esquemas(tipados, obtener_esquema_tema).problemas
+    assert len(problemas) == 1
+    assert problemas[0].startswith(
+        "tema.json (bloque * por tipo de visual): /visualStyles/slicer/*/border/0/radius: "
+    )
+
+
+def test_un_radio_numerico_pasa_tipado():
+    tipados = tipar_temas({"tema.json": armar_tema_prueba(12)}, ["slicer", "image"])
+    assert validar_contra_esquemas(tipados, obtener_esquema_tema).problemas == []
+
+
+def test_tipar_respeta_el_tipo_que_el_tema_ya_declara_y_salta_lo_que_no_es_tema():
+    tema = armar_tema_prueba(12)
+    propio = {"*": {"border": [{"radius": 4}]}}
+    tema["visualStyles"]["slicer"] = propio
+    documentos = {
+        "tema.json": tema,
+        "page.json": {"$schema": URL_PAGINA, "visualStyles": tema["visualStyles"]},
+        "sin-bloque.json": {"$schema": URL_TEMA, "visualStyles": {}},
+    }
+    copias = tipar_temas(documentos, ["image", "slicer"])
+    assert list(copias) == ["tema.json (bloque * por tipo de visual)"]
+    estilos = copias["tema.json (bloque * por tipo de visual)"]["visualStyles"]
+    assert estilos["slicer"] == propio
+    assert estilos["image"] == {"*": tema["visualStyles"]["*"]["*"]}
+    assert "image" not in tema["visualStyles"]
+
+
+def test_leer_tipos_visual_da_cada_tipo_una_vez_sin_grupos_ni_cache(tmp_path: Path):
+    visuales = "r.Report/definition/pages/p1/visuals"
+    armar_repo(
+        tmp_path,
+        {
+            f"{visuales}/a/visual.json": '{"visual": {"visualType": "slicer"}}',
+            f"{visuales}/b/visual.json": '{"visual": {"visualType": "image"}}',
+            f"{visuales}/c/visual.json": '{"visual": {"visualType": "slicer"}}',
+            f"{visuales}/g/visual.json": '{"visualGroup": {"displayName": "Grupo"}}',
+            "r.Report/.pbi/definition/pages/p1/visuals/d/visual.json": (
+                '{"visual": {"visualType": "cache"}}'
+            ),
+        },
+    )
+    assert leer_tipos_visual(tmp_path) == ["image", "slicer"]
