@@ -25,8 +25,23 @@ gitleaks git . --no-banner
 gitleaks dir . --no-banner --redact
 ```
 
-## Antes de pasar el repo a público
+## Corrida del 2026-12-04 (cambio de visibilidad)
 
-- Los commits llevan el correo personal del autor, visible al abrir el repo. Se decide si se reescribe
-  la historia con el correo `noreply` de GitHub; si se reescribe, el checklist se vuelve a correr.
-- El checklist se repite sobre el último commit de `main` el mismo día del cambio de visibilidad.
+Antes de abrir el repo, la historia se reescribió con `git filter-repo --mailmap` para que autor y
+committer de todos los commits lleven el correo `noreply` de GitHub. El contenido no cambió: el tree
+del último commit reescrito es idéntico al de T8. Los SHAs citados en `docs/` se actualizaron en un
+commit aparte. GitHub conserva los commits sin referencia y la vista de actividad registra cada push
+con su SHA anterior, así que la historia reescrita se subió a un repo nuevo con el mismo nombre; el
+repo anterior quedó privado.
+
+| # | Revisión | Alcance | Resultado |
+|---|---|---|---|
+| 1 | Lista negra (18 términos, sin distinguir mayúsculas) | 461 archivos del árbol en c2ca6af | 0 coincidencias |
+| 1 | Lista negra | Todos los cambios de la historia (`git log -p --all`, 50 commits) | 0 coincidencias |
+| 1 | Lista negra | Mensajes, nombres de archivo, y nombre y correo de autor y committer | 0 coincidencias |
+| 2 | Correo personal | Autor y committer de los 50 commits | 0: todos con el correo `noreply` |
+| 3 | `gitleaks git` 8.30.1 | Historia completa, 50 commits | `no leaks found` |
+| 3 | `gitleaks dir` 8.30.1 | Carpeta de trabajo | 2 hallazgos, los dos en `.env`, que git ignora; ninguno en lo versionado |
+| 4 | Capturas | `docs/img/` | Sin cambios desde la revisión visual de T8 |
+| 5 | Archivos que no se versionan | `.pbix`, `cache.abf`, `localSettings.json`, `.env` | 0 versionados |
+| 6 | Rastro en GitHub | Commits de la historia anterior y vista de actividad del repo nuevo | Commit anterior no encontrado; la actividad empieza en c2ca6af |
