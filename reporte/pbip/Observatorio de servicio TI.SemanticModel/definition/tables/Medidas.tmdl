@@ -6613,6 +6613,13 @@ table Medidas
 		displayFolder: Ayuda
 		lineageTag: 721ab866-ffc8-5520-a232-d3a923354fd2
 
+	/// Propósito : color de la caja de filtro según el modo, de tokens.json: fondo de la
+	///             lista desplegable de los segmentadores, igual al relleno del chip.
+	measure 'CO Filtro Caja' = IF( [PA Modo] = "Oscuro", "#11151B", "#FFFFFF" )
+		isHidden
+		displayFolder: Diseño
+		lineageTag: 2b69e61b-410b-46a1-9f63-46c2db78a0bc
+
 	column Columna1
 		dataType: string
 		isHidden

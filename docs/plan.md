@@ -289,8 +289,7 @@ en visuales; la validación del reporte se suma al gate en T7.
      funcionales en el servicio (tooltips de mosaico y de día, overlay con ✕ y fondo en claro y
      oscuro, capas, modo oscuro, Capa, Severidad y Regla sobre mosaicos y calendario, Limpiar, riel
      y estado por defecto).
-   - **Pendientes:** en modo oscuro, la lista desplegable de los segmentadores sale con
-     fondo blanco y texto gris claro, poco legible, en todas las páginas. En Resumen, con Prioridad
+   - **Pendientes:** en Resumen, con Prioridad
      1 - Critical en D4, la tarjeta de tasa de reapertura muestra "s/d %" (la unidad queda después de
      "s/d") y la historia de la curva de SLA conserva la plantilla de la ola ("se hundió a 5,0 % con la
      ola de tickets"), que con tan pocos resueltos por semana no describe el dato.
@@ -325,9 +324,13 @@ en visuales; la validación del reporte se suma al gate en T7.
      `Incidente[IdFechaCierre]`, que ninguna medida activaba, con su columna) y la relación inactiva
      de `Transicion[IdEstadoAnterior]`, cuya columna se queda porque la usa una medida. Quedan 16
      relaciones. En gold, `hecho_incidente` conserva `IdFechaCierre`: el modelo la quita en M.
-   - Bloqueo: en modo oscuro, la lista desplegable de los segmentadores sigue poco legible (Límites
-     de `docs/qa/contraste.md`). Hasta su arreglo, en una sesión propia, no se da por cumplida la
-     fila Dashboard UI/UX de la sección 9 de la spec.
+   - Desplegable en oscuro, **arreglado (2026-12-03)**: la lista de los segmentadores salía con el
+     fondo blanco que pinta Power BI y la tinta clara del modo oscuro. Los 21 segmentadores
+     visibles llevan ahora `items.background` con la medida `CO Filtro Caja` (token `filtroCaja`,
+     igual al relleno del chip), sin selector, como su `fontColor` (ADR 0013). Medido por píxel en
+     Desktop: fondo `#11151B` en oscuro y `#FFFFFF` en claro, la caja cerrada sin pisar el borde
+     del chip, y Prioridad sin el cambio reproducía el defecto. El par `tinta` sobre `filtroCaja`
+     ya lo cubre `docs/qa/contraste.md`. Las 9 cifras del cuadre siguen exactas.
    - Queda para una sesión propia, antes del paso 9: validar el tema base del PBIP
      (`StaticResources/SharedResources/BaseThemes/`) contra el `reportThemeSchema` de Microsoft. El
      tema no declara `$schema` y la capa `reporte` no lo valida (decisión del 2026-12-03).

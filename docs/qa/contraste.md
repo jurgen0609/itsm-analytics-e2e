@@ -16,7 +16,7 @@ Resultado: **cumple**.
 | claro | `cabeceraTexto` | `cabecera` | #FFFFFF sobre #1C2128 | 16.18 | 4.5 | AA | título de la cabecera |
 | claro | `cabeceraSuave` | `cabecera` | #A9BCEB sobre #1C2128 | 8.54 | 4.5 | AA | subtítulo, titular dinámico e íconos del riel |
 | claro | `cabeceraTexto` | `rielMarca` | #FFFFFF sobre #33373E | 11.95 | 3.0 | AA | ícono de la página activa en el riel |
-| claro | `tinta` | `filtroCaja` | #1C2128 sobre #FFFFFF | 16.18 | 4.5 | AA | valor de cada filtro |
+| claro | `tinta` | `filtroCaja` | #1C2128 sobre #FFFFFF | 16.18 | 4.5 | AA | valor de cada filtro y su lista desplegable |
 | claro | `tintaSuave` | `filtroCaja` | #59616E sobre #FFFFFF | 6.25 | 4.5 | AA | etiqueta de cada chip de filtro |
 | claro | `serieSecundaria` | `panel` | #7088C8 sobre #FFFFFF | 3.47 | 3.0 | AA | serie secundaria de un gráfico |
 | claro | `bien` | `panel` | #1C7355 sobre #FFFFFF | 5.78 | 3.0 | AA | semáforo: cumple |
@@ -43,7 +43,7 @@ Resultado: **cumple**.
 | oscuro | `cabeceraTexto` | `cabecera` | #E8ECF1 sobre #0B0E13 | 16.29 | 4.5 | AA | título de la cabecera |
 | oscuro | `cabeceraSuave` | `cabecera` | #8FB4FF sobre #0B0E13 | 9.33 | 4.5 | AA | subtítulo, titular dinámico e íconos del riel |
 | oscuro | `cabeceraTexto` | `rielMarca` | #E8ECF1 sobre #23262B | 12.79 | 3.0 | AA | ícono de la página activa en el riel |
-| oscuro | `tinta` | `filtroCaja` | #E8ECF1 sobre #11151B | 15.43 | 4.5 | AA | valor de cada filtro |
+| oscuro | `tinta` | `filtroCaja` | #E8ECF1 sobre #11151B | 15.43 | 4.5 | AA | valor de cada filtro y su lista desplegable |
 | oscuro | `tintaSuave` | `filtroCaja` | #9AA3B0 sobre #11151B | 7.18 | 4.5 | AA | etiqueta de cada chip de filtro |
 | oscuro | `serieSecundaria` | `panel` | #5574AD sobre #1A2028 | 3.50 | 3.0 | AA | serie secundaria de un gráfico |
 | oscuro | `bien` | `panel` | #43B98E sobre #1A2028 | 6.69 | 3.0 | AA | semáforo: cumple |
@@ -79,10 +79,10 @@ Ningún otro color: los pares medidos son los colores que se pintan.
 
 - Se miden los pares de `PARES`. Un token pintado sobre un fondo que no está en la
   lista no se mide.
-- No se mide lo que Power BI pinta solo, sin un color del reporte: la lista desplegable
-  de los segmentadores, los menús contextuales, el encabezado de los visuales, los
-  tooltips por defecto y las barras de desplazamiento.
-- Defecto conocido: en modo oscuro, la lista desplegable de los segmentadores sale con
-  el fondo blanco que pinta Power BI y el texto gris claro del modo oscuro, poco legible,
-  en todas las páginas. Bloquea dar por cumplida la fila Dashboard UI/UX de la sección 9
-  de la spec hasta su arreglo, en una sesión propia.
+- La lista desplegable de los segmentadores lleva el fondo `filtroCaja` y la tinta del
+  modo, los dos por medida, así que entra en el par `tinta` sobre `filtroCaja`. Medido
+  por píxel en Desktop: fondo `#11151B` en oscuro y `#FFFFFF` en claro.
+- No se mide lo que Power BI pinta solo, sin un color del reporte: el resaltado al pasar
+  el mouse y las casillas de la lista desplegable, el contorno de la caja cerrada de los
+  segmentadores, los menús contextuales, el encabezado de los visuales, los tooltips por
+  defecto y las barras de desplazamiento.

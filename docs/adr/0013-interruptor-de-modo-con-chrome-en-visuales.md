@@ -25,6 +25,7 @@ inicial (los colores se leyeron por píxel):
 | El mismo color con el selector `dataViewWildcard` que pide la regla R1 de `pbir-lint` | `#59616E`, el color por defecto: la medida se ignora |
 | Texto de un botón con color por medida, selector `{ "id": "default" }` | `#9AA3B0` exacto |
 | El mismo botón con `dataViewWildcard` en el selector | el texto no se dibuja |
+| Fondo de los ítems de un segmentador (`items.background`) con color por medida, sin selector (medido el 2026-12-03) | la lista desplegable sale con el valor de la medida, `#11151B` en oscuro y `#FFFFFF` en claro; sin él, Power BI la pinta blanca en los dos modos |
 
 Además, ningún tono de texto pasa AA (4,5) sobre los dos fondos de chip, `#FFFFFF` y `#11151B`: haría
 falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra el oscuro.
