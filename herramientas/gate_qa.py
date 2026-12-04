@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -29,8 +30,9 @@ from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from functools import cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
+from urllib.parse import unquote
 
 import httpx2
 import pyodbc
@@ -74,9 +76,20 @@ ESTADO_LOTE_PUBLICADO = "publicado"
 RESULTADO_FRENA = "FRENA"
 RESULTADO_OK = "OK"
 
-DOCUMENTOS_OBLIGATORIOS = ("README.md", "LICENSE", "docs/spec.md", "docs/plan.md")
+DOCUMENTOS_OBLIGATORIOS = (
+    "README.md", "LICENSE", "docs/spec.md", "docs/plan.md", "docs/arquitectura.md",
+    "docs/diccionario-datos.md",
+)  # fmt: skip
 PATRON_ADR = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
 SECCIONES_ADR = ("Contexto", "Decisión", "Alternativas", "Consecuencias")
+RUTA_INDICE_ADR = "docs/adr/README.md"
+EXTENSION_MARKDOWN = ".md"
+# Destino de un enlace o imagen de Markdown, con título opcional entre comillas.
+PATRON_ENLACE = re.compile(r"\]\((?P<destino>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
+PATRON_CODIGO_EN_LINEA = re.compile(r"`[^`]*`")
+# Un destino con esquema (https:, mailto:) sale del repo y no se revisa.
+PATRON_ESQUEMA_URL = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+MARCA_BLOQUE_CODIGO = "```"
 # Por su código: el propio archivo tampoco puede contenerlos.
 CARACTERES_PROHIBIDOS = {chr(0xB7): "punto medio", chr(0x2014): "raya larga"}
 EXTENSIONES_PROPIOS = {".py", ".sql"}
@@ -457,8 +470,96 @@ def buscar_caracteres_prohibidos(raiz: Path, archivos: Sequence[str]) -> list[st
     return problemas
 
 
+def revisar_indice_adr(raiz: Path, archivos: Sequence[str]) -> list[str]:
+    """Revisa que el índice de ADR exista y nombre cada ADR versionado.
+
+    Args:
+        raiz: raíz del repo.
+        archivos: rutas relativas a la raíz, con ``/``.
+
+    Returns:
+        Los problemas encontrados; vacío si no hay ADR o si el índice los nombra a todos.
+    """
+    adrs = listar_adr(archivos)
+    if not adrs:
+        return []
+    if RUTA_INDICE_ADR not in archivos:
+        return [f"Falta {RUTA_INDICE_ADR}"]
+    indice = (raiz / RUTA_INDICE_ADR).read_text(encoding="utf-8")
+    nombres = [PurePosixPath(ruta).name for ruta in adrs]
+    return [f"{RUTA_INDICE_ADR}: falta {nombre}" for nombre in nombres if nombre not in indice]
+
+
+def resolver_enlace(origen: str, destino: str) -> str | None:
+    """Resuelve el destino relativo de un enlace a una ruta desde la raíz del repo.
+
+    Args:
+        origen: ruta del documento que tiene el enlace, relativa a la raíz.
+        destino: destino del enlace, sin ancla ni consulta y ya decodificado.
+
+    Returns:
+        La ruta normalizada, o ``None`` si sale del repo.
+    """
+    if destino.startswith("/"):
+        ruta = posixpath.normpath(destino.lstrip("/"))
+    else:
+        ruta = posixpath.normpath(posixpath.join(posixpath.dirname(origen), destino))
+    if ruta == ".." or ruta.startswith("../"):
+        return None
+    return ruta
+
+
+def listar_destinos(texto: str) -> list[tuple[int, str]]:
+    """Lista los destinos relativos de los enlaces e imágenes de un Markdown.
+
+    Args:
+        texto: el Markdown.
+
+    Returns:
+        Cada destino con su número de línea, sin ancla ni consulta; fuera quedan los bloques y
+        fragmentos de código, las URL con esquema y las anclas de la misma página.
+    """
+    destinos = []
+    en_bloque = False
+    for numero, linea in enumerate(texto.splitlines(), start=1):
+        if linea.lstrip().startswith(MARCA_BLOQUE_CODIGO):
+            en_bloque = not en_bloque
+            continue
+        if en_bloque:
+            continue
+        for enlace in PATRON_ENLACE.finditer(PATRON_CODIGO_EN_LINEA.sub("", linea)):
+            destino = re.split(r"[#?]", enlace["destino"], maxsplit=1)[0]
+            if destino and not PATRON_ESQUEMA_URL.match(destino):
+                destinos.append((numero, destino))
+    return destinos
+
+
+def buscar_enlaces_rotos(raiz: Path, archivos: Sequence[str]) -> list[str]:
+    """Busca enlaces relativos de los Markdown versionados que no llegan a nada versionado.
+
+    Args:
+        raiz: raíz del repo.
+        archivos: rutas relativas a la raíz, con ``/``.
+
+    Returns:
+        Un problema por enlace roto, como ``README.md:12: enlace roto docs/falta.md``.
+    """
+    versionados = set(archivos)
+    carpetas = {str(carpeta) for ruta in archivos for carpeta in PurePosixPath(ruta).parents}
+    problemas = []
+    for ruta in archivos:
+        if not ruta.endswith(EXTENSION_MARKDOWN):
+            continue
+        texto = (raiz / ruta).read_text(encoding="utf-8")
+        for numero, destino in listar_destinos(texto):
+            resuelta = resolver_enlace(ruta, unquote(destino))
+            if resuelta is None or (resuelta not in versionados and resuelta not in carpetas):
+                problemas.append(f"{ruta}:{numero}: enlace roto {destino}")
+    return problemas
+
+
 def revisar_documentacion(raiz: Path, archivos: Sequence[str]) -> list[str]:
-    """Revisa los documentos obligatorios, las secciones de cada ADR y los caracteres prohibidos.
+    """Revisa documentos obligatorios, secciones e índice de ADR, enlaces y caracteres prohibidos.
 
     Args:
         raiz: raíz del repo.
@@ -480,6 +581,8 @@ def revisar_documentacion(raiz: Path, archivos: Sequence[str]) -> list[str]:
         ]
         if faltantes:
             problemas.append(f"{ruta}: faltan las secciones {', '.join(faltantes)}")
+    problemas.extend(revisar_indice_adr(raiz, archivos))
+    problemas.extend(buscar_enlaces_rotos(raiz, archivos))
     problemas.extend(buscar_caracteres_prohibidos(raiz, archivos))
     return problemas
 
@@ -885,7 +988,7 @@ def capa_seguridad(modo: str) -> str:
 
 
 def capa_documentacion(_modo: str) -> str:
-    """Revisa documentos obligatorios, ADR y caracteres prohibidos en lo versionado.
+    """Revisa documentos obligatorios, ADR, enlaces y caracteres prohibidos en lo versionado.
 
     Args:
         _modo: local o ci; la capa es igual en los dos.
@@ -903,8 +1006,9 @@ def capa_documentacion(_modo: str) -> str:
             f"{len(problemas)} problemas de documentación", ultimas_lineas("\n".join(problemas))
         )
     return (
-        f"{len(listar_adr(archivos))} ADR con sus 4 secciones, documentos obligatorios presentes, "
-        f"sin punto medio ni raya larga en {len(archivos)} archivos"
+        f"{len(listar_adr(archivos))} ADR con sus 4 secciones y en el índice, documentos "
+        f"obligatorios presentes, enlaces relativos resueltos, sin punto medio ni raya larga en "
+        f"{len(archivos)} archivos"
     )
 
 

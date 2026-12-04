@@ -97,3 +97,6 @@ falta una luminancia de 0,183 o menos contra el blanco y de 0,208 o más contra 
   de los segmentadores toma el color del texto; se pule con los chips en el paso 6.
 - Disparador de revisión: si Publish to Web (paso 9) no conserva el modo al navegar, se pasa a la
   alternativa de un bookmark por página y modo.
+- Seguimiento: el modo oscuro de los visuales de cada página, el contador en HTML Content y la fecha
+  de corte en `dd/mm/yyyy` se resolvieron en el paso 6. En Publish to Web el modo se conserva al navegar,
+  así que el disparador no se activó ([ADR 0004](0004-snapshot-en-import-para-publish-to-web.md)).

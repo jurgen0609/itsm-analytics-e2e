@@ -19,6 +19,7 @@ from herramientas.gate_qa import (
     ESTADO_OK,
     MODO_CI,
     REGLA_MEDIDAS_SIN_USO,
+    RUTA_INDICE_ADR,
     CapaFallidaError,
     EsquemaNoPublicadoError,
     HallazgoBpa,
@@ -74,6 +75,7 @@ def repo_completo() -> dict[str, str]:
     return {
         **{documento: "texto\n" for documento in DOCUMENTOS_OBLIGATORIOS},
         "docs/adr/0001-una-decision.md": ADR_COMPLETO,
+        RUTA_INDICE_ADR: "- [0001](0001-una-decision.md)\n",
     }
 
 
@@ -295,6 +297,7 @@ def test_documento_obligatorio_faltante(tmp_path: Path):
 def test_adr_sin_alternativas(tmp_path: Path):
     contenido = repo_completo()
     contenido["docs/adr/0002-otra.md"] = ADR_COMPLETO.replace("## Alternativas", "## Opciones")
+    contenido[RUTA_INDICE_ADR] += "- [0002](0002-otra.md)\n"
     archivos = armar_repo(tmp_path, contenido)
     assert revisar_documentacion(tmp_path, archivos) == [
         "docs/adr/0002-otra.md: faltan las secciones Alternativas"
@@ -309,6 +312,50 @@ def test_punto_medio_y_raya_larga(tmp_path: Path):
         "README.md:2: punto medio",
         "README.md:3: raya larga",
     ]
+
+
+def test_indice_de_adr_faltante(tmp_path: Path):
+    contenido = repo_completo()
+    del contenido[RUTA_INDICE_ADR]
+    archivos = armar_repo(tmp_path, contenido)
+    assert revisar_documentacion(tmp_path, archivos) == [f"Falta {RUTA_INDICE_ADR}"]
+
+
+def test_indice_de_adr_sin_un_adr(tmp_path: Path):
+    contenido = repo_completo()
+    contenido["docs/adr/0002-otra.md"] = ADR_COMPLETO
+    archivos = armar_repo(tmp_path, contenido)
+    assert revisar_documentacion(tmp_path, archivos) == [f"{RUTA_INDICE_ADR}: falta 0002-otra.md"]
+
+
+def test_enlace_relativo_roto(tmp_path: Path):
+    contenido = repo_completo()
+    contenido["README.md"] = "uno\nVer [la guía](docs/falta.md#paso-1).\n"
+    archivos = armar_repo(tmp_path, contenido)
+    assert revisar_documentacion(tmp_path, archivos) == ["README.md:2: enlace roto docs/falta.md"]
+
+
+def test_enlace_que_sale_del_repo(tmp_path: Path):
+    contenido = repo_completo()
+    contenido["docs/plan.md"] = "Ver [la lista](../../lista.txt).\n"
+    archivos = armar_repo(tmp_path, contenido)
+    assert revisar_documentacion(tmp_path, archivos) == [
+        "docs/plan.md:1: enlace roto ../../lista.txt"
+    ]
+
+
+def test_enlaces_validos_y_los_que_no_se_revisan(tmp_path: Path):
+    contenido = repo_completo()
+    contenido["docs/img/captura de prueba.png"] = "png\n"
+    contenido["README.md"] = (
+        "[spec](docs/spec.md#2-fuente) y [ADR](docs/adr/) y [arriba](#resumen)\n"
+        '![captura](docs/img/captura%20de%20prueba.png "título")\n'
+        "[sitio](https://example.com/falta.md) y [correo](mailto:a@example.com)\n"
+        "```text\n[en un bloque](no/existe.md)\n```\n"
+    )
+    contenido["docs/plan.md"] = "[readme](../README.md) y [raíz](/LICENSE)\n"
+    archivos = armar_repo(tmp_path, contenido)
+    assert revisar_documentacion(tmp_path, archivos) == []
 
 
 def test_un_archivo_binario_no_se_revisa(tmp_path: Path):
