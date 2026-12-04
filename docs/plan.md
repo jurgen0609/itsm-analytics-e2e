@@ -349,9 +349,20 @@ en visuales; la validación del reporte se suma al gate en T7.
      `$schema`. La capa pasa de 253 a 256 archivos y 12 esquemas.
 9. Publicación con Publish to Web sobre un snapshot en import. Plan B: capturas, GIF y video.
    ADR 0004.
-   Tenant revisado (2026-12-04), sin cambios: «Publicar en la web» está habilitado para toda la
-   organización, pero «Permitir a los usuarios crear nuevos códigos para insertar» está apagado y,
-   para encenderlo, el portal exige deshabilitar antes «Bloquear el acceso público a Internet».
+   **Hecho (2026-12-04)**, con el pitch aprobado (https://claude.ai/artifact/PWr7nqb1FiRF5onfqz1J9u).
+   Enlace público: <https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9>.
+   - Tenant: se habilitó «Permitir a los usuarios crear nuevos códigos para insertar». El «Bloqueo del
+     acceso a través de una red de Internet pública» ya estaba deshabilitado; el aviso que lo pide es
+     texto fijo del ajuste.
+   - Origen: «Mi área de trabajo» de la cuenta de prueba, porque su licencia gratuita no crea un área
+     Pro. Publicado desde Desktop con el PBIP de 57da895; guardar no cambió archivos. Sin refresco
+     programado: el servicio conserva el snapshot de Desktop.
+   - Antes de crear el código: lista negra con 0 coincidencias y `gitleaks` sin hallazgos.
+   - Validado con Chrome sin sesión, en español y en inglés: las 6 páginas con HTML Content y Deneb en
+     claro y oscuro, el modo se conserva al navegar, overlay, tooltips, Prioridad, contador, Limpiar,
+     historia de Resumen, y las cifras de Resumen y de Calidad iguales a Desktop y a la spec. Las páginas
+     cargan antes de 9 s salvo el área diaria de Backlog (de 8 a 17 s). En inglés solo cambian los
+     textos propios de Power BI («All», «1 of 6»). ADR 0004.
 
 ### T8. Documentación (cierra la fila Documentación)
 
@@ -400,5 +411,5 @@ tramo donde se toma la decisión.
 | VO01 avisa en fines de semana y en el tramo disperso | Cerrado en T4: caída sobre 80 % y piso de referencia de 100 eventos (E6) |
 | Reconstruir gold en unos 360 lotes diarios | Medido en T5: publicación con p95 de 3,99 s y simulación diaria de 30,9 minutos. Se mantiene la reconstrucción completa; si el p95 pasa de 5 s, se reconstruyen solo los incidentes tocados (ADR 0011) |
 | `TRY_CONVERT` estilo 103 con día o mes de un dígito y hora | Cerrado en T4: CS02 da 0 fallas sobre los 141.712 eventos |
-| HTML Content y Deneb en Publish to Web | Probar en T7, paso 9; plan B con capturas |
+| HTML Content y Deneb en Publish to Web | Cerrado en T7, paso 9: se dibujan en las 6 páginas, con tooltips, bookmarks e interruptor de modo (ADR 0004) |
 | Power BI Desktop reescribe los fines de línea del PBIP | `.gitattributes` y revisar `git diff` tras el primer guardado |
