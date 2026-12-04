@@ -331,6 +331,13 @@ en visuales; la validación del reporte se suma al gate en T7.
      Desktop: fondo `#11151B` en oscuro y `#FFFFFF` en claro, la caja cerrada sin pisar el borde
      del chip, y Prioridad sin el cambio reproducía el defecto. El par `tinta` sobre `filtroCaja`
      ya lo cubre `docs/qa/contraste.md`. Las 9 cifras del cuadre siguen exactas.
+     **Validado en el servicio (2026-12-04)**, publicado en «Mi área de trabajo» de la cuenta de
+     prueba: con cada lista abierta, el color dominante salió `#FFFFFF` en claro y `#11151B` en
+     oscuro en los 21 segmentadores visibles de las 6 páginas (42 de 42, entre 78,8 % y 95,7 % de
+     los píxeles de la lista; el resto es texto y casillas). Al publicar, Guardar no cambió ningún
+     archivo. Observación para el juicio de UX: en oscuro, la caja cerrada lleva el contorno de 1 px
+     que pinta Power BI, `#949598`; en claro casi no se ve. `contraste.md` ya lo deja fuera de la
+     medición. El servicio quedó con los valores predeterminados restablecidos, en claro.
    - Queda para una sesión propia, antes del paso 9: validar el tema base del PBIP
      (`StaticResources/SharedResources/BaseThemes/`) contra el `reportThemeSchema` de Microsoft. El
      tema no declara `$schema` y la capa `reporte` no lo valida (decisión del 2026-12-03).
