@@ -254,6 +254,45 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3533.6566407980595,
+            "y": 479.09358225758842
+          },
+          "nodeIndex": "BaldeSla",
+          "nodeLineageTag": "3f26fb5a-68f8-5341-94f9-b761b2336a7e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3817.6566407980595,
+            "y": 491.09358225758842
+          },
+          "nodeIndex": "TramoAntiguedad",
+          "nodeLineageTag": "0b6a3f0e-5d1c-5a8e-9b7d-3c2f1e0a9d41",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4101.656640798059,
+            "y": 491.09358225758842
+          },
+          "nodeIndex": "TramoHoras",
+          "nodeLineageTag": "19b11f6b-c48d-5737-8084-11a3db82f571",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Todas las tablas",
