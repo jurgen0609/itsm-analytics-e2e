@@ -2,7 +2,7 @@
 
 How to run the whole pipeline on your machine, step by step: environment, source data, warehouse,
 mock API, ingestion, daily simulation, tests and the QA gate. The short version is the quickstart in
-the [README](../README.md#quickstart).
+the [README](../README.md#puesta-en-marcha).
 
 Requirements: Docker with Compose v2 (Docker Desktop on Windows, with WSL2), Python 3.13, Git and
 the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`).

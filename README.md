@@ -1,99 +1,106 @@
 # itsm-analytics-e2e
 
-**Is the IT service desk meeting its SLAs, where does work get stuck, and can we trust the number?**
-An end-to-end analytics build over a real, anonymized ServiceNow audit log: a mock ITSM API,
-incremental ingestion, a SQL Server warehouse with declarative data quality, and a 6-page Power BI
-report you can open without an account.
+**¿La mesa de servicio de TI cumple sus SLA, dónde se traba el trabajo y se puede confiar en la cifra?**
+Un proyecto de analítica de punta a punta sobre un log de auditoría real y anonimizado de ServiceNow: una API
+ITSM simulada, ingesta incremental, un data warehouse en SQL Server con data quality declarativa y un reporte
+Power BI de 6 páginas que se abre sin cuenta.
 
-**[Open the live report](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)**
-(Publish to Web, no sign-in; the report text is in Spanish).
+> **English summary:** an end-to-end analytics build over a real, anonymized ServiceNow audit log (UCI 498,
+> CC BY 4.0): a mock ITSM API with its own clock, idempotent incremental ingestion, a SQL Server data warehouse
+> with 16 declarative data quality rules, 9 control figures that must reconcile before anything is published,
+> and a 6-page Power BI report you can open without an account. It answers whether the SLA is met, where the
+> backlog piles up, which groups pass tickets around, how much of the time is waiting and whether today's data
+> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 15 ADRs. The report and the
+> documentation are in Spanish; the development guide is in English.
 
-[![Summary page of the report: SLA, resolution times and volume for March to May 2016](docs/img/resumen-claro.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
+**[Abrir el reporte en vivo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)**
+(Publish to web, sin iniciar sesión).
 
-## The problem
+[![Página Resumen del reporte: SLA, tiempos de resolución y volumen de marzo a mayo de 2016](docs/img/resumen-claro.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
 
-A service desk handles thousands of incidents, and management cannot say for sure whether it meets
-its service levels, where tickets wait, or which teams pass them around. The data exists in the ITSM
-tool, but it is read one ticket at a time. This project turns that event log into a trusted,
-refreshable view, and proves every published number against agreed control figures.
+## El problema
 
-## What the report answers
+Una mesa de servicio atiende miles de incidentes y la gerencia no puede decir con certeza si cumple sus niveles
+de servicio, dónde esperan los tickets ni qué equipos se los pasan entre sí. El dato existe en la herramienta
+ITSM, pero se lee de a un ticket. Este proyecto convierte ese log de eventos en una vista confiable y
+actualizable, y prueba cada cifra publicada contra cifras de control acordadas antes de construir.
 
-| Question | Page |
+## Qué responde el reporte
+
+| Pregunta | Página |
 |---|---|
-| Are we meeting the SLA? In which priorities and groups do we fail? | Summary; SLA and resolution |
-| How long does resolution take, and how does it trend month by month? | SLA and resolution |
-| Where does the backlog pile up, and since when? | Backlog |
-| Which tickets bounce between groups, and which get reopened? | Flow |
-| How much of a ticket's life is waiting rather than work? | Time waiting |
-| Can I trust today's data? | Data quality |
+| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | Resumen; SLA y resolución |
+| ¿Cuánto tarda la resolución y cómo evoluciona mes a mes? | SLA y resolución |
+| ¿Dónde se acumula el backlog y desde cuándo? | Backlog |
+| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | Flujo |
+| ¿Cuánto de la vida de un ticket es espera y no trabajo? | Tiempo en espera |
+| ¿Puedo confiar en el dato de hoy? | Calidad de datos |
 
-## What the data shows
+## Qué muestra el dato
 
-From the published report, for March to May 2016, where 98.1 % of the incidents were opened:
+Según el reporte publicado, de marzo a mayo de 2016, cuando se abrió el 98,1 % de los incidentes:
 
-- **66.2 % of resolved incidents met the SLA.** It collapsed to 5.5 % in the week of 7 to 13 March,
-  during a ticket wave, and recovered to around 80 % as the backlog came down from its peak of
-  1,901 open incidents on 16 March.
-- **The median incident is resolved in 6.7 hours, but the mean is 92.7 hours:** a long tail of
-  incidents drives the average, so the report leads with the median and the 90th percentile.
-- **62.2 % of the time to resolution is not work:** 26.5 % in queue and 35.7 % waiting.
-- **One group receives 24.9 % of all transfers** (16,817 group-to-group handoffs), the clearest place
-  to look for routing problems.
+- **El 66,2 % de los incidentes resueltos cumplió el SLA.** Cayó a 5,5 % en la semana del 7 al 13 de marzo,
+  durante una ola de tickets, y volvió a cerca de 80 % a medida que el backlog bajó desde su pico de 1.901
+  incidentes abiertos el 16 de marzo.
+- **La mediana de resolución es 6,7 horas, pero el promedio es 92,7 horas:** una cola larga de incidentes
+  arrastra el promedio, por eso el reporte muestra primero la mediana y el percentil 90.
+- **El 62,2 % del tiempo hasta la resolución no es trabajo:** 26,5 % en cola y 35,7 % en espera.
+- **Un solo grupo recibe el 24,9 % de todas las transferencias** (16.817 traspasos entre grupos), el lugar más
+  claro para buscar problemas de asignación.
 
-## How it is built
+## Cómo está construido
 
 ```mermaid
 flowchart LR
-    src["UCI 498 event log"] --> api["Mock ITSM API<br/>simulated clock"]
-    api --> ing["Incremental ingestion<br/>Python"]
-    ing --> dw["SQL Server<br/>raw, silver, gold"]
-    dw --> pbi["Power BI<br/>import model"]
-    pbi --> web["Public link"]
+    src["Log de eventos UCI 498"] --> api["API ITSM simulada<br/>reloj propio"]
+    api --> ing["Ingesta incremental<br/>Python"]
+    ing --> dw["Data warehouse en SQL Server<br/>raw, silver, gold"]
+    dw --> pbi["Power BI<br/>modelo import"]
+    pbi --> web["Enlace público"]
 ```
 
-- **The source is served, not read.** A FastAPI service replays the log with its own clock, cursor
-  pagination and injectable failures (outages, rate limits, partial pages, schema changes), and hides
-  each event's future fields, so the pipeline faces what it would face with a live ITSM tool.
-- **Idempotent incremental ingestion.** Watermark with overlap, a refresh of open incidents that went
-  quiet and a periodic sweep; the raw layer is versioned by a business hash, so reprocessing adds no
-  rows. Every batch is audited (batch, step, window, rows).
-- **Data quality is declarative and blocking.** 16 rules live in a config table with a severity:
-  a blocking rule holds the batch and the report stays on the last good one; a warning publishes and
-  shows on the quality page. Bad events go to quarantine with their reason (10 of 141,712).
-- **Control figures reconcile, or nothing is published.** Every batch reconciles row counts across
-  layers; once the full log is loaded, the 9 control figures agreed before building (events,
-  incidents, SLA met, median and mean hours, reopens, reassignments) must match to two decimals.
-  Any difference rolls the whole publication back. The semantic model is reconciled against the
-  same figures.
-- **A star schema with written grain:** one row per incident and one per event, seven dimensions,
-  and measures defined once and reused across pages.
-- **A report designed before it was built:** business questions, wireframe and HTML prototype first;
-  an own design system (tokens, SVG chrome, 12 px grid), light and dark modes, "How to read" overlays,
-  dynamic titles and AA contrast.
+- **La fuente se sirve, no se lee.** Un servicio FastAPI reproduce el log con su propio reloj, paginación por
+  cursor y fallas inyectables (caídas, límites de tasa, páginas parciales, cambios de schema), y oculta los
+  campos futuros de cada evento: el pipeline enfrenta lo mismo que frente a una herramienta ITSM en vivo.
+- **Ingesta incremental idempotente.** Watermark con solape, refresco de los incidentes abiertos que dejaron de
+  moverse y un barrido periódico; la capa raw se versiona por un hash de negocio, así que reprocesar no agrega
+  filas. Cada batch queda auditado (batch, paso, ventana y filas).
+- **La data quality es declarativa y bloqueante.** 16 reglas viven en una tabla de configuración con su
+  severidad: una regla que frena retiene el batch y el reporte se queda con el último bueno; un aviso publica y
+  se muestra en la página Calidad de datos. Los eventos malos pasan a quarantine con su motivo (10 de 141.712).
+- **Las cifras de control cuadran, o no se publica nada.** Cada batch cuadra el conteo de filas entre capas; con
+  el log completo cargado, las 9 cifras de control acordadas antes de construir (eventos, incidentes, SLA
+  cumplido, mediana y promedio de horas, reaperturas y reasignaciones) deben coincidir a dos decimales.
+  Cualquier diferencia revierte toda la publicación. El semantic model se cuadra contra las mismas cifras.
+- **Un star schema con grano escrito:** una fila por incidente y una por evento, siete dimensiones y measures
+  definidas una vez y reutilizadas en todas las páginas.
+- **Un reporte diseñado antes de construirse:** preguntas de negocio, wireframe y prototipo HTML primero; design
+  system propio (tokens, chrome en SVG y grilla de 12 px), modo claro y oscuro, overlays «¿Cómo leer?», títulos
+  dinámicos y contraste AA.
 
-Full detail: [architecture](docs/arquitectura.md), [data dictionary](docs/diccionario-datos.md),
-[spec](docs/spec.md) and [build plan](docs/plan.md) (in Spanish).
+Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](docs/diccionario-datos.md),
+[spec](docs/spec.md) y [plan de construcción](docs/plan.md).
 
-## Engineering
+## Ingeniería
 
-- **CI on GitHub Actions** with a QA gate that gives a GO or NO-GO verdict by layer: style (ruff,
-  sqlfluff), unit tests, integration tests against SQL Server, a full weekly simulation with no
-  blocking rule, control figures, the semantic model reconciliation, PBIR schema validation, secrets
-  (gitleaks) and documentation (required documents, ADR sections, relative links).
-- **Tests:** pytest, unit and integration; the warehouse tests deploy to throwaway databases. The
-  data dictionary is tested against the deployed catalog.
-- **Reproducible environment:** SQL Server 2022 and the API in Docker Compose; the warehouse deploys
-  from numbered, rerunnable scripts and proves a rerun changes nothing.
-- **Power BI as code:** the report (PBIR) and the model (TMDL) are versioned; the Best Practice
-  Analyzer and a PBIR linter run in the local gate.
-- **15 architecture decision records**, each with context, decision, rejected alternatives and
-  consequences: [docs/adr](docs/adr/README.md).
+- **CI en GitHub Actions** con un quality gate que da un veredicto GO o NO-GO por capa: estilo (ruff, sqlfluff),
+  pruebas unitarias, pruebas de integración contra SQL Server, una simulación semanal completa sin reglas que
+  frenen, cifras de control, cuadre del semantic model, validación del schema PBIR, secretos (gitleaks) y
+  documentación (documentos obligatorios, secciones de los ADR y enlaces relativos).
+- **Pruebas:** pytest, unitarias y de integración; las del data warehouse se despliegan en bases desechables. El
+  diccionario de datos se prueba contra el catálogo desplegado.
+- **Entorno reproducible:** SQL Server 2022 y la API en Docker Compose; el data warehouse se despliega desde
+  scripts numerados que se pueden volver a correr, y se comprueba que repetirlos no cambia nada.
+- **Power BI como código:** el reporte (PBIR) y el modelo (TMDL) se versionan; el Best Practice Analyzer y un
+  linter de PBIR corren en el gate local.
+- **15 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
+  y consecuencias: [docs/adr](docs/adr/README.md).
 
-## Quickstart
+## Puesta en marcha
 
-Requirements: Docker with Compose v2, Python 3.13, Git and the Microsoft ODBC Driver 17 or 18 for
-SQL Server. Set `DWH_PASSWORD` and `API_ITSM_KEY` in `.env` after copying it.
+Requisitos: Docker con Compose v2, Python 3.13, Git y el Microsoft ODBC Driver 17 o 18 para SQL Server. Después
+de copiar `.env`, define en él `DWH_PASSWORD` y `API_ITSM_KEY`.
 
 ```bash
 cp .env.example .env
@@ -104,33 +111,18 @@ API_ITSM_ADMIN=1 docker compose up -d --build
 .venv/Scripts/python -m herramientas.simular_operacion --desde 2016-02-29 --hasta 2017-02-19 --paso 7d
 ```
 
-On Linux or macOS use `python3.13` and `.venv/bin/python`. Every step, the tests and the QA gate are
-in [docs/development.md](docs/development.md).
+En Linux o macOS usa `python3.13` y `.venv/bin/python`. Cada paso, las pruebas y el quality gate están en
+[docs/development.md](docs/development.md) (en inglés).
 
-## Data source and license
+## Fuente de datos y licencia
 
-This project uses the *Incident management process enriched event log* from the UCI Machine
-Learning Repository: an anonymized audit log of a ServiceNow instance, 141,712 events of 24,918
-incidents.
+Este proyecto usa el *Incident management process enriched event log* del UCI Machine Learning Repository: un
+log de auditoría anonimizado de una instancia de ServiceNow, con 141.712 eventos de 24.918 incidentes.
 
-- Citation: Amaral, C., Fantinato, M., & Peres, S. (2018). *Incident management process enriched
-  event log* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C57S4H
-- License: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
-- The dataset is not stored in this repository. `herramientas/descargar_fuente.py` downloads it
-  and checks its hash. The profile of the source is in
-  [docs/fuente-uci-498.md](docs/fuente-uci-498.md).
+- Cita: Amaral, C., Fantinato, M., & Peres, S. (2018). *Incident management process enriched event log*
+  [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C57S4H
+- Licencia: [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode.es).
+- El dataset no se guarda en este repositorio. `herramientas/descargar_fuente.py` lo descarga y verifica su
+  hash. El perfil de la fuente está en [docs/fuente-uci-498.md](docs/fuente-uci-498.md).
 
-Code: MIT, see [LICENSE](LICENSE). Data: CC BY 4.0, owned by its authors.
-
----
-
-## Resumen (ES)
-
-Observatorio de una mesa de servicio de TI, de punta a punta, sobre el log público UCI 498 (CC BY
-4.0): API ITSM simulada con reloj propio, ingesta incremental idempotente, almacén en SQL Server con
-16 reglas de calidad declarativas y cifras de control que cuadran entre capas, y un reporte Power BI
-de 6 páginas con [enlace público](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9).
-Responde si se cumple el SLA, dónde se acumula el backlog, qué grupos se pasan los tickets, cuánto
-del tiempo es espera y si el dato de hoy es confiable. CI con gate QA GO o NO-GO y 15 ADR. La
-documentación técnica está en español: [arquitectura](docs/arquitectura.md),
-[diccionario de datos](docs/diccionario-datos.md), [spec](docs/spec.md) y [ADR](docs/adr/README.md).
+Código: MIT, ver [LICENSE](LICENSE). Datos: CC BY 4.0, de sus autores.
