@@ -116,9 +116,16 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
     GitHub Actions (`.github/workflows/ci.yml`), where each job leaves its result and the `gate`
     job writes the verdict to the run summary:
 
+    While developing, use the quick level: it simulates with a 30 day step (13 batches) instead of
+    a weekly one:
+
     ```bash
-    .venv/Scripts/python -m herramientas.gate_qa --modo ci
+    .venv/Scripts/python -m herramientas.gate_qa --modo ci --nivel rapido
     ```
+
+    The full level is the default and the one that clears a change for `main`. On a pull request
+    CI runs the quick level, and adding the `pase-a-prod` label runs the full one
+    ([docs/adr/0017-ci-por-niveles.md](adr/0017-ci-por-niveles.md)).
 
     Without `--modo`, the author's local gate also runs linters that are not published and
     writes [docs/qa/gate.md](qa/gate.md). The split is recorded in

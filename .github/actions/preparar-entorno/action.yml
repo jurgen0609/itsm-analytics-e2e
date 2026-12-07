@@ -1,10 +1,17 @@
-# Propósito : prepara un job del CI: Python 3.13, el driver ODBC 18 y el grupo desarrollo.
-# Entradas  : pyproject.toml del repo; el repositorio de paquetes de Microsoft si falta el driver.
+# Propósito : prepara un job del CI: Python 3.13, el grupo desarrollo y, si el job usa la base, el
+#             driver ODBC 18.
+# Entradas  : pyproject.toml del repo; el input driver; el repositorio de paquetes de Microsoft si
+#             hay que instalar el driver.
 # Salidas   : el intérprete con las dependencias fijadas, listo para correr herramientas.gate_qa.
 # Ejecución : la usan todos los jobs de .github/workflows/ci.yml después del checkout.
 
 name: Preparar entorno
-description: Python 3.13 con el grupo desarrollo y el driver ODBC 18 que usa pyodbc.
+description: Python 3.13 con el grupo desarrollo y, a pedido, el driver ODBC 18.
+
+inputs:
+  driver:
+    description: '"true" instala el driver ODBC 18, para el job que se conecta a SQL Server.'
+    default: "false"
 
 runs:
   using: composite
@@ -16,8 +23,9 @@ runs:
         cache: pip
         cache-dependency-path: pyproject.toml
 
-    # pyodbc necesita unixODBC al importarse, aunque el job no use la base: se instala solo si falta.
+    # Importar pyodbc solo pide libodbc, que el runner trae; el driver hace falta para conectarse.
     - name: Driver ODBC 18
+      if: inputs.driver == 'true'
       shell: bash
       run: |
         if odbcinst -q -d -n "ODBC Driver 18 for SQL Server" > /dev/null 2>&1; then

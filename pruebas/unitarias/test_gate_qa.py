@@ -13,11 +13,14 @@ import pytest
 
 from herramientas.gate_qa import (
     CAPAS,
+    CAPAS_ALMACEN,
     DOCUMENTOS_OBLIGATORIOS,
     ESTADO_FALLA,
     ESTADO_NO_APLICA,
     ESTADO_OK,
     MODO_CI,
+    NIVEL_COMPLETO,
+    NIVEL_RAPIDO,
     REGLA_MEDIDAS_SIN_USO,
     RUTA_INDICE_ADR,
     CapaFallidaError,
@@ -26,6 +29,7 @@ from herramientas.gate_qa import (
     LecturaCifra,
     NoAplica,
     ResultadoCapa,
+    armar_argumentos_simulacion,
     armar_reporte,
     buscar_lista_negra,
     capa_bpa,
@@ -110,6 +114,52 @@ def test_una_capa_sin_resultado_es_no_go():
 
 def test_sin_resultados_no_es_go():
     assert not es_go([])
+
+
+def sin_capas_del_almacen() -> dict[str, ResultadoCapa]:
+    return {capa: r for capa, r in todas_ok().items() if capa not in CAPAS_ALMACEN}
+
+
+def test_rapido_sin_pipeline_no_exige_las_capas_del_almacen():
+    consolidados = consolidar(sin_capas_del_almacen(), nivel=NIVEL_RAPIDO, sin_pipeline=True)
+    omitidas = [r for r in consolidados if r.capa in CAPAS_ALMACEN]
+    assert [r.estado for r in omitidas] == [ESTADO_NO_APLICA] * len(CAPAS_ALMACEN)
+    assert all("no toca el pipeline" in r.detalle for r in omitidas)
+    assert es_go(consolidados)
+
+
+@pytest.mark.parametrize(
+    ("nivel", "sin_pipeline"),
+    [(NIVEL_RAPIDO, False), (NIVEL_COMPLETO, True), (NIVEL_COMPLETO, False)],
+)
+def test_las_capas_del_almacen_ausentes_son_no_go(nivel: str, sin_pipeline: bool):
+    consolidados = consolidar(sin_capas_del_almacen(), nivel=nivel, sin_pipeline=sin_pipeline)
+    assert not es_go(consolidados)
+
+
+def test_rapido_sin_pipeline_sigue_exigiendo_las_demas_capas():
+    resultados = sin_capas_del_almacen()
+    del resultados["documentacion"]
+    assert not es_go(consolidar(resultados, nivel=NIVEL_RAPIDO, sin_pipeline=True))
+
+
+def test_rapido_sin_pipeline_respeta_la_falla_de_una_capa_que_corrio():
+    resultados = sin_capas_del_almacen()
+    resultados["integracion"] = ResultadoCapa("integracion", ESTADO_FALLA, "pytest: 1")
+    assert not es_go(consolidar(resultados, nivel=NIVEL_RAPIDO, sin_pipeline=True))
+
+
+@pytest.mark.parametrize(("nivel", "paso"), [(NIVEL_RAPIDO, "30d"), (NIVEL_COMPLETO, "7d")])
+def test_el_paso_de_la_simulacion_depende_del_nivel(nivel: str, paso: str):
+    argumentos = armar_argumentos_simulacion(nivel)
+    assert argumentos[argumentos.index("--paso") + 1] == paso
+    assert argumentos[argumentos.index("--hasta") + 1] == "2017-02-19"
+
+
+@pytest.mark.parametrize("nivel", [NIVEL_RAPIDO, NIVEL_COMPLETO])
+def test_el_reporte_dice_el_nivel(nivel: str):
+    reporte = armar_reporte(consolidar(todas_ok()), MODO_CI, "commit x", nivel)
+    assert f"Modo ci, nivel {nivel}, commit x" in reporte
 
 
 def test_los_resultados_del_ci_van_y_vuelven_por_json(tmp_path: Path):

@@ -102,7 +102,7 @@ todos publican, RAW guarda los 141.712 eventos, 10 van a cuarentena y gold tiene
 flowchart LR
     push["push o pull request"] --> estilo["estilo<br/>ruff, sqlfluff"]
     push --> unitarias["unitarias<br/>pytest sin base"]
-    push --> integracion["integracion<br/>SQL Server en servicio,<br/>simulación semanal, CC01"]
+    push --> integracion["integracion<br/>SQL Server en servicio,<br/>simulación y CC01"]
     push --> secretos["seguridad<br/>gitleaks"]
     estilo --> gate{"gate<br/>GO o NO-GO"}
     unitarias --> gate
@@ -117,6 +117,10 @@ contra sus esquemas y la documentación (este archivo incluido: enlaces y seccio
 mismo gate corre además los linters propios y el Best Practice Analyzer
 ([ADR 0007](adr/0007-linters-publicos-y-propios.md), [ADR 0015](adr/0015-bpa-en-el-gate-local.md)).
 
+La simulación depende del nivel: semanal en el pase a producción y con paso de 30 días en cada pull
+request que toca el pipeline; si no lo toca, `integracion` no corre
+([ADR 0017](adr/0017-ci-por-niveles.md)).
+
 ## Decisiones por capa
 
 | Capa | ADR |
@@ -127,7 +131,7 @@ mismo gate corre además los linters propios y el Best Practice Analyzer
 | Calidad | [0010](adr/0010-reglas-sobre-estado-candidato.md) reglas sobre el estado candidato |
 | Modelado | [0011](adr/0011-gold-en-la-transaccion-de-publicacion.md) gold en la transacción, [0012](adr/0012-gold-para-refresco-incremental.md) refresco incremental, [0014](adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md) cuadre del modelo, [0016](adr/0016-gold-como-producto-de-datos.md) gold como producto de datos |
 | Reporte | [0013](adr/0013-interruptor-de-modo-con-chrome-en-visuales.md) modo claro y oscuro, [0015](adr/0015-bpa-en-el-gate-local.md) BPA, [0004](adr/0004-snapshot-en-import-para-publish-to-web.md) Publish to Web |
-| Ingeniería | [0007](adr/0007-linters-publicos-y-propios.md) linters públicos y propios |
+| Ingeniería | [0007](adr/0007-linters-publicos-y-propios.md) linters públicos y propios, [0017](adr/0017-ci-por-niveles.md) CI por niveles |
 
 ## Camino de crecimiento
 

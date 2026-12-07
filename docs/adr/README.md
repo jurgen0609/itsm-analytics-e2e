@@ -26,3 +26,4 @@ Dónde actúa cada uno en el flujo: [arquitectura](../arquitectura.md#decisiones
 | [0014](0014-cuadre-del-modelo-con-evidencia-y-huella.md) | Cuadre del modelo con evidencia versionada y huella del TMDL | T7 | 2026-12-03 | aceptada |
 | [0015](0015-bpa-en-el-gate-local.md) | Best Practice Analyzer en el gate local, con excepciones declaradas en el modelo | T7 | 2026-12-03 | aceptada |
 | [0016](0016-gold-como-producto-de-datos.md) | Gold como producto de datos versionado, en Parquet con manifiesto | posterior a T7 | 2026-12-07 | aceptada |
+| [0017](0017-ci-por-niveles.md) | CI por niveles: lo crucial en cada pull request y la suite completa en el pase a producción | posterior a T7 | 2026-12-07 | aceptada |
