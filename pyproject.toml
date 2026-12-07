@@ -27,9 +27,14 @@ pipeline = [
     "pyodbc==5.5.0",
     "python-dotenv==1.2.4",
 ]
+# Lo que necesita herramientas/exportar_gold.py, además de pipeline, para escribir el producto gold.
+producto = [
+    "pyarrow==26.0.1",
+]
 desarrollo = [
     {include-group = "ejecucion"},
     {include-group = "pipeline"},
+    {include-group = "producto"},
     # La capa reporte del gate valida el PBIP contra los esquemas JSON que publica Microsoft.
     "jsonschema==4.26.0",
     "pytest==9.2.0",

@@ -125,7 +125,7 @@ mismo gate corre además los linters propios y el Best Practice Analyzer
 | Fuente y API | [0003](adr/0003-api-simulada.md) API simulada, [0005](adr/0005-api-oculta-el-futuro.md) la API oculta el futuro |
 | Ingesta | [0001](adr/0001-python-para-la-ingesta.md) Python, [0002](adr/0002-incremental-marca-refresco-barrido.md) incremental, [0006](adr/0006-publicacion-por-lote.md) publicación por lote |
 | Calidad | [0010](adr/0010-reglas-sobre-estado-candidato.md) reglas sobre el estado candidato |
-| Modelado | [0011](adr/0011-gold-en-la-transaccion-de-publicacion.md) gold en la transacción, [0012](adr/0012-gold-para-refresco-incremental.md) refresco incremental, [0014](adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md) cuadre del modelo |
+| Modelado | [0011](adr/0011-gold-en-la-transaccion-de-publicacion.md) gold en la transacción, [0012](adr/0012-gold-para-refresco-incremental.md) refresco incremental, [0014](adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md) cuadre del modelo, [0016](adr/0016-gold-como-producto-de-datos.md) gold como producto de datos |
 | Reporte | [0013](adr/0013-interruptor-de-modo-con-chrome-en-visuales.md) modo claro y oscuro, [0015](adr/0015-bpa-en-el-gate-local.md) BPA, [0004](adr/0004-snapshot-en-import-para-publish-to-web.md) Publish to Web |
 | Ingeniería | [0007](adr/0007-linters-publicos-y-propios.md) linters públicos y propios |
 

@@ -10,8 +10,9 @@ Power BI de 6 páginas que se abre sin cuenta.
 > with 16 declarative data quality rules, 9 control figures that must reconcile before anything is published,
 > and a 6-page Power BI report you can open without an account. It answers whether the SLA is met, where the
 > backlog piles up, which groups pass tickets around, how much of the time is waiting and whether today's data
-> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 15 ADRs. The report and the
-> documentation are in Spanish; the development guide is in English.
+> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 16 ADRs. The gold layer is also
+> published as a versioned data product (`gold-v1`: Parquet files plus a manifest with checksums and the control
+> figures). The report and the documentation are in Spanish; the development guide is in English.
 
 **[Abrir el reporte en vivo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)**
 (Publish to web, sin iniciar sesión).
@@ -94,7 +95,10 @@ Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](d
   scripts numerados que se pueden volver a correr, y se comprueba que repetirlos no cambia nada.
 - **Power BI como código:** el reporte (PBIR) y el modelo (TMDL) se versionan; el Best Practice Analyzer y un
   linter de PBIR corren en el gate local.
-- **15 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
+- **Producto de datos:** gold se publica como release `gold-v1`, un Parquet por tabla con esquema explícito y un
+  manifiesto con sha256, filas y las 9 cifras de control. Solo se exporta con CC01 en 0
+  ([ADR 0016](docs/adr/0016-gold-como-producto-de-datos.md)).
+- **16 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
   y consecuencias: [docs/adr](docs/adr/README.md).
 
 ## Puesta en marcha
@@ -124,5 +128,7 @@ log de auditoría anonimizado de una instancia de ServiceNow, con 141.712 evento
 - Licencia: [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode.es).
 - El dataset no se guarda en este repositorio. `herramientas/descargar_fuente.py` lo descarga y verifica su
   hash. El perfil de la fuente está en [docs/fuente-uci-498.md](docs/fuente-uci-498.md).
+- Los Parquet del release `gold-v1` derivan del dataset: mantienen la licencia CC BY 4.0 y esta cita, que también
+  va en su manifiesto.
 
 Código: MIT, ver [LICENSE](LICENSE). Datos: CC BY 4.0, de sus autores.

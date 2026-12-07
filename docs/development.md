@@ -124,6 +124,17 @@ the Microsoft ODBC Driver 17 or 18 for SQL Server (set its name in `DWH_DRIVER`)
     writes [docs/qa/gate.md](qa/gate.md). The split is recorded in
     [docs/adr/0007-linters-publicos-y-propios.md](adr/0007-linters-publicos-y-propios.md).
 
+12. Export the gold data product. It needs a database whose last published batch passed CC01
+    over the whole log (the gate leaves one in `itsm_dw_gate`) and a clean git tree, because the
+    manifest records the commit. It writes one Parquet file per table and `manifiesto.json`, with
+    checksums, row counts, schemas and the 9 control figures; the `gold-vN` release attaches those
+    files to the `main` commit that produced them
+    ([docs/adr/0016-gold-como-producto-de-datos.md](adr/0016-gold-como-producto-de-datos.md)):
+
+    ```bash
+    .venv/Scripts/python -m herramientas.exportar_gold --version gold-v1 --base itsm_dw_gate --destino ../gold-v1
+    ```
+
 `docker compose down` stops the environment; `docker compose down -v` also deletes the warehouse
 data. The choice of a containerized SQL Server is recorded in
 [docs/adr/0008-sql-server-en-contenedor.md](adr/0008-sql-server-en-contenedor.md); the
