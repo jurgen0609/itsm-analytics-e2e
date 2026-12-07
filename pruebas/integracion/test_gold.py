@@ -3,7 +3,8 @@
 Entradas  : las variables ``DWH_*`` del entorno o del ``.env``; el fixture
             ``pruebas/datos/eventos_calidad.csv`` (12 eventos de 3 incidentes) con las horas por
             clase calculadas a mano y, por caso, una mutación declarada aquí.
-Salidas   : la base ``itsm_dw_prueba_gold``, creada al empezar y borrada al terminar.
+Salidas   : la base ``itsm_dw_prueba_gold``, creada al empezar y borrada al terminar, y el producto
+            ``gold`` exportado en la carpeta temporal de cada prueba.
 Ejecución : ``pytest -m dw``; sin servidor, las pruebas se saltan con el motivo.
 """
 
@@ -15,10 +16,17 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
+import pyarrow.parquet as pq
 import pyodbc
 import pytest
 
 from herramientas.desplegar_dw import BASE_SERVIDOR, desplegar
+from herramientas.exportar_gold import (
+    TABLAS_PRODUCTO,
+    ProductoInvalidoError,
+    calcular_sha256,
+    exportar,
+)
 from ingesta.auditoria import abrir_lote, registrar_paso, registrar_ventana
 from ingesta.carga_raw import cargar_eventos
 from ingesta.conexion_dw import ConfiguracionDw, cargar_entorno, conectar, leer_configuracion_dw
@@ -489,3 +497,81 @@ def test_publicar_gold_fuera_de_una_transaccion_falla(configuracion):
             "DECLARE @Incidentes INT, @Transiciones INT;"
             " EXEC gold.PublicarGold @Incidentes OUTPUT, @Transiciones OUTPUT;"
         )
+
+
+# Producto gold
+
+
+COMMIT_PRUEBA = "0" * 40
+VERSION_PRUEBA = "gold-prueba"
+
+
+def cargar_con_cuarentena(conexion: pyodbc.Connection) -> None:
+    """Publica el fixture con una versión más antigua de una clave, que GR01 manda a cuarentena."""
+    eventos = leer_base()
+    original = next(
+        evento
+        for evento in eventos
+        if evento["number"] == "INC8000001" and evento["sys_mod_count"] == "0"
+    )
+    eventos.append(
+        {**original, "sys_updated_by": "Updated by 99", "sys_updated_at": "1/3/2016 07:58"}
+    )
+    fijar_cifras(conexion, {**CIFRAS_FIXTURE, "eventos_raw": EVENTOS_BASE + 1})
+    correr_lote(conexion, eventos)
+
+
+def test_el_producto_cuadra_con_gold_y_con_la_cifra_de_control(conexion, tmp_path):
+    cargar_con_cuarentena(conexion)
+    manifiesto = exportar(conexion, BASE_PRUEBA, tmp_path, VERSION_PRUEBA, COMMIT_PRUEBA)
+    # Los objetos salen de la lista cerrada del exportador, no de una entrada.
+    conteos = {
+        tabla.nombre: consultar(conexion, f"SELECT COUNT(*) FROM gold.{tabla.objeto};")[0][0]  # noqa: S608
+        for tabla in TABLAS_PRODUCTO
+    }
+    cifras = {cifra["codigo"]: cifra["valor"] for cifra in manifiesto["cifras_control"]}
+    assert leer_cc01(conexion) == (0, "OK", "12 cuadres sin diferencia")
+    assert (manifiesto["version"], manifiesto["commit"]) == (VERSION_PRUEBA, COMMIT_PRUEBA)
+    assert [entrada["nombre"] for entrada in manifiesto["tablas"]] == list(conteos)
+    for entrada in manifiesto["tablas"]:
+        ruta = tmp_path / entrada["archivo"]
+        assert entrada["filas"] == conteos[entrada["nombre"]] == pq.read_table(ruta).num_rows
+        assert entrada["sha256"] == calcular_sha256(ruta)
+        assert [campo["tipo"] for campo in entrada["esquema"]] == [
+            str(campo.type) for campo in pq.read_schema(ruta)
+        ]
+    assert (conteos["hecho_transicion"], conteos["calidad_cuarentena"]) == (EVENTOS_BASE, 1)
+    assert cifras == {
+        codigo: float(valor) if isinstance(valor, Decimal) else valor
+        for codigo, valor in {**CIFRAS_FIXTURE, "eventos_raw": EVENTOS_BASE + 1}.items()
+    }
+
+
+def test_el_esquema_del_producto_conserva_decimales_fechas_y_nulos(conexion, tmp_path):
+    cargar_con_cuarentena(conexion)
+    exportar(conexion, BASE_PRUEBA, tmp_path, VERSION_PRUEBA, COMMIT_PRUEBA)
+    incidente = pq.read_schema(tmp_path / "hecho_incidente.parquet")
+    cuarentena = pq.read_schema(tmp_path / "calidad_cuarentena.parquet")
+    assert str(incidente.field("HorasAResolucion").type) == "decimal128(12, 4)"
+    assert str(incidente.field("FechaApertura").type) == "timestamp[ms]"
+    assert incidente.field("CumpleSla").nullable
+    assert not incidente.field("NumeroIncidente").nullable
+    assert str(cuarentena.field("FechaRegistroUtc").type) == "timestamp[ms]"
+
+
+def test_dos_exportaciones_de_la_misma_base_dan_los_mismos_bytes(conexion, tmp_path):
+    cargar_con_cuarentena(conexion)
+    primera = exportar(conexion, BASE_PRUEBA, tmp_path / "a", VERSION_PRUEBA, COMMIT_PRUEBA)
+    segunda = exportar(conexion, BASE_PRUEBA, tmp_path / "b", VERSION_PRUEBA, COMMIT_PRUEBA)
+    assert [entrada["sha256"] for entrada in primera["tablas"]] == [
+        entrada["sha256"] for entrada in segunda["tablas"]
+    ]
+
+
+def test_sin_las_cifras_medidas_sobre_el_log_completo_no_exporta_nada(conexion, tmp_path):
+    # La semilla vale desde el final del log de 2017: el lote de 2016 no midió las 9 cifras.
+    correr_lote(conexion, leer_base())
+    destino = tmp_path / "producto"
+    with pytest.raises(ProductoInvalidoError, match="no llegó al final del log"):
+        exportar(conexion, BASE_PRUEBA, destino, VERSION_PRUEBA, COMMIT_PRUEBA)
+    assert not destino.exists()
