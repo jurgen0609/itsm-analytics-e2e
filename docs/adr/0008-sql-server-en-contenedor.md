@@ -16,8 +16,10 @@ tocar. El README promete un quickstart con docker compose.
 El almacén corre en el contenedor oficial `mcr.microsoft.com/mssql/server`, edición Developer,
 declarado como servicio `sqlserver` en `docker-compose.yml`:
 
-- La imagen se fija por CU (`2022-CU28-ubuntu-22.04`): actualizar el motor es un cambio explícito
-  del archivo, que pasa por el CI.
+- La imagen se fija por CU (`2022-CU27-GDR2-ubuntu-22.04`): actualizar el motor es un cambio
+  explícito del archivo, que pasa por el CI. Hasta el 2026-12-07 fue `2022-CU28-ubuntu-22.04`;
+  Microsoft retiró ese tag del registro (responde 404 y `2022-latest` volvió a CU27 GDR2), y la
+  imagen pasó a CU27 GDR2.
 - Se publica en el puerto 14330 del host (`DWH_PUERTO`), no en el 1433, para convivir con una
   instancia local.
 - La contraseña de `sa` sale de `DWH_PASSWORD` en `.env`, que git ignora; compose falla con un
@@ -48,6 +50,8 @@ enmascarada (T6).
 - Hace falta Docker (Docker Desktop con WSL2 en Windows) para todo paso que toque la base. Sin él
   se puede avanzar la API, las pruebas unitarias y el DDL lintado, sin desplegar.
 - La imagen ocupa unos 2,2 GB en disco y la primera descarga tarda.
+- Microsoft puede retirar un CU del registro: el CI falla al descargar la imagen («manifest
+  unknown») y se fija el CU al que apunta `2022-latest` en ese momento.
 - El entorno local y el CI usan el mismo motor y la misma versión: una diferencia de resultados no
   viene del servidor.
 - Camino de crecimiento: servidor, puerto, base y credenciales se leen de `.env`, así que apuntar
