@@ -9,7 +9,7 @@ name: itsm-analytics-e2e
 services:
   sqlserver:
     # Imagen fijada por CU: una actualización del motor es un cambio explícito de este archivo.
-    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
