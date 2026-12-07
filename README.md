@@ -10,7 +10,7 @@ Power BI de 6 páginas que se abre sin cuenta.
 > with 16 declarative data quality rules, 9 control figures that must reconcile before anything is published,
 > and a 6-page Power BI report you can open without an account. It answers whether the SLA is met, where the
 > backlog piles up, which groups pass tickets around, how much of the time is waiting and whether today's data
-> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 16 ADRs. The gold layer is also
+> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 17 ADRs. The gold layer is also
 > published as a versioned data product (`gold-v1`: Parquet files plus a manifest with checksums and the control
 > figures). The report and the documentation are in Spanish; the development guide is in English.
 
@@ -88,7 +88,9 @@ Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](d
 - **CI en GitHub Actions** con un quality gate que da un veredicto GO o NO-GO por capa: estilo (ruff, sqlfluff),
   pruebas unitarias, pruebas de integración contra SQL Server, una simulación semanal completa sin reglas que
   frenen, cifras de control, cuadre del semantic model, validación del schema PBIR, secretos (gitleaks) y
-  documentación (documentos obligatorios, secciones de los ADR y enlaces relativos).
+  documentación (documentos obligatorios, secciones de los ADR y enlaces relativos). Cada pull request corre
+  lo crucial según lo que cambia, y la suite completa corre antes del pase a producción
+  ([ADR 0017](docs/adr/0017-ci-por-niveles.md)).
 - **Pruebas:** pytest, unitarias y de integración; las del data warehouse se despliegan en bases desechables. El
   diccionario de datos se prueba contra el catálogo desplegado.
 - **Entorno reproducible:** SQL Server 2022 y la API en Docker Compose; el data warehouse se despliega desde
@@ -98,7 +100,7 @@ Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](d
 - **Producto de datos:** gold se publica como release `gold-v1`, un Parquet por tabla con esquema explícito y un
   manifiesto con sha256, filas y las 9 cifras de control. Solo se exporta con CC01 en 0
   ([ADR 0016](docs/adr/0016-gold-como-producto-de-datos.md)).
-- **16 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
+- **17 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
   y consecuencias: [docs/adr](docs/adr/README.md).
 
 ## Puesta en marcha

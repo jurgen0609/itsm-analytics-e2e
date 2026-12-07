@@ -11,6 +11,9 @@ Salidas   : un resultado por capa (ok, falla o no_aplica); con ``--carpeta``, un
 Ejecución : ``.venv/Scripts/python -m herramientas.gate_qa`` corre todo en local;
             ``--capa estilo --modo ci --carpeta qa`` corre una capa en un job del CI;
             ``--consolidar qa --resumen "$GITHUB_STEP_SUMMARY"`` da el veredicto del CI.
+            ``--nivel rapido`` simula con un paso largo, para cada push de un pull request;
+            ``completo``, el valor por defecto, es el que habilita el pase a producción. Con
+            ``--sin-pipeline``, el consolidado rápido no exige las capas del almacén (ADR 0017).
             Sale con 0 si es GO y con 1 si es NO-GO. Las capas reglas_frena e integracion
             recrean la base ``itsm_dw_gate``; no tocan la de ``DWH_BASE``.
 """
@@ -29,7 +32,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
-from functools import cache
+from functools import cache, partial
 from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
 from urllib.parse import unquote
@@ -56,16 +59,23 @@ BEGIN
     DROP DATABASE {BASE_GATE};
 END;
 """
-# Simulación semanal del log completo: el último paso llega al final del log, donde CC01 exige
-# las 9 cifras de la sección 8 de la spec.
-ARGUMENTOS_SIMULACION = (
-    "--desde", "2016-02-29", "--hasta", "2017-02-19", "--paso", "7d", "--base", BASE_GATE,
-)  # fmt: skip
+NIVEL_RAPIDO = "rapido"
+NIVEL_COMPLETO = "completo"
+# Simulación del log completo: el último paso llega al final del log, donde CC01 exige las 9
+# cifras de la sección 8 de la spec. El paso cambia con el nivel: semanal (52 lotes) en el
+# completo y de 30 días (13 lotes) en el rápido, que alcanza para ejercitar el incremental.
+INICIO_SIMULACION = "2016-02-29"
+FINAL_SIMULACION = "2017-02-19"
+PASOS_SIMULACION = {NIVEL_RAPIDO: "30d", NIVEL_COMPLETO: "7d"}
 
 CAPAS = (
     "estilo", "unitarias", "integracion", "reglas_frena", "cifra_control",
     "cuadre_modelo", "reporte", "seguridad", "documentacion", "propios", "bpa",
 )  # fmt: skip
+CAPA_SIMULACION = "reglas_frena"
+# Capas que levantan SQL Server y la API: el nivel rápido las omite si el cambio no los toca.
+CAPAS_ALMACEN = ("integracion", CAPA_SIMULACION, "cifra_control")
+MOTIVO_SIN_PIPELINE = "Nivel rápido: el cambio no toca el pipeline"
 MODO_LOCAL = "local"
 MODO_CI = "ci"
 ESTADO_OK = "ok"
@@ -674,11 +684,27 @@ def capa_integracion(_modo: str) -> str:
     return f"Despliegue reejecutable sin cambios; {resumir_pytest(salida)}"
 
 
-def capa_reglas_frena(_modo: str) -> str:
-    """Simula el log completo semana a semana sobre una base vacía y revisa lotes y reglas.
+def armar_argumentos_simulacion(nivel: str) -> list[str]:
+    """Arma los argumentos de la simulación del gate según el nivel.
+
+    Args:
+        nivel: rapido o completo.
+
+    Returns:
+        Los argumentos de ``herramientas.simular_operacion``.
+    """
+    return [
+        "--desde", INICIO_SIMULACION, "--hasta", FINAL_SIMULACION,
+        "--paso", PASOS_SIMULACION[nivel], "--base", BASE_GATE,
+    ]  # fmt: skip
+
+
+def capa_reglas_frena(_modo: str, nivel: str = NIVEL_COMPLETO) -> str:
+    """Simula el log completo sobre una base vacía y revisa lotes y reglas.
 
     Args:
         _modo: local o ci; la capa es igual en los dos.
+        nivel: define el paso del reloj entre lotes.
 
     Returns:
         El detalle de la simulación.
@@ -686,8 +712,8 @@ def capa_reglas_frena(_modo: str) -> str:
     borrar_base_gate()
     exigir(python_modulo("herramientas.desplegar_dw", "--base", BASE_GATE), "despliegue")
     exigir(
-        python_modulo("herramientas.simular_operacion", *ARGUMENTOS_SIMULACION),
-        "simulación semanal",
+        python_modulo("herramientas.simular_operacion", *armar_argumentos_simulacion(nivel)),
+        f"simulación con paso {PASOS_SIMULACION[nivel]}",
     )
     with closing(conectar(leer_configuracion_dw(), BASE_GATE)) as conexion:
         lotes = {estado: cantidad for estado, cantidad in consultar(conexion, "gate_lotes.sql")}
@@ -1192,12 +1218,13 @@ FUNCIONES_CAPA: dict[str, Capa] = {
 # Ejecución, consolidado y reporte
 
 
-def ejecutar_capa(capa: str, modo: str) -> ResultadoCapa:
+def ejecutar_capa(capa: str, modo: str, nivel: str = NIVEL_COMPLETO) -> ResultadoCapa:
     """Corre una capa y traduce su respuesta o su falla a un resultado.
 
     Args:
         capa: nombre de la capa.
         modo: local o ci.
+        nivel: rapido o completo; solo cambia la simulación.
 
     Returns:
         El resultado, con su duración.
@@ -1206,7 +1233,10 @@ def ejecutar_capa(capa: str, modo: str) -> ResultadoCapa:
     inicio = time.monotonic()
     estado, salida = ESTADO_OK, ""
     try:
-        respuesta = FUNCIONES_CAPA[capa](modo)
+        funcion = FUNCIONES_CAPA[capa]
+        if capa == CAPA_SIMULACION:
+            funcion = partial(funcion, nivel=nivel)
+        respuesta = funcion(modo)
         if isinstance(respuesta, NoAplica):
             estado, detalle = ESTADO_NO_APLICA, respuesta.motivo
         else:
@@ -1266,24 +1296,39 @@ def leer_resultados(carpeta: Path) -> dict[str, ResultadoCapa]:
 
 
 def consolidar(
-    resultados: Mapping[str, ResultadoCapa], capas: Sequence[str] = CAPAS
+    resultados: Mapping[str, ResultadoCapa],
+    capas: Sequence[str] = CAPAS,
+    nivel: str = NIVEL_COMPLETO,
+    sin_pipeline: bool = False,
 ) -> list[ResultadoCapa]:
     """Ordena los resultados por capa y marca como falla la capa que no dejó resultado.
+
+    En el nivel rápido, si el cambio no toca el pipeline, una capa del almacén sin resultado
+    queda como no_aplica. En el completo toda capa ausente es falla.
 
     Args:
         resultados: resultado de cada capa que corrió.
         capas: capas que el veredicto exige.
+        nivel: rapido o completo.
+        sin_pipeline: el cambio no toca el pipeline.
 
     Returns:
         Un resultado por capa exigida, en orden.
     """
-    return [
-        resultados.get(capa)
-        or ResultadoCapa(
-            capa, ESTADO_FALLA, "Sin resultado: la capa no corrió o su job no lo dejó"
-        )
-        for capa in capas
-    ]
+    omitidas = CAPAS_ALMACEN if nivel == NIVEL_RAPIDO and sin_pipeline else ()
+    consolidados = []
+    for capa in capas:
+        if capa in resultados:
+            consolidados.append(resultados[capa])
+        elif capa in omitidas:
+            consolidados.append(ResultadoCapa(capa, ESTADO_NO_APLICA, MOTIVO_SIN_PIPELINE))
+        else:
+            consolidados.append(
+                ResultadoCapa(
+                    capa, ESTADO_FALLA, "Sin resultado: la capa no corrió o su job no lo dejó"
+                )
+            )
+    return consolidados
 
 
 def es_go(resultados: Sequence[ResultadoCapa]) -> bool:
@@ -1322,13 +1367,16 @@ def describir_version() -> str:
     return f"commit {commit or 'desconocido'}, {estado_arbol}"
 
 
-def armar_reporte(resultados: Sequence[ResultadoCapa], modo: str, version: str) -> str:
+def armar_reporte(
+    resultados: Sequence[ResultadoCapa], modo: str, version: str, nivel: str = NIVEL_COMPLETO
+) -> str:
     """Arma el reporte del gate en Markdown.
 
     Args:
         resultados: resultados consolidados.
         modo: local o ci.
         version: commit evaluado, de ``describir_version``.
+        nivel: rapido o completo.
 
     Returns:
         El reporte.
@@ -1338,7 +1386,7 @@ def armar_reporte(resultados: Sequence[ResultadoCapa], modo: str, version: str) 
     lineas = [
         f"# Gate QA: {veredicto}",
         "",
-        f"Modo {modo}, {version}, {momento} UTC.",
+        f"Modo {modo}, nivel {nivel}, {version}, {momento} UTC.",
         "",
         "| Capa | Estado | Detalle | Segundos |",
         "|---|---|---|---:|",
@@ -1367,6 +1415,10 @@ def leer_argumentos(argumentos: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capa", action="append", choices=CAPAS, help="capa a correr; repetible")
     parser.add_argument("--modo", choices=(MODO_LOCAL, MODO_CI), default=MODO_LOCAL)
+    parser.add_argument("--nivel", choices=(NIVEL_RAPIDO, NIVEL_COMPLETO), default=NIVEL_COMPLETO)
+    parser.add_argument(
+        "--sin-pipeline", action="store_true", help="el cambio no toca el pipeline"
+    )
     parser.add_argument("--carpeta", type=Path, help="carpeta donde dejar resultado-<capa>.json")
     parser.add_argument("--consolidar", type=Path, help="carpeta con los resultados del CI")
     parser.add_argument("--resumen", type=Path, help="archivo al que se agrega el reporte")
@@ -1401,15 +1453,20 @@ def main(argumentos: list[str] | None = None) -> int:
     opciones = leer_argumentos(argumentos)
     cargar_entorno()
     if opciones.consolidar is not None:
-        resultados = consolidar(leer_resultados(opciones.consolidar))
-        publicar_reporte(armar_reporte(resultados, MODO_CI, describir_version()), opciones.resumen)
+        resultados = consolidar(
+            leer_resultados(opciones.consolidar),
+            nivel=opciones.nivel,
+            sin_pipeline=opciones.sin_pipeline,
+        )
+        reporte = armar_reporte(resultados, MODO_CI, describir_version(), opciones.nivel)
+        publicar_reporte(reporte, opciones.resumen)
     else:
         capas = opciones.capa or list(CAPAS)
-        resultados = [ejecutar_capa(capa, opciones.modo) for capa in capas]
+        resultados = [ejecutar_capa(capa, opciones.modo, opciones.nivel) for capa in capas]
         if opciones.carpeta is not None:
             for resultado in resultados:
                 escribir_resultado(resultado, opciones.carpeta)
-        reporte = armar_reporte(resultados, opciones.modo, describir_version())
+        reporte = armar_reporte(resultados, opciones.modo, describir_version(), opciones.nivel)
         if opciones.modo == MODO_LOCAL and opciones.capa is None:
             RUTA_REPORTE_LOCAL.parent.mkdir(parents=True, exist_ok=True)
             RUTA_REPORTE_LOCAL.write_text(reporte, encoding="utf-8", newline="")

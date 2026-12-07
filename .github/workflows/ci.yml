@@ -5,7 +5,9 @@
 #             de cada corrida, enmascaradas en el log.
 # Salidas   : un resultado-<capa>.json por capa (artefactos qa-<job>) y el reporte del gate en el
 #             resumen de la corrida; el job gate falla si el veredicto es NO-GO.
-# Ejecución : en cada push a main, en cada pull request y a mano (workflow_dispatch).
+# Ejecución : en cada push a main, en cada pull request y a mano (workflow_dispatch). Un pull
+#             request corre el nivel rapido; con la etiqueta pase-a-prod, el completo, que es el
+#             que habilita el merge (ADR 0017).
 
 name: CI
 
@@ -13,6 +15,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # labeled y unlabeled: poner o quitar pase-a-prod vuelve a correr con el nivel que toca.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +28,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  nivel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      nivel: ${{ steps.calculo.outputs.nivel }}
+      toca_pipeline: ${{ steps.calculo.outputs.toca_pipeline }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Nivel de la corrida
+        id: calculo
+        env:
+          EVENTO: ${{ github.event_name }}
+          PASE_A_PROD: ${{ contains(github.event.pull_request.labels.*.name, 'pase-a-prod') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CABEZA: ${{ github.event.pull_request.head.sha }}
+          RUTAS_PIPELINE: >-
+            ^(dw|ingesta|api_itsm|herramientas|pruebas|\.github)/|^(docker-compose\.yml|pyproject\.toml|\.dockerignore)$
+        run: |
+          nivel=completo
+          toca_pipeline=true
+          if [ "$EVENTO" = "pull_request" ]; then
+            if [ "$PASE_A_PROD" != "true" ]; then nivel=rapido; fi
+            # --no-renames: mover un archivo fuera del pipeline también cuenta como tocarlo.
+            git -c core.quotepath=off diff --name-only --no-renames "$BASE...$CABEZA" \
+              > "$RUNNER_TEMP/cambios.txt"
+            # Las pruebas unitarias no usan el almacén; el resto de pruebas/ sí lo alimenta.
+            grep -v '^pruebas/unitarias/' "$RUNNER_TEMP/cambios.txt" > "$RUNNER_TEMP/resto.txt" || true
+            if ! grep -qE "$RUTAS_PIPELINE" "$RUNNER_TEMP/resto.txt"; then toca_pipeline=false; fi
+          fi
+          echo "Nivel $nivel, toca el pipeline: $toca_pipeline"
+          echo "nivel=$nivel" >> "$GITHUB_OUTPUT"
+          echo "toca_pipeline=$toca_pipeline" >> "$GITHUB_OUTPUT"
+
   estilo:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -63,6 +103,8 @@ jobs:
           retention-days: 7
 
   integracion:
+    needs: nivel
+    if: needs.nivel.outputs.nivel == 'completo' || needs.nivel.outputs.toca_pipeline == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -75,11 +117,14 @@ jobs:
       API_ITSM_URL: http://localhost:8000
       # La simulación mueve el reloj de la API: necesita el modo administración.
       API_ITSM_ADMIN: "1"
+      NIVEL: ${{ needs.nivel.outputs.nivel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
+        with:
+          driver: "true"
 
       # Credenciales nuevas en cada corrida: no hay secreto guardado que pueda filtrarse.
       - name: Credenciales de la corrida
@@ -105,7 +150,7 @@ jobs:
 
       - name: Capas integracion, reglas_frena y cifra_control
         run: >-
-          python -m herramientas.gate_qa --modo ci
+          python -m herramientas.gate_qa --modo ci --nivel "$NIVEL"
           --capa integracion --capa reglas_frena --capa cifra_control
           --carpeta "$RUNNER_TEMP/qa"
 
@@ -156,11 +201,15 @@ jobs:
           retention-days: 7
 
   gate:
-    needs: [estilo, unitarias, integracion, secretos]
+    needs: [nivel, estilo, unitarias, integracion, secretos]
     # Corre aunque un job falle: una capa sin resultado también es NO-GO, y el resumen lo muestra.
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      # Si el job nivel no dejó salida, el veredicto es el estricto: completo y con pipeline.
+      NIVEL: ${{ needs.nivel.outputs.nivel || 'completo' }}
+      TOCA_PIPELINE: ${{ needs.nivel.outputs.toca_pipeline }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -178,4 +227,7 @@ jobs:
           --carpeta "$RUNNER_TEMP/qa/qa-gate"
       - name: Veredicto
         if: always()
-        run: python -m herramientas.gate_qa --consolidar "$RUNNER_TEMP/qa" --resumen "$GITHUB_STEP_SUMMARY"
+        run: |
+          argumentos=(--consolidar "$RUNNER_TEMP/qa" --nivel "$NIVEL" --resumen "$GITHUB_STEP_SUMMARY")
+          if [ "$TOCA_PIPELINE" = "false" ]; then argumentos+=(--sin-pipeline); fi
+          python -m herramientas.gate_qa "${argumentos[@]}"
