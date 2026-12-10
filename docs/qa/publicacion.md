@@ -50,3 +50,14 @@ El CI de este registro falló por una transitiva publicada ese día: `openteleme
 la firma de `get_logger` y la telemetría de `fastapi` 0.163.1 dejó de responder. Se fijó la 1.45.2 en
 el grupo `ejecucion`. Ese cambio se escaneó aparte con la lista negra (0 coincidencias) y con `gitleaks`
 (sin fugas). El cambio de visibilidad espera al CI en verde sobre ese commit.
+
+## Corrida del 2026-12-10 (capturas con el formato del ADR 0018)
+
+Las tres imágenes de `docs/img/` se recapturaron del enlace público, sin sesión, tras republicar el reporte
+de `1e050e5`. Resumen y Flujo en claro, Calidad en oscuro, recortadas al lienzo y a 1600 x 900.
+
+| # | Revisión | Alcance | Resultado |
+|---|---|---|---|
+| 1 | Lista negra (26 términos, sin distinguir mayúsculas) | 467 archivos del árbol | 0 coincidencias |
+| 2 | `gitleaks git` 8.30.1 | Historia completa, 60 commits | `no leaks found` |
+| 3 | Revisión visual de capturas | Las tres imágenes nuevas | Sin barra del navegador, rutas, correos, servidores, cuentas ni pestañas |
