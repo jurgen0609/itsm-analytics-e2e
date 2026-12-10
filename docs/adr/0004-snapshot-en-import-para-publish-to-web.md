@@ -86,3 +86,8 @@ Validado el 2026-12-04 con Chrome sin sesión (perfil temporal), en español y e
   tráfico, se revisa primero esa medida.
 - Disparador de revisión: si la cuenta de prueba pasa a licencia Pro, el informe se mueve a un área
   de trabajo propia del portafolio, separada de las pruebas, y se genera un código nuevo.
+
+## Seguimiento (2026-12-10)
+
+La fila «Navegador en inglés» describe la publicación del 2026-12-04. Desde el ADR 0018 las cifras salen como
+`1,237.6` y los meses en español de Perú, también sin depender del navegador.

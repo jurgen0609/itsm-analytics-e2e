@@ -39,15 +39,15 @@ actualizable, y prueba cada cifra publicada contra cifras de control acordadas a
 
 ## Qué muestra el dato
 
-Según el reporte publicado, de marzo a mayo de 2016, cuando se abrió el 98,1 % de los incidentes:
+Según el reporte publicado, de marzo a mayo de 2016, cuando se abrió el 98.1 % de los incidentes:
 
-- **El 66,2 % de los incidentes resueltos cumplió el SLA.** Cayó a 5,5 % en la semana del 7 al 13 de marzo,
-  durante una ola de tickets, y volvió a cerca de 80 % a medida que el backlog bajó desde su pico de 1.901
+- **El 66.2 % de los incidentes resueltos cumplió el SLA.** Cayó a 5.5 % en la semana del 7 al 13 de marzo,
+  durante una ola de tickets, y volvió a cerca de 80 % a medida que el backlog bajó desde su pico de 1,901
   incidentes abiertos el 16 de marzo.
-- **La mediana de resolución es 6,7 horas, pero el promedio es 92,7 horas:** una cola larga de incidentes
+- **La mediana de resolución es 6.7 horas, pero el promedio es 92.7 horas:** una cola larga de incidentes
   arrastra el promedio, por eso el reporte muestra primero la mediana y el percentil 90.
-- **El 62,2 % del tiempo hasta la resolución no es trabajo:** 26,5 % en cola y 35,7 % en espera.
-- **Un solo grupo recibe el 24,9 % de todas las transferencias** (16.817 traspasos entre grupos), el lugar más
+- **El 62.2 % del tiempo hasta la resolución no es trabajo:** 26.5 % en cola y 35.7 % en espera.
+- **Un solo grupo recibe el 24.9 % de todas las transferencias** (16,817 traspasos entre grupos), el lugar más
   claro para buscar problemas de asignación.
 
 ## Cómo está construido
@@ -69,7 +69,7 @@ flowchart LR
   filas. Cada batch queda auditado (batch, paso, ventana y filas).
 - **La data quality es declarativa y bloqueante.** 16 reglas viven en una tabla de configuración con su
   severidad: una regla que frena retiene el batch y el reporte se queda con el último bueno; un aviso publica y
-  se muestra en la página Calidad de datos. Los eventos malos pasan a quarantine con su motivo (10 de 141.712).
+  se muestra en la página Calidad de datos. Los eventos malos pasan a quarantine con su motivo (10 de 141,712).
 - **Las cifras de control cuadran, o no se publica nada.** Cada batch cuadra el conteo de filas entre capas; con
   el log completo cargado, las 9 cifras de control acordadas antes de construir (eventos, incidentes, SLA
   cumplido, mediana y promedio de horas, reaperturas y reasignaciones) deben coincidir a dos decimales.
@@ -123,7 +123,7 @@ En Linux o macOS usa `python3.13` y `.venv/bin/python`. Cada paso, las pruebas y
 ## Fuente de datos y licencia
 
 Este proyecto usa el *Incident management process enriched event log* del UCI Machine Learning Repository: un
-log de auditoría anonimizado de una instancia de ServiceNow, con 141.712 eventos de 24.918 incidentes.
+log de auditoría anonimizado de una instancia de ServiceNow, con 141,712 eventos de 24,918 incidentes.
 
 - Cita: Amaral, C., Fantinato, M., & Peres, S. (2018). *Incident management process enriched event log*
   [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C57S4H

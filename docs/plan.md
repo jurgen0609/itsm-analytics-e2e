@@ -390,6 +390,9 @@ en visuales; la validación del reporte se suma al gate en T7.
 - Checklist de publicación segura con evidencia en `docs/qa/publicacion.md`: lista negra en 0 sobre
   el árbol y toda la historia, `gitleaks` sin hallazgos en la historia.
 
+**Seguimiento (2026-12-10).** Las cifras del reporte pasan a `1,237.6` y los meses a español de Perú, en lugar de
+`es-ES` (ADR 0018). Las menciones de `es-ES` en este tramo describen el reporte de su fecha.
+
 ## 4. ADR previstos
 
 En `docs/adr/`, con contexto, decisión, alternativas y consecuencias. Cada uno se escribe en el
