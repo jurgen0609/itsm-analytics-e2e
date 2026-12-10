@@ -108,7 +108,7 @@ table BaldeSla
 				                    , DAY( [Inicio] ) & "/" & MONTH( [Inicio] ) & " al "
 				                )
 				                & DAY( [Fin] ) & "/" & MONTH( [Fin] ) & "/" & YEAR( [Fin] )
-				            , FORMAT( [Inicio], "MMMM", "es-ES" ) & " de " & YEAR( [Inicio] )
+				            , SUBSTITUTE( LOWER( FORMAT( [Inicio], "MMMM", "es-PE" ) ), "septiembre", "setiembre" ) & " de " & YEAR( [Inicio] )
 				        )
 				    )
 				

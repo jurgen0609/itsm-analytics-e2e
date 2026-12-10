@@ -104,8 +104,8 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
 
-	/// Propósito : locale de los textos: punto de miles y coma decimal, como el prototipo.
-	measure 'PA Locale' = "es-ES"
+	/// Propósito : locale de los números de los textos: coma de miles y punto decimal (ADR 0018).
+	measure 'PA Locale' = "en-US"
 		isHidden
 		displayFolder: Parámetros
 		lineageTag: f8b80b24-e696-508b-816f-b10f812ed987
@@ -2022,7 +2022,7 @@ table Medidas
 			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
 			
 			VAR _Rotulo =
-			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" ) & " vs " & SUBSTITUTE( LOWER( FORMAT( _MesAnterior, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Variacion =
 			    IF(
@@ -2197,7 +2197,7 @@ table Medidas
 			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
 			
 			VAR _Rotulo =
-			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" ) & " vs " & SUBSTITUTE( LOWER( FORMAT( _MesAnterior, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Variacion =
 			    IF(
@@ -2384,7 +2384,7 @@ table Medidas
 			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
 			
 			VAR _Rotulo =
-			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" ) & " vs " & SUBSTITUTE( LOWER( FORMAT( _MesAnterior, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Variacion =
 			    IF(
@@ -2559,7 +2559,7 @@ table Medidas
 			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
 			
 			VAR _Rotulo =
-			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" ) & " vs " & SUBSTITUTE( LOWER( FORMAT( _MesAnterior, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Variacion =
 			    IF(
@@ -2734,7 +2734,7 @@ table Medidas
 			    IF( _Sube, "M12 19V5M5.5 11.5L12 5l6.5 6.5", "M12 5v14M5.5 12.5L12 19l6.5-6.5" )
 			
 			VAR _Rotulo =
-			    FORMAT( _UltimoMes, "MMMM", _Locale ) & " vs " & FORMAT( _MesAnterior, "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" ) & " vs " & SUBSTITUTE( LOWER( FORMAT( _MesAnterior, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Variacion =
 			    IF(
@@ -3196,11 +3196,11 @@ table Medidas
 			VAR _Lead =
 			    _Resalte & FORMAT( [% En Sla] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & "</b>"
 			        & " de los incidentes resueltos cumplió el SLA; "
-			        & FORMAT( _UltimoMes, "MMMM", _Locale )
+			        & SUBSTITUTE( LOWER( FORMAT( _UltimoMes, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			        & " cerró en "
 			        & _Resalte & FORMAT( _UltimoPorcentaje * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & "</b>"
 			        & ", " & FORMAT( _Variacion, _FormatoVariacion, _Locale )
-			        & " puntos sobre " & FORMAT( EDATE( _UltimoMes, -1 ), "MMMM", _Locale )
+			        & " puntos sobre " & SUBSTITUTE( LOWER( FORMAT( EDATE( _UltimoMes, -1 ), "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Html =
 			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
@@ -3352,10 +3352,10 @@ table Medidas
 			    [CO Sobre Principal]
 			
 			VAR _MesUltimo =
-			    FORMAT( [PA Ultimo Mes D4], "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( [PA Ultimo Mes D4], "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _MesAnterior =
-			    FORMAT( EDATE( [PA Ultimo Mes D4], -1 ), "MMMM", _Locale )
+			    SUBSTITUTE( LOWER( FORMAT( EDATE( [PA Ultimo Mes D4], -1 ), "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Entradas =
 			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
@@ -3733,7 +3733,7 @@ table Medidas
 			    SELECTEDVALUE( BaldeSla[Inicio] )
 			
 			VAR _Nombre =
-			    FORMAT( _Inicio, "MMMM", [PA Locale] )
+			    SUBSTITUTE( LOWER( FORMAT( _Inicio, "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
 			
 			VAR _Texto =
 			    IF(
@@ -6612,6 +6612,12 @@ table Medidas
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 721ab866-ffc8-5520-a232-d3a923354fd2
+
+	/// Propósito : locale de los nombres de mes: español de Perú (ADR 0018).
+	measure 'PA Locale Fecha' = "es-PE"
+		isHidden
+		displayFolder: Parámetros
+		lineageTag: cbafcfab-6176-56ec-9964-1b0804bbcb73
 
 	/// Propósito : color de la caja de filtro según el modo, de tokens.json: fondo de la
 	///             lista desplegable de los segmentadores, igual al relleno del chip.
