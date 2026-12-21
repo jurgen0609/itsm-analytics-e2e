@@ -93,6 +93,25 @@ def leer_contenido(texto: str) -> dict:
     return contenido
 
 
+def leer_fecha(texto: str) -> datetime:
+    """Convierte una fecha ISO 8601 de un cursor.
+
+    Args:
+        texto: fecha tal como viaja en el cursor.
+
+    Returns:
+        La fecha, sin zona horaria.
+
+    Raises:
+        ValueError: si el texto no es una fecha o trae zona horaria.
+    """
+    fecha = datetime.fromisoformat(texto)
+    # La fuente no tiene zona horaria: Python no compara fechas con zona y sin zona.
+    if fecha.tzinfo is not None:
+        raise ValueError(f"Fecha inválida en el cursor: {texto}")
+    return fecha
+
+
 def decodificar_cursor(texto: str) -> Cursor:
     """Reconstruye un cursor desde su texto opaco.
 
@@ -111,13 +130,13 @@ def decodificar_cursor(texto: str) -> Cursor:
         desde = contenido["desde"]
         cursor = Cursor(
             clave=(
-                datetime.fromisoformat(actualizado),
+                leer_fecha(actualizado),
                 str(numero),
                 int(modificacion),
                 int(posicion),
             ),
-            reloj=datetime.fromisoformat(contenido["reloj"]),
-            actualizado_desde=datetime.fromisoformat(desde) if desde is not None else None,
+            reloj=leer_fecha(contenido["reloj"]),
+            actualizado_desde=leer_fecha(desde) if desde is not None else None,
             numeros=tuple(str(numero_incidente) for numero_incidente in contenido["numeros"]),
             pagina=int(contenido["pagina"]),
         )

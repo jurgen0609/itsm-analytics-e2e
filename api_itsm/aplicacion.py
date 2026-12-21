@@ -194,7 +194,11 @@ def crear_filtro_visibilidad(
     """
     if retraso is None:
         return lambda _indice: True
-    limite_retrasado = reloj - timedelta(hours=retraso.horas)
+    # Antes del año 1 no hay fechas: el límite se queda en el mínimo del calendario.
+    try:
+        limite_retrasado = reloj - timedelta(hours=retraso.horas)
+    except OverflowError:
+        limite_retrasado = datetime.min
 
     def es_visible(indice: int) -> bool:
         actualizado, numero, _, _ = fuente.claves[indice]

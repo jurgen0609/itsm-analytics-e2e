@@ -78,6 +78,27 @@ def test_pagina_infinita_lanza_error():
         decodificar_cursor(texto)
 
 
+@pytest.mark.parametrize(
+    "cambio",
+    [
+        {"reloj": "2016-03-01T09:30:00+00:00"},
+        {"clave": ["2016-03-01T08:00:00Z", "INC1", 0, 0]},
+        {"desde": "2016-03-01T07:00:00-05:00"},
+    ],
+)
+def test_fecha_con_zona_horaria_lanza_error(cambio):
+    contenido = {
+        "v": 1,
+        "clave": ["2016-03-01T08:00:00", "INC1", 0, 0],
+        "reloj": "2016-03-01T09:30:00",
+        "desde": None,
+        "numeros": [],
+        "pagina": 2,
+    }
+    with pytest.raises(CursorInvalidoError):
+        decodificar_cursor(codificar_json(contenido | cambio))
+
+
 def test_json_demasiado_anidado_lanza_error():
     texto = base64.urlsafe_b64encode(b"[" * 100_000).decode().rstrip("=")
     with pytest.raises(CursorInvalidoError):
