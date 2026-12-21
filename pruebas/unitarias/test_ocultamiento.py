@@ -71,3 +71,10 @@ def test_es_idempotente():
 def test_fecha_de_actualizacion_invalida_lanza_error(actualizado):
     with pytest.raises(ValueError):
         ocultar_futuro(evento(actualizado))
+
+
+def test_evento_sin_fecha_de_actualizacion_lanza_error():
+    sin_fecha = evento("1/3/2016 08:00")
+    del sin_fecha["sys_updated_at"]
+    with pytest.raises(ValueError, match="sin sys_updated_at"):
+        ocultar_futuro(sin_fecha)

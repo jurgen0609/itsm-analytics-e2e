@@ -8,11 +8,14 @@ Salidas   : un texto base64url que el cliente devuelve tal cual para pedir la p�
 import base64
 import binascii
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime
 
 VERSION_CURSOR = 1
 PRIMERA_PAGINA = 1
+# Alfabeto base64url sin relleno, que es lo que escribe codificar_cursor.
+TEXTO_BASE64URL = re.compile(r"[A-Za-z0-9_-]+")
 
 # Orden total de un evento: fecha de actualización, incidente, modificación y posición en el CSV.
 type Clave = tuple[datetime, str, int, int]
@@ -76,10 +79,14 @@ def leer_contenido(texto: str) -> dict:
     Raises:
         CursorInvalidoError: si el texto no es base64url de un objeto JSON de esta versión.
     """
+    # urlsafe_b64decode descarta caracteres ajenos y acepta «+» y «/»: el alfabeto se valida antes.
+    if not TEXTO_BASE64URL.fullmatch(texto):
+        raise CursorInvalidoError("Cursor inválido")
     relleno = "=" * (-len(texto) % 4)
     try:
         contenido = json.loads(base64.urlsafe_b64decode(texto + relleno))
-    except (binascii.Error, UnicodeDecodeError, ValueError) as error:
+    # RecursionError: el decodificador de JSON no admite un anidado sin límite.
+    except (binascii.Error, UnicodeDecodeError, ValueError, RecursionError) as error:
         raise CursorInvalidoError("Cursor inválido") from error
     if not isinstance(contenido, dict) or contenido.get("v") != VERSION_CURSOR:
         raise CursorInvalidoError("Cursor inválido")
@@ -114,7 +121,8 @@ def decodificar_cursor(texto: str) -> Cursor:
             numeros=tuple(str(numero_incidente) for numero_incidente in contenido["numeros"]),
             pagina=int(contenido["pagina"]),
         )
-    except (KeyError, TypeError, ValueError) as error:
+    # OverflowError: el JSON admite Infinity y int() no lo convierte.
+    except (KeyError, TypeError, ValueError, OverflowError) as error:
         raise CursorInvalidoError("Cursor inválido") from error
     if cursor.pagina <= PRIMERA_PAGINA:
         raise CursorInvalidoError("Cursor inválido")

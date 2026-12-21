@@ -61,3 +61,40 @@ def test_es_seguro_para_url():
 def test_cursor_alterado_lanza_error(texto):
     with pytest.raises(CursorInvalidoError):
         decodificar_cursor(texto)
+
+
+def test_pagina_infinita_lanza_error():
+    texto = codificar_json(
+        {
+            "v": 1,
+            "clave": ["2016-03-01T08:00:00", "INC1", 0, 0],
+            "reloj": "2016-03-01T09:30:00",
+            "desde": None,
+            "numeros": [],
+            "pagina": float("inf"),
+        }
+    )
+    with pytest.raises(CursorInvalidoError):
+        decodificar_cursor(texto)
+
+
+def test_json_demasiado_anidado_lanza_error():
+    texto = base64.urlsafe_b64encode(b"[" * 100_000).decode().rstrip("=")
+    with pytest.raises(CursorInvalidoError):
+        decodificar_cursor(texto)
+
+
+# De a cuatro caracteres: el relleno no cambia y el decodificador de la librería los tolera.
+@pytest.mark.parametrize("sobrante", ["!!!!", "....", "    ", "\n\n\n\n", "===="])
+def test_caracter_ajeno_a_base64url_lanza_error(sobrante):
+    with pytest.raises(CursorInvalidoError):
+        decodificar_cursor(codificar_cursor(CURSOR) + sobrante)
+
+
+def test_alfabeto_base64_estandar_lanza_error():
+    # Los signos de interrogación y las virgulillas producen «-» y «_» al codificar.
+    texto = codificar_cursor(Cursor(CURSOR.clave, CURSOR.reloj, None, ("???~~~",), 2))
+    estandar = texto.replace("-", "+").replace("_", "/")
+    assert estandar != texto
+    with pytest.raises(CursorInvalidoError):
+        decodificar_cursor(estandar)

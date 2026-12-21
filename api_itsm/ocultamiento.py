@@ -56,7 +56,7 @@ def leer_actualizado(evento: dict[str, str]) -> datetime:
     Raises:
         ValueError: si la fecha falta o no cumple el formato.
     """
-    actualizado = parsear_fecha(evento["sys_updated_at"])
+    actualizado = parsear_fecha(evento.get("sys_updated_at", ""))
     if actualizado is None:
         raise ValueError(f"Evento inválido en {evento['number']}: sin sys_updated_at")
     return actualizado
