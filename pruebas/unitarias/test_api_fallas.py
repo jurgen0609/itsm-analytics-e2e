@@ -93,6 +93,17 @@ def test_retraso_de_visibilidad_oculta_eventos_recientes_del_subconjunto(crear_c
     ]
 
 
+@pytest.mark.parametrize(
+    ("reloj", "horas"),
+    [("0001-01-01T00:00:00", 2), ("2016-06-02T00:00:00", 1e12)],
+)
+def test_retraso_que_pasa_el_inicio_del_calendario_no_falla(crear_cliente, reloj, horas):
+    cliente = crear_cliente()
+    configurar(cliente, {"retraso_visibilidad": {"porcentaje": 100, "horas": horas}})
+    cliente.put("/admin/reloj", json={"reloj": reloj})
+    assert recorrer(cliente) == []
+
+
 def test_retraso_de_visibilidad_con_el_reloj_al_final_no_pierde_eventos(crear_cliente):
     cliente = crear_cliente()
     configurar(cliente, {"retraso_visibilidad": {"porcentaje": 50, "horas": 2}})

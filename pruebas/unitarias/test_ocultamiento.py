@@ -71,3 +71,20 @@ def test_es_idempotente():
 def test_fecha_de_actualizacion_invalida_lanza_error(actualizado):
     with pytest.raises(ValueError):
         ocultar_futuro(evento(actualizado))
+
+
+def test_evento_sin_fecha_de_actualizacion_lanza_error():
+    sin_fecha = evento("1/3/2016 08:00")
+    del sin_fecha["sys_updated_at"]
+    with pytest.raises(ValueError, match="sin sys_updated_at"):
+        ocultar_futuro(sin_fecha)
+
+
+@pytest.mark.parametrize(
+    "ausentes", [("number", "sys_updated_at"), ("resolved_at",), ("closed_at",)]
+)
+def test_evento_sin_una_columna_obligatoria_lanza_error(ausentes):
+    completo = evento("1/3/2016 08:00")
+    incompleto = {columna: valor for columna, valor in completo.items() if columna not in ausentes}
+    with pytest.raises(ValueError, match="Evento inválido"):
+        ocultar_futuro(incompleto)

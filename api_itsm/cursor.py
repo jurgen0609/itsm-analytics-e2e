@@ -8,11 +8,14 @@ Salidas   : un texto base64url que el cliente devuelve tal cual para pedir la p�
 import base64
 import binascii
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime
 
 VERSION_CURSOR = 1
 PRIMERA_PAGINA = 1
+# Alfabeto base64url sin relleno, que es lo que escribe codificar_cursor.
+TEXTO_BASE64URL = re.compile(r"[A-Za-z0-9_-]+")
 
 # Orden total de un evento: fecha de actualización, incidente, modificación y posición en el CSV.
 type Clave = tuple[datetime, str, int, int]
@@ -76,14 +79,37 @@ def leer_contenido(texto: str) -> dict:
     Raises:
         CursorInvalidoError: si el texto no es base64url de un objeto JSON de esta versión.
     """
+    # urlsafe_b64decode descarta caracteres ajenos y acepta «+» y «/»: el alfabeto se valida antes.
+    if not TEXTO_BASE64URL.fullmatch(texto):
+        raise CursorInvalidoError("Cursor inválido")
     relleno = "=" * (-len(texto) % 4)
     try:
         contenido = json.loads(base64.urlsafe_b64decode(texto + relleno))
-    except (binascii.Error, UnicodeDecodeError, ValueError) as error:
+    # RecursionError: el decodificador de JSON no admite un anidado sin límite.
+    except (binascii.Error, UnicodeDecodeError, ValueError, RecursionError) as error:
         raise CursorInvalidoError("Cursor inválido") from error
     if not isinstance(contenido, dict) or contenido.get("v") != VERSION_CURSOR:
         raise CursorInvalidoError("Cursor inválido")
     return contenido
+
+
+def leer_fecha(texto: str) -> datetime:
+    """Convierte una fecha ISO 8601 de un cursor.
+
+    Args:
+        texto: fecha tal como viaja en el cursor.
+
+    Returns:
+        La fecha, sin zona horaria.
+
+    Raises:
+        ValueError: si el texto no es una fecha o trae zona horaria.
+    """
+    fecha = datetime.fromisoformat(texto)
+    # La fuente no tiene zona horaria: Python no compara fechas con zona y sin zona.
+    if fecha.tzinfo is not None:
+        raise ValueError(f"Fecha inválida en el cursor: {texto}")
+    return fecha
 
 
 def decodificar_cursor(texto: str) -> Cursor:
@@ -104,17 +130,18 @@ def decodificar_cursor(texto: str) -> Cursor:
         desde = contenido["desde"]
         cursor = Cursor(
             clave=(
-                datetime.fromisoformat(actualizado),
+                leer_fecha(actualizado),
                 str(numero),
                 int(modificacion),
                 int(posicion),
             ),
-            reloj=datetime.fromisoformat(contenido["reloj"]),
-            actualizado_desde=datetime.fromisoformat(desde) if desde is not None else None,
+            reloj=leer_fecha(contenido["reloj"]),
+            actualizado_desde=leer_fecha(desde) if desde is not None else None,
             numeros=tuple(str(numero_incidente) for numero_incidente in contenido["numeros"]),
             pagina=int(contenido["pagina"]),
         )
-    except (KeyError, TypeError, ValueError) as error:
+    # OverflowError: el JSON admite Infinity y int() no lo convierte.
+    except (KeyError, TypeError, ValueError, OverflowError) as error:
         raise CursorInvalidoError("Cursor inválido") from error
     if cursor.pagina <= PRIMERA_PAGINA:
         raise CursorInvalidoError("Cursor inválido")

@@ -56,9 +56,9 @@ def leer_actualizado(evento: dict[str, str]) -> datetime:
     Raises:
         ValueError: si la fecha falta o no cumple el formato.
     """
-    actualizado = parsear_fecha(evento["sys_updated_at"])
+    actualizado = parsear_fecha(evento.get("sys_updated_at", ""))
     if actualizado is None:
-        raise ValueError(f"Evento inválido en {evento['number']}: sin sys_updated_at")
+        raise ValueError(f"Evento inválido en {evento.get('number', '?')}: sin sys_updated_at")
     return actualizado
 
 
@@ -72,9 +72,14 @@ def ocultar_futuro(evento: dict[str, str]) -> dict[str, str]:
         Una copia del evento con los campos futuros en ``?``.
 
     Raises:
-        ValueError: si ``sys_updated_at`` falta o alguna fecha no cumple el formato.
+        ValueError: si falta ``sys_updated_at``, ``resolved_at`` o ``closed_at``, o alguna fecha
+            no cumple el formato.
     """
     actualizado = leer_actualizado(evento)
+    for columna in ("resolved_at", "closed_at"):
+        if columna not in evento:
+            numero = evento.get("number", "?")
+            raise ValueError(f"Evento inválido en {numero}: sin la columna {columna}")
     resolucion = parsear_fecha(evento["resolved_at"])
     cierre = parsear_fecha(evento["closed_at"])
     servido = dict(evento)
