@@ -1,8 +1,0 @@
-/* chrome.css: generado por el plugin layout-toolkit. No editar a mano: sale del tema del proyecto. */
-body        { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; }
-.lienzo     { position: relative; width: 1920px; height: 1080px; }
-.fondo      { position: absolute; left: 0; top: 0; }
-.hueco, .titular, .btn-ayuda, .btn-restablecer { position: absolute; box-sizing: border-box; overflow: hidden; }
-.titular    { font-size: 18px; font-weight: 600; color: #1A1F2B; line-height: 1.2; }
-.btn-ayuda { display: flex; align-items: center; justify-content: center; gap: 8px; background: #F4F6FB; border-radius: 12px; font-size: 14px; color: #1A1F2B; }
-.btn-restablecer { display: flex; align-items: center; justify-content: center; gap: 8px; background: #F4F6FB; border-radius: 12px; font-size: 14px; color: #1A1F2B; }

@@ -1,9 +1,12 @@
 # Rediseño del reporte: lenguaje visual y storytelling
 
+Historia: lo reemplaza el [rediseño del 2026-12-23](wireframe.md#rediseño-del-2026-12-23). Los archivos que
+nombra son los del commit `e9557a3`.
+
 Estado: **aprobado** (2026-12-01). Reemplaza el lenguaje visual del primer prototipo
-([prototipo.html](prototipo.html)), que quedó correcto en cifras pero genérico en diseño. Se
+(`prototipo.html`), que quedó correcto en cifras pero genérico en diseño. Se
 mantienen el [wireframe](wireframe.md) (qué pregunta responde cada página y qué KPI va en cada una),
-los [tokens](tokens.json), el contraste medido y las cifras de [prototipo/datos.json](prototipo/datos.json).
+los tokens (`tokens.json`), el contraste medido y las cifras de `prototipo/datos.json`.
 
 ## Cómo se trabaja
 

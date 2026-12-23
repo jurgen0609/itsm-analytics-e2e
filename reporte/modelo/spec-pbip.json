@@ -2,10 +2,10 @@
   "reporte": "Observatorio de servicio TI",
   "salidaDir": "reporte/pbip",
   "columnasDe": "reporte/modelo/columnas.json",
-  "layoutDe": "reporte/diseno/chrome/claro",
+  "layoutDe": "reporte/diseno/chrome/salida",
   "temaBase": {
     "nombre": "observatorio-claro",
-    "archivo": "reporte/diseno/tema-claro.json"
+    "archivo": "reporte/diseno/tema.json"
   },
   "cultura": "es-PE",
   "culturaConsulta": "es-PE",

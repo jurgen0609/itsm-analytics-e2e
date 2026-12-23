@@ -1,8 +1,8 @@
 {
   "plantilla": "ejecutivo-84",
-  "tema": "reporte/diseno/propuesta/chrome/tema.json",
+  "tema": "reporte/diseno/chrome/tema.json",
   "reporte": "Servicio de TI de Andelia",
-  "salidaDir": "reporte/diseno/propuesta/chrome/salida",
+  "salidaDir": "reporte/diseno/chrome/salida",
   "riel": {
     "nombre": "Andelia",
     "monograma": "A"

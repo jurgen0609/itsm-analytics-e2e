@@ -5,7 +5,7 @@
     "w": 1920,
     "h": 1080
   },
-  "tokens": "reporte/diseno/propuesta/tokens.json",
+  "tokens": "reporte/diseno/tokens.json",
   "fuente": "{tipo.familia}",
   "familiaSemibold": "{tipo.familiaSemibold}",
   "fuenteRespaldoCss": "system-ui, sans-serif",

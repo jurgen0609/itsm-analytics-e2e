@@ -1,6 +1,6 @@
 {
   "reporte": "Servicio de TI de Andelia",
-  "generadoDe": "reporte\\diseno\\propuesta\\chrome\\spec.json",
+  "generadoDe": "reporte\\diseno\\chrome\\spec.json",
   "paginas": [
     {
       "id": "p1",

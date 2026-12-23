@@ -10,8 +10,8 @@ Este es el diseño publicado. El que lo reemplaza está al final, en
 
 ## Lienzo y chrome comunes
 
-Lienzo de 1920x1080 con grilla de 12 px. El chrome sale del design system
-([tokens.json](tokens.json)) y es igual en las 6 páginas:
+Lienzo de 1920x1080 con grilla de 12 px. El chrome sale del design system anterior (`tokens.json` y
+`chrome/<modo>/`, en el commit `e9557a3`) y es igual en las 6 páginas:
 
 | Zona | Alto | Contenido | Estático en el SVG | Lo pinta Power BI |
 |---|---|---|---|---|
@@ -126,8 +126,8 @@ Ningún KPI queda sin página y ninguna página tiene un visual sin pregunta.
 
 ## Rediseño del 2026-12-23
 
-Estado: **aprobado** (2026-12-23), por construir. Prototipo en [propuesta/prototipo.html](propuesta/prototipo.html), con las cifras de
-marzo a mayo de 2016 en [propuesta/prototipo/datos.json](propuesta/prototipo/datos.json). Las definiciones que
+Estado: **aprobado** (2026-12-23), por construir. Prototipo en [prototipo.html](prototipo.html), con las cifras de
+marzo a mayo de 2016 en [prototipo/datos.json](prototipo/datos.json). Las definiciones que
 cambian están en la enmienda E9 de la [spec](../../docs/spec.md).
 
 Lo lee un gerente de TI en su escritorio, con mouse. La pregunta que ordena las 6 páginas es qué espera

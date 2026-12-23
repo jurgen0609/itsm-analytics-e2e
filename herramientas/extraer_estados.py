@@ -4,7 +4,7 @@ Entradas  : la base ``itsm_dw`` (``DWH_*`` del ``.env``) y las consultas
             ``prototipo_incidentes.sql``, ``prototipo_intervalos.sql``,
             ``prototipo_eventos_grupo.sql``, ``prototipo_confianza.sql`` y
             ``prototipo_cuarentena.sql`` de ``herramientas/sql/``.
-Salidas   : ``reporte/diseno/propuesta/prototipo/datos.json``; un estado por período (marzo a mayo
+Salidas   : ``reporte/diseno/prototipo/datos.json``; un estado por período (marzo a mayo
             y cada mes) y filtro (ninguno, cada prioridad y cada grupo de la lista), y lo que falta
             en los datos. Código de salida 1 si las horas de los tramos no suman las de gold o si
             el backlog por grupo no suma el del día.
@@ -44,7 +44,7 @@ from herramientas.extraer_prototipo import (
 )
 from ingesta.conexion_dw import cargar_entorno, conectar, leer_configuracion_dw
 
-RUTA_SALIDA = RAIZ / "reporte" / "diseno" / "propuesta" / "prototipo" / "datos.json"
+RUTA_SALIDA = RAIZ / "reporte" / "diseno" / "prototipo" / "datos.json"
 MESES = ("2016-03", "2016-04", "2016-05")
 # El período de la clave vacía es el que abre el reporte: los 3 meses juntos.
 PERIODOS = {"": MESES, **{mes: (mes,) for mes in MESES}}
