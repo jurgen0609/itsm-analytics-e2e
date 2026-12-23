@@ -301,8 +301,10 @@ El modelo semántico lee también dos tablas de `cfg`, que se siembran en el des
 - `cfg.cifra_control`: las 9 cifras de la [sección 8](spec.md#8-cifra-de-control) con su valor
   esperado y el reloj desde el que se exigen. Tabla `CifraControl`.
 
-Las tablas `BaldeSla`, `FechaCorte`, `Modo`, `Periodo`, `TramoAntiguedad` y `TramoHoras` del modelo
-son calculadas en DAX: segmentadores, tramos y el interruptor de modo, sin dato de la fuente.
+La tabla `Tramo` del modelo es `gold.vw_tramo_incidente`. Las tablas `BaldeSla`, `Modo`, `Periodo`,
+`TramoAntiguedad`, `TramoEspera` y `TramoHoras` son calculadas en DAX: segmentadores, tramos y el
+interruptor de modo, sin dato de la fuente. El Power Query de `Prioridad`, `Grupo` y `GrupoOrigen`
+traduce los nombres al español; gold los guarda como vienen de la fuente.
 
 ## Mapa de KPI a medida
 

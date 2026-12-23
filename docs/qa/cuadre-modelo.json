@@ -1,7 +1,7 @@
 {
-  "medido": "2026-12-10 00:16",
-  "desktop": "2.160.1233.0 (26.11)+c7736d51e1221b7978546b3998b0728e3c283091",
-  "huella": "0a078e2902cc68391bcbd9b2a0522dacd6b97214502cb245eaff372e1dcec1b1",
+  "medido": "2026-12-23 15:48",
+  "desktop": "2.161.851.0 (26.12)+a953e383b77bfa581432e44c878bbea7c77959e9",
+  "huella": "214830c56bd60a094f2611f5871db49833e9452bd31cac8d8a52f917a74fd740",
   "cifras": [
     {
       "codigo": "eventos_transicion",

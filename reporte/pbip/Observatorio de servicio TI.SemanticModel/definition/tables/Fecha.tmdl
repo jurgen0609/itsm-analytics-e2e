@@ -35,6 +35,8 @@ table Fecha
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES"]}
+
 	/// Trimestre del año, de 1 a 4.
 	column Trimestre
 		dataType: int64
@@ -77,11 +79,15 @@ table Fecha
 	/// Año y mes en formato aaaa-mm.
 	column AnioMes
 		dataType: string
+		isHidden
+		isAvailableInMdx: false
 		lineageTag: 0667ceee-ac20-42bf-8ccd-55431377c879
 		summarizeBy: none
 		sourceColumn: AnioMes
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
 
 	/// Día de la semana, de 1 (lunes) a 7 (domingo).
 	column DiaSemana
@@ -134,4 +140,6 @@ table Fecha
 				    TablaOrigen
 
 	annotation PBI_ResultType = Table
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["SNOWFLAKE_SCHEMA_ARCHITECTURE"]}
 

@@ -16,7 +16,9 @@ table TramoAntiguedad
 	/// Primer día del tramo.
 	column DiasDesde
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 9c4d2e83-1b5f-5a60-9f27-8e0d4c3b2a61
 		summarizeBy: none
 		isNameInferred

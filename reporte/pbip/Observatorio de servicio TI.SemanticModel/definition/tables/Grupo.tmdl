@@ -41,9 +41,13 @@ table Grupo
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_grupo"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_grupo"]}[Data],
+				    EnEspanol = Table.TransformColumns(
+				        TablaOrigen,
+				        {{"NombreGrupo", each Text.Replace(_, "Group ", "Grupo "), type text}}
+				    )
 				in
-				    TablaOrigen
+				    EnEspanol
 
 	annotation PBI_ResultType = Table
 

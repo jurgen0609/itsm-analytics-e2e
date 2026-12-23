@@ -327,11 +327,6 @@
       "fondo": "p3-claro.svg",
       "slicers": [
         {
-          "tabla": "FechaCorte",
-          "columna": "FechaCorte",
-          "orden": "Descending"
-        },
-        {
           "tabla": "Prioridad",
           "columna": "NombrePrioridad"
         },

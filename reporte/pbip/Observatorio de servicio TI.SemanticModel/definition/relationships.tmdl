@@ -63,3 +63,18 @@ relationship 3bd20fcb-78b7-41a9-912a-a932f71eddfb
 	fromColumn: CalidadCuarentena.IdRegla
 	toColumn: Regla.IdRegla
 
+relationship 5e629454-9014-56cd-be33-83de0aec9ce2
+	fromColumn: Tramo.NumeroIncidente
+	toColumn: Incidente.NumeroIncidente
+
+relationship 6dcb1cf5-efac-5169-a73c-f8ad50c5552b
+	fromColumn: Tramo.IdGrupoACargo
+	toColumn: GrupoOrigen.IdGrupo
+
+relationship 1dca9113-adbe-5341-9639-61cb2426d9b2
+	toCardinality: many
+	fromColumn: Fecha.AnioMes
+	toColumn: Periodo.AnioMes
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["CHECK_IF_BI-DIRECTIONAL_AND_MANY-TO-MANY_RELATIONSHIPS_ARE_VALID"]}
+

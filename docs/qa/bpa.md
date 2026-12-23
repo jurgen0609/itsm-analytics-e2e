@@ -37,6 +37,13 @@ las medidas que referencia el reporte y da NO-GO solo si una no aparece en ning�
 Además, las 13 medidas enteras visibles que tenían formato `0` pasan a `#,0`, que es la intención de
 «Whole numbers should be formatted with thousands separators».
 
+## Revisión del 2026-12-23: modelo del rediseño
+
+Las tablas `Tramo` y `TramoEspera`, el período por mes y las medidas nuevas dieron 18 hallazgos. Se corrigieron
+6: `Fecha[AnioMes]`, `Transicion[NumeroModificacion]`, `[OrdenEvento]` y `TramoAntiguedad[DiasDesde]` van ocultas,
+`Periodo[AnioMes]` lleva `isAvailableInMdx: false` e `Incidente[NumeroIncidente]` queda marcada como clave. Los
+otros 12 son excepciones y están en la tabla de abajo, que cuenta los hallazgos vigentes. La capa `bpa` queda en 0.
+
 ## Excepciones aceptadas
 
 Cada excepción vive en el TMDL como anotación `BestPracticeAnalyzer_IgnoreRules`, en el objeto que
@@ -45,14 +52,17 @@ comandos.
 
 | Regla (ID) | Hallazgos | Dónde | Motivo |
 |---|---|---|---|
-| `INTEGER_FORMATTING` | 175 | modelo | La regla no mira el tipo de dato: marca medidas de texto y horas con 2 decimales. Las enteras visibles ya usan `#,0` |
-| `PERCENTAGE_FORMATTING` | 11 | modelo | Exige `#,0.0%` sin espacio; el reporte escribe `63,4 %`, con el espacio de la norma del español |
-| `REDUCE_USAGE_OF_CALCULATED_TABLES` | 6 | `Modo`, `Periodo`, `FechaCorte`, `TramoHoras`, `TramoAntiguedad`, `BaldeSla` | Tablas chicas de parámetros y tramos, sin fuente en el almacén |
-| `ENSURE_TABLES_HAVE_RELATIONSHIPS` | 8 | las 6 de arriba, `Medidas` y `CifraControl` | Desconectadas a propósito: parámetros, ejes y la tabla que aloja las medidas |
-| `AVOID_DUPLICATE_MEASURES` | 5 | `PA Decimales Cuadre`, `PA Nivel Prioridad Alta Maximo`, `PA Grupos Visibles Flujo`, `PA Rutas Visibles Flujo`, `PA Grupos Visibles Espera` | Parámetros distintos que hoy coinciden en valor (2 y 10) |
-| `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE` | 3 | `IdRegla` en `Regla`, `CalidadRegla` y `CalidadCuarentena` | Es el código natural del catálogo `cfg.regla` (`FR01`), el mismo en el almacén |
+| `INTEGER_FORMATTING` | 171 | modelo | La regla no mira el tipo de dato: marca medidas de texto y horas con 2 decimales. Las enteras visibles ya usan `#,0` |
+| `PERCENTAGE_FORMATTING` | 13 | modelo | Exige `#,0.0%` sin espacio; el reporte escribe `63,4 %`, con el espacio de la norma del español |
+| `REDUCE_USAGE_OF_CALCULATED_TABLES` | 6 | `Modo`, `Periodo`, `TramoHoras`, `TramoAntiguedad`, `BaldeSla`, `TramoEspera` | Tablas chicas de parámetros y tramos, sin fuente en el almacén |
+| `ENSURE_TABLES_HAVE_RELATIONSHIPS` | 7 | las de arriba menos `Periodo`, `Medidas` y `CifraControl` | Desconectadas a propósito: parámetros, ejes y la tabla que aloja las medidas |
+| `AVOID_DUPLICATE_MEASURES` | 8 | `PA Decimales Cuadre`, `PA Nivel Prioridad Alta Maximo`, `PA Grupos Visibles Flujo`, `PA Rutas Visibles Flujo`, `PA Grupos Visibles Espera`, `PA Minimo Casos`, `PA Percentil Alto`, `PA Casi Todos` | Parámetros distintos que hoy coinciden en valor (2, 10 y 0.9) |
+| `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE` | 7 | `IdRegla` en `Regla`, `CalidadRegla` y `CalidadCuarentena`; `NumeroIncidente` en `Incidente` y `Tramo`; `AnioMes` en `Fecha` y `Periodo` | Son los códigos naturales (`FR01`, `INC0000131`, `2016-03`), los mismos en el almacén |
 | `UNNECESSARY_COLUMNS` | 1 | `Medidas[Columna1]` | Ancla de la tabla de medidas, que no puede quedar sin columnas |
-| `HIDE_FOREIGN_KEYS` | 1 | `Regla[IdRegla]` | Es la clave primaria del catálogo y se muestra como código de la regla; la regla la toma por clave foránea por su nombre |
+| `HIDE_FOREIGN_KEYS` | 2 | `Regla[IdRegla]`, `Incidente[NumeroIncidente]` | Son la clave primaria de su tabla y se muestran como código; la regla las toma por clave foránea por su nombre |
+| `SNOWFLAKE_SCHEMA_ARCHITECTURE` | 2 | `Fecha`, `Incidente` | `Periodo` filtra `Fecha` para elegir el período, y los tramos cuelgan del incidente, de donde heredan sus filtros |
+| `CHECK_IF_BI-DIRECTIONAL_AND_MANY-TO-MANY_RELATIONSHIPS_ARE_VALID` | 1 | relación `Fecha[AnioMes]` con `Periodo[AnioMes]` | Muchos a muchos a propósito y en un solo sentido: una opción del segmentador cubre varios meses |
+| `REMOVE_REDUNDANT_COLUMNS_IN_RELATED_TABLES` | 1 | `Fecha[Anio]` | Atributo propio del calendario; `Periodo[Anio]` es el del segmentador |
 
 ## Cómo se reproduce
 

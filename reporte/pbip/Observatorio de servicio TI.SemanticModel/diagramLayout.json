@@ -114,19 +114,6 @@
         },
         {
           "location": {
-            "x": 2447.6566407980595,
-            "y": 479.09358225758842
-          },
-          "nodeIndex": "FechaCorte",
-          "nodeLineageTag": "debcb404-a7ee-44db-8d30-49fd608b3f63",
-          "size": {
-            "height": 200,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 297.50178680799741,
             "y": 531.88211402580316
           },
@@ -288,6 +275,32 @@
           },
           "nodeIndex": "TramoHoras",
           "nodeLineageTag": "19b11f6b-c48d-5737-8084-11a3db82f571",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4335.656640798059,
+            "y": 443.09358225758842
+          },
+          "nodeIndex": "Tramo",
+          "nodeLineageTag": "de446680-8969-5429-83bb-586c7c6861bb",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4619.656640798059,
+            "y": 491.09358225758842
+          },
+          "nodeIndex": "TramoEspera",
+          "nodeLineageTag": "4072ad83-6921-5b7f-9517-b420fef31264",
           "size": {
             "height": 176,
             "width": 234

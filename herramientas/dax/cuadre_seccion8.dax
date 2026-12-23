@@ -3,10 +3,8 @@
 // Salidas   : una fila por cifra: Codigo, Obtenido y EsperadoCfg (en blanco si cfg no la trae).
 // Ejecución : la corre herramientas/cuadrar_modelo.ps1 por ADOMD contra Desktop; solo lectura.
 
+// Sin filtro de Periodo, las medidas dan todo el registro.
 EVALUATE
-VAR _PeriodoTodo =
-    [PA Periodo Todo]
-
 // Valor Cifra De Control es la medida que alimenta el cuadre de la página de Calidad; eventos_transicion no
 // tiene medida: se cuenta la tabla de hechos, y eventos_raw queda en blanco porque RAW no entra al modelo.
 VAR _CifrasDeCfg =
@@ -26,7 +24,7 @@ VAR _CifrasDeCfg =
 VAR _PorcentajeEnSla =
     ROW(
         "Codigo", "pct_en_sla"
-        , "Obtenido", CALCULATE( [% En Sla], REMOVEFILTERS(), Periodo[NombrePeriodo] = _PeriodoTodo ) * 100
+        , "Obtenido", CALCULATE( [% En Sla], REMOVEFILTERS() ) * 100
         , "EsperadoCfg", BLANK()
     )
 

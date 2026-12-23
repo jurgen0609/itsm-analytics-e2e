@@ -10,7 +10,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["Fecha", "Prioridad", "Categoria", "Grupo", "GrupoOrigen", "Ubicacion", "Canal", "Estado", "Incidente", "Transicion", "CalidadLote", "CalidadRegla", "CalidadCuarentena", "Regla", "CifraControl", "Medidas", "Servidor", "Base"]
+annotation PBI_QueryOrder = ["Fecha", "Prioridad", "Categoria", "Grupo", "GrupoOrigen", "Ubicacion", "Canal", "Estado", "Incidente", "Transicion", "Tramo", "CalidadLote", "CalidadRegla", "CalidadCuarentena", "Regla", "CifraControl", "Medidas", "Servidor", "Base"]
 
 annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PERCENTAGE_FORMATTING"]}
 
@@ -29,11 +29,12 @@ ref table CalidadRegla
 ref table CalidadCuarentena
 ref table Regla
 ref table CifraControl
-ref table FechaCorte
 ref table Periodo
 ref table Modo
 ref table Medidas
 ref table TramoHoras
 ref table TramoAntiguedad
 ref table BaldeSla
+ref table Tramo
+ref table TramoEspera
 

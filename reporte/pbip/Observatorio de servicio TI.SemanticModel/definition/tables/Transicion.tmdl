@@ -44,7 +44,9 @@ table Transicion
 	/// Número de modificación del evento en la fuente.
 	column NumeroModificacion
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 4a8f529f-897f-4922-882f-7a8f295ef744
 		summarizeBy: none
 		sourceColumn: NumeroModificacion
@@ -54,7 +56,9 @@ table Transicion
 	/// Orden del evento dentro de su incidente.
 	column OrdenEvento
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 1f9a205f-709f-40ca-93bc-743ac0b6610f
 		summarizeBy: none
 		sourceColumn: OrdenEvento

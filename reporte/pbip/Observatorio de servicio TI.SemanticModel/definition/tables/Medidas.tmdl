@@ -32,14 +32,23 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: dddddacb-ea77-513b-8876-f5409bd8d889
 
-	/// Propósito : período con que abre el reporte, igual al de los segmentadores.
-	measure 'PA Periodo Por Defecto' = "Marzo a mayo de 2016"
+	/// Propósito : opción del segmentador Mes con que abre el reporte: los 3 meses.
+	measure 'PA Periodo Por Defecto' = "Marzo a mayo"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 881e811d-1331-512f-8000-c6b1de8b370c
 
-	/// Propósito : fecha de corte con que abre Backlog, igual a la de su segmentador.
-	measure 'PA Fecha Corte Por Defecto' = DATE( 2016, 5, 31 )
+	/// Propósito : último día del período elegido, dentro de marzo a mayo.
+	measure 'PA Fecha Corte Por Defecto' =
+			// El filtro de Periodo llega a Fecha por su relación: REMOVEFILTERS( Fecha ) no lo quita.
+			VAR _Corte =
+			    CALCULATE(
+			        MAX( Fecha[Fecha] )
+			        , REMOVEFILTERS( Fecha )
+			        , Fecha[EsPeriodoRepresentativo] = TRUE()
+			    )
+			
+			RETURN _Corte
 		formatString: Short Date
 		isHidden
 		displayFolder: Diseño
@@ -66,9 +75,9 @@ table Medidas
 			VAR _FiltrosDeAtributo =
 			    [Filtros De Atributo]
 			
-			// El período y la fecha de corte cuentan siempre que tengan valor, como en el prototipo firmado.
+			// El período cuenta siempre que tenga valor, como en el prototipo firmado.
 			VAR _FiltrosDeFecha =
-			    INT( ISFILTERED( Periodo[NombrePeriodo] ) ) + INT( ISFILTERED( FechaCorte[FechaCorte] ) )
+			    INT( ISFILTERED( Periodo[NombrePeriodo] ) )
 			
 			VAR _Cantidad =
 			    _FiltrosDeAtributo + _FiltrosDeFecha
@@ -78,23 +87,17 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: b0825973-48ea-585f-b846-189a0a12a0ef
 
-	/// Propósito : color de Limpiar: principal si algún filtro se aparta del valor por defecto.
+	/// Propósito : color del botón Limpiar filtros: resalta si algún filtro difiere del valor por defecto.
 	measure 'CO Limpiar' =
 			VAR _PeriodoPorDefecto =
 			    [PA Periodo Por Defecto]
 			
-			VAR _FechaCortePorDefecto =
-			    [PA Fecha Corte Por Defecto]
-			
-			// Una página sin segmentador de período o de fecha de corte no los filtra: cuentan como el valor por defecto.
+			// Una página sin segmentador de período no lo filtra: cuenta como el valor por defecto.
 			VAR _HayPeriodoDistinto =
 			    SELECTEDVALUE( Periodo[NombrePeriodo], _PeriodoPorDefecto ) <> _PeriodoPorDefecto
 			
-			VAR _HayFechaCorteDistinta =
-			    SELECTEDVALUE( FechaCorte[FechaCorte], _FechaCortePorDefecto ) <> _FechaCortePorDefecto
-			
 			VAR _HayCambio =
-			    _HayPeriodoDistinto || _HayFechaCorteDistinta || [Filtros De Atributo] > 0
+			    _HayPeriodoDistinto || [Filtros De Atributo] > 0
 			
 			VAR _Color =
 			    IF( _HayCambio, [CO Principal], [CO Tinta Suave] )
@@ -141,6 +144,8 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : decimales con que se cuadra la cifra de control (CC01).
 	measure 'PA Decimales Cuadre' = 2
 		formatString: 0
@@ -172,12 +177,6 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: a7122f79-d539-55aa-b81c-2a99a66eeaed
 
-	/// Propósito : nombre del período con todo el registro.
-	measure 'PA Periodo Todo' = "Todo el registro"
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: 7dce5f23-9bd9-51bb-a1a7-a7d5d26119ea
-
 	/// Propósito : período elegido, el por defecto si la página no lo filtra.
 	measure 'LA Periodo' =
 			VAR _Periodo =
@@ -188,13 +187,10 @@ table Medidas
 		displayFolder: Base\Periodo
 		lineageTag: 0489104d-4e52-568d-8a56-bf8cb91aa23d
 
-	/// Propósito : verdadero si el período elegido es el representativo (D4).
+	/// Propósito : verdadero si hay un período elegido: las medidas se limitan entonces a marzo a mayo (D4).
 	measure 'PA Es Periodo Representativo' =
-			VAR _Periodo =
-			    [LA Periodo]
-			
 			VAR _EsRepresentativo =
-			    _Periodo = [PA Periodo Por Defecto]
+			    ISCROSSFILTERED( Periodo )
 			
 			RETURN _EsRepresentativo
 		isHidden
@@ -564,31 +560,34 @@ table Medidas
 		displayFolder: Base\Flujo
 		lineageTag: f1ba0ec7-d420-51e4-bf27-2d9f2b08886b
 
-	/// Propósito : traspasos entre grupos conocidos en el período, por fecha del evento (K8).
+	/// Propósito : traspasos entre grupos conocidos de los incidentes resueltos en el período (K8, E9).
 	measure Traspasos =
 			VAR _EsSoloRepresentativo =
 			    [PA Es Periodo Representativo]
 			
-			// Transicion no tiene relación con Incidente: Prioridad, Canal y Categoría llegan por el número de incidente.
+			// El incidente se elige por su fecha de resolución, como el SLA.
 			VAR _Incidentes =
 			    CALCULATETABLE(
 			        VALUES( Incidente[NumeroIncidente] )
-			        , REMOVEFILTERS( Fecha )
-			        , REMOVEFILTERS( Grupo )
-			        , REMOVEFILTERS( Estado )
-			    )
-			
-			// Un traspaso es un evento con grupo anterior y actual distintos y conocidos; va por fecha del evento.
-			VAR _Cantidad =
-			    CALCULATE(
-			        COUNTROWS( Transicion )
-			        , KEEPFILTERS( Transicion[EsTraspasoGrupo] = TRUE() )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
 			        , KEEPFILTERS(
 			            FILTER(
 			                ALL( Fecha[EsPeriodoRepresentativo] )
 			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
 			            )
 			        )
+			    )
+			
+			// El filtro Grupo es el grupo final del incidente: no limita el grupo que recibe.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Transicion )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , REMOVEFILTERS( Grupo )
+			        , REMOVEFILTERS( Estado )
+			        , KEEPFILTERS( Transicion[EsTraspasoGrupo] = TRUE() )
 			        , KEEPFILTERS( TREATAS( _Incidentes, Transicion[NumeroIncidente] ) )
 			    )
 			
@@ -637,7 +636,7 @@ table Medidas
 			VAR _Incidentes =
 			    CALCULATETABLE(
 			        VALUES( Incidente[NumeroIncidente] )
-			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
 			        , REMOVEFILTERS( Grupo )
 			        , REMOVEFILTERS( Estado )
 			    )
@@ -661,13 +660,14 @@ table Medidas
 		displayFolder: Base\Flujo
 		lineageTag: 4c443197-8f00-56aa-bb17-c92a424e7851
 
-	/// Propósito : fecha D del backlog: el día del eje, o la fecha de corte fuera de una serie diaria.
+	/// Propósito : fecha D del backlog: el día del eje, o el último día del período fuera de una serie diaria.
 	measure 'PA Fecha Backlog' =
 			VAR _FechaCorte =
-			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
+			    [PA Fecha Corte Por Defecto]
 			
+			// Sin ninguna fecha en el contexto (un día fuera del período) no hay corte y el backlog queda vacío.
 			VAR _Fecha =
-			    SELECTEDVALUE( Fecha[Fecha], _FechaCorte )
+			    IF( NOT ISEMPTY( Fecha ), SELECTEDVALUE( Fecha[Fecha], _FechaCorte ) )
 			
 			RETURN _Fecha
 		formatString: Short Date
@@ -684,24 +684,28 @@ table Medidas
 			    _Fecha + 1
 			
 			// Todos los incidentes terminan cerrados (H3): el fin es la resolución y, sin ella, el cierre.
+			// Sin fecha no se cuenta: en un eje diario se evita recorrer los días fuera del período.
 			VAR _Cantidad =
-			    CALCULATE(
-			        COUNTROWS( Incidente )
-			        , REMOVEFILTERS( Fecha )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaApertura] )
-			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			    IF(
+			        NOT ISBLANK( _Fecha )
+			        , CALCULATE(
+			            COUNTROWS( Incidente )
+			            , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
+			            , KEEPFILTERS(
+			                FILTER(
+			                    ALL( Incidente[FechaApertura] )
+			                    , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			                )
 			            )
-			        )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
-			                , Incidente[FechaResolucion] >= _DiaSiguiente
-			                    || (
-			                        ISBLANK( Incidente[FechaResolucion] )
-			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
-			                    )
+			            , KEEPFILTERS(
+			                FILTER(
+			                    ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                    , Incidente[FechaResolucion] >= _DiaSiguiente
+			                        || (
+			                            ISBLANK( Incidente[FechaResolucion] )
+			                            && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                        )
+			                )
 			            )
 			        )
 			    )
@@ -765,7 +769,7 @@ table Medidas
 			VAR _Pico =
 			    CALCULATE(
 			        [Backlog]
-			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
 			        , TREATAS( { [Fecha Pico Backlog] }, Fecha[Fecha] )
 			    )
 			
@@ -784,7 +788,7 @@ table Medidas
 			            SUMMARIZE( Incidente, Incidente[FechaApertura], Incidente[FechaResolucion], Incidente[FechaCierre] )
 			            , "@Cantidad", CALCULATE( COUNTROWS( Incidente ) )
 			        )
-			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
 			        , NOT ISBLANK( Incidente[FechaApertura] )
 			    )
 			
@@ -938,7 +942,7 @@ table Medidas
 	/// Propósito : primer día del último mes del período representativo (D4).
 	measure 'PA Ultimo Mes D4' =
 			VAR _Mes =
-			    CALCULATE( MAX( Fecha[PrimerDiaMes] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			    CALCULATE( MAX( Fecha[PrimerDiaMes] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] = TRUE() )
 			
 			RETURN _Mes
 		formatString: Short Date
@@ -952,7 +956,7 @@ table Medidas
 			    [PA Ultimo Mes D4]
 			
 			VAR _Porcentaje =
-			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _Mes )
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _Mes )
 			
 			RETURN _Porcentaje
 		formatString: 0.0 %
@@ -965,7 +969,7 @@ table Medidas
 			    EDATE( [PA Ultimo Mes D4], -1 )
 			
 			VAR _Porcentaje =
-			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _Mes )
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _Mes )
 			
 			RETURN _Porcentaje
 		formatString: 0.0 %
@@ -1702,7 +1706,7 @@ table Medidas
 			VAR _Porcentaje =
 			    IF(
 			        NOT ISEMPTY( _Balde )
-			        , CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			        , CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
 			    )
 			
 			RETURN _Porcentaje
@@ -1728,7 +1732,7 @@ table Medidas
 			VAR _Cantidad =
 			    IF(
 			        NOT ISEMPTY( _Balde )
-			        , CALCULATE( [Incidentes En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			        , CALCULATE( [Incidentes En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
 			    )
 			
 			RETURN _Cantidad
@@ -1754,7 +1758,7 @@ table Medidas
 			VAR _Cantidad =
 			    IF(
 			        NOT ISEMPTY( _Balde )
-			        , CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
+			        , CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Dia && Fecha[Fecha] <= _Fin )
 			    )
 			
 			RETURN _Cantidad
@@ -1781,7 +1785,7 @@ table Medidas
 			    NOT ISEMPTY( _Balde ) && _Fin <= [PA Ultimo Dia Dato]
 			
 			VAR _Cantidad =
-			    IF( _ConDato, CALCULATE( [Backlog], REMOVEFILTERS( Fecha ), Fecha[Fecha] = _Fin ) )
+			    IF( _ConDato, CALCULATE( [Backlog], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] = _Fin ) )
 			
 			RETURN _Cantidad
 		formatString: #,0
@@ -1894,7 +1898,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Porcentaje] )
 			    )
@@ -2001,10 +2005,10 @@ table Medidas
 			    EDATE( _UltimoMes, -1 )
 			
 			VAR _Actual =
-			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _UltimoMes )
 			
 			VAR _Previo =
-			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			    CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _MesAnterior )
 			
 			VAR _Cambio =
 			    DIVIDE( _Actual - _Previo, _Previo ) * 100
@@ -2058,7 +2062,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Valor] )
 			    )
@@ -2176,10 +2180,10 @@ table Medidas
 			    EDATE( _UltimoMes, -1 )
 			
 			VAR _Actual =
-			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _UltimoMes )
 			
 			VAR _Previo =
-			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			    CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _MesAnterior )
 			
 			VAR _Cambio =
 			    IF( ISBLANK( _Actual ) || ISBLANK( _Previo ), BLANK(), ( _Actual - _Previo ) * 100 )
@@ -2233,7 +2237,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [% En Sla], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Valor] )
 			    )
@@ -2363,10 +2367,10 @@ table Medidas
 			    EDATE( _UltimoMes, -1 )
 			
 			VAR _Actual =
-			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _UltimoMes )
 			
 			VAR _Previo =
-			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			    CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _MesAnterior )
 			
 			VAR _Cambio =
 			    DIVIDE( _Actual - _Previo, _Previo ) * 100
@@ -2420,7 +2424,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Valor] )
 			    )
@@ -2538,10 +2542,10 @@ table Medidas
 			    EDATE( _UltimoMes, -1 )
 			
 			VAR _Actual =
-			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _UltimoMes )
 			
 			VAR _Previo =
-			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			    CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _MesAnterior )
 			
 			VAR _Cambio =
 			    DIVIDE( _Actual - _Previo, _Previo ) * 100
@@ -2595,7 +2599,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [MTTR Horas], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Valor] )
 			    )
@@ -2713,10 +2717,10 @@ table Medidas
 			    EDATE( _UltimoMes, -1 )
 			
 			VAR _Actual =
-			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _UltimoMes )
+			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _UltimoMes )
 			
 			VAR _Previo =
-			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[PrimerDiaMes] = _MesAnterior )
+			    CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[PrimerDiaMes] = _MesAnterior )
 			
 			VAR _Cambio =
 			    IF( ISBLANK( _Actual ) || ISBLANK( _Previo ), BLANK(), ( _Actual - _Previo ) * 100 )
@@ -2770,7 +2774,7 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [Tasa Reapertura], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Valor] )
 			    )
@@ -2989,7 +2993,7 @@ table Medidas
 			VAR _Serie =
 			    ADDCOLUMNS(
 			        FILTER( ALL( Fecha[Fecha] ), Fecha[Fecha] >= _Desde && Fecha[Fecha] <= _Hasta )
-			        , "@Backlog", [Backlog]
+			        , "@Backlog", CALCULATE( [Backlog], REMOVEFILTERS( Periodo ) )
 			    )
 			
 			VAR _Pico =
@@ -3696,7 +3700,7 @@ table Medidas
 			VAR _Valor =
 			    IF(
 			        _EsMes
-			        , CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        , CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			    )
 			
 			RETURN _Valor
@@ -3719,7 +3723,7 @@ table Medidas
 			VAR _Valor =
 			    IF(
 			        _EsMes
-			        , CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			        , CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			    )
 			
 			RETURN _Valor
@@ -3784,12 +3788,12 @@ table Medidas
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			            , "@P90"
 			            , VAR _Inicio = BaldeSla[Inicio]
 			            VAR _Fin = BaldeSla[Fin]
 			            RETURN
-			                CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
+			                CALCULATE( [P90 Horas A Resolucion], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[Fecha] >= _Inicio && Fecha[Fecha] <= _Fin )
 			        )
 			        , NOT ISBLANK( [@Mediana] )
 			    )
@@ -4177,19 +4181,13 @@ table Medidas
 		displayFolder: Ayuda
 		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
 
-	/// Propósito : verdadero si la fecha de corte de la página cae dentro del período representativo (D4).
+	/// Propósito : verdadero si el último día del período está en el período representativo (D4).
 	measure 'PA Corte En D4' =
 			VAR _Corte =
-			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
-			
-			VAR _InicioD4 =
-			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
-			
-			VAR _FinD4 =
-			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			    [PA Fecha Corte Por Defecto]
 			
 			VAR _EnD4 =
-			    _Corte >= _InicioD4 && _Corte <= _FinD4
+			    NOT ISBLANK( _Corte )
 			
 			RETURN _EnD4
 		isHidden
@@ -4277,10 +4275,10 @@ table Medidas
 		displayFolder: Area Backlog
 		lineageTag: 72c676bd-e8aa-538a-8b7a-47a581f1e89a
 
-	/// Propósito : fecha de corte en ISO 8601, repetida en cada día del registro para la regla del corte.
+	/// Propósito : fecha de corte en el formato que lee el área de backlog.
 	measure 'LA Corte Area Backlog' =
 			VAR _Corte =
-			    SELECTEDVALUE( FechaCorte[FechaCorte], [PA Fecha Corte Por Defecto] )
+			    [PA Fecha Corte Por Defecto]
 			
 			VAR _Texto =
 			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), FORMAT( _Corte, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
@@ -4294,7 +4292,7 @@ table Medidas
 	measure 'Backlog Corte Area' =
 			// Sin filtro de Fecha, el backlog se mide a la fecha de corte.
 			VAR _Cantidad =
-			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), CALCULATE( [Backlog], REMOVEFILTERS( Fecha ) ) + 0 )
+			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), CALCULATE( [Backlog], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ) ) + 0 )
 			
 			RETURN _Cantidad
 		formatString: #,0
@@ -5436,10 +5434,10 @@ table Medidas
 			    CALCULATE( LOOKUPVALUE( Regla[UmbralAviso], Regla[IdRegla], "RA01" ), REMOVEFILTERS( Regla ) )
 			
 			VAR _DesdeD4 =
-			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
 			
 			VAR _HastaD4 =
-			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
 			
 			VAR _EstiloFila =
 			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
@@ -5916,10 +5914,10 @@ table Medidas
 			    FORMAT( DIVIDE( _IncidentesFuente - _IncidentesSinHuecos, _IncidentesFuente ) * 100, [PA Formato Un Decimal], _Locale ) & UNICHAR( 160 ) & "%"
 			
 			VAR _DesdeD4 =
-			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
 			
 			VAR _HastaD4 =
-			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), Fecha[EsPeriodoRepresentativo] )
+			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
 			
 			VAR _EstiloFila =
 			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
@@ -5984,13 +5982,10 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: fef5ded9-11ad-5b8d-8c3e-a7cb22a05653
 
-	/// Propósito : valor que calcula el reporte para la cifra de control del contexto, con todo el registro (CC01).
+	/// Propósito : la cifra del modelo que corresponde a la cifra de control de la fila, con todo el registro.
 	measure 'Valor Cifra De Control' =
 			VAR _Codigo =
 			    SELECTEDVALUE( CifraControl[CodigoCifra] )
-			
-			VAR _PeriodoTodo =
-			    [PA Periodo Todo]
 			
 			// Solo las cifras que el reporte calcula: las de RAW y hecho_transicion no tienen medida y quedan en blanco.
 			VAR _Valor =
@@ -6006,11 +6001,10 @@ table Medidas
 			            , "suma_reasignaciones", [Suma Reasignaciones]
 			        )
 			        , REMOVEFILTERS()
-			        , Periodo[NombrePeriodo] = _PeriodoTodo
 			    )
 			
 			RETURN _Valor
-		formatString: #,0.##
+		formatString: #,0.00
 		displayFolder: Base\Calidad
 		lineageTag: e8568720-25ac-5e14-b90d-d5f47668efc0
 
@@ -6625,6 +6619,566 @@ table Medidas
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 2b69e61b-410b-46a1-9f63-46c2db78a0bc
+
+	/// Propósito : horas de espera del usuario que pasan del tope con que se evalúa cerrarlas, en horas.
+	measure 'PA Tope Espera Horas' = 120
+		formatString: #,0
+		isHidden
+		displayFolder: Parámetros
+		lineageTag: 738bca3d-d06b-54b6-abc8-f8346b503167
+
+	/// Propósito : casos mínimos para recomendar una acción sobre un porcentaje.
+	measure 'PA Minimo Casos' = 10
+		formatString: #,0
+		displayFolder: Parámetros
+		lineageTag: ff58531b-4c08-571c-8bed-c6f1782cdafa
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
+	/// Propósito : parte de incumplimientos desde la que se cuestiona el plazo del SLA.
+	measure 'PA Casi Todos' = 0.9
+		formatString: 0.0 %
+		displayFolder: Parámetros
+		lineageTag: 02ca5b79-c912-5906-b6e5-385e017da1cd
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
+	/// Propósito : clase de los estados de espera en dim_estado.
+	measure 'PA Clase Espera' = "espera"
+		isHidden
+		displayFolder: Parámetros
+		lineageTag: 8b38cc93-ef23-5f5f-b492-764203081705
+
+	/// Propósito : estado de la fuente en que el incidente espera la respuesta del usuario.
+	measure 'PA Estado Espera Usuario' = "Awaiting User Info"
+		isHidden
+		displayFolder: Parámetros
+		lineageTag: 054c56ac-3e72-5d59-bdd9-e1b76bd21d82
+
+	/// Propósito : origen de la resolución cuando la fecha viene en su campo de la fuente.
+	measure 'PA Origen Resolucion Fuente' = "fuente"
+		isHidden
+		displayFolder: Parámetros
+		lineageTag: e6841700-7a35-510c-a37a-1f90474a52ab
+
+	/// Propósito : primer día del mes anterior al último del período; vacío si marzo es el último.
+	measure 'PA Primer Dia Mes Anterior' =
+			VAR _Corte =
+			    [PA Fecha Corte Por Defecto]
+			
+			VAR _PrimerMes =
+			    CALCULATE(
+			        MIN( Fecha[PrimerDiaMes] )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , Fecha[EsPeriodoRepresentativo] = TRUE()
+			    )
+			
+			VAR _Mes =
+			    EOMONTH( _Corte, -2 ) + 1
+			
+			VAR _Anterior =
+			    IF( _Mes >= _PrimerMes, _Mes )
+			
+			RETURN _Anterior
+		formatString: Short Date
+		isHidden
+		displayFolder: Base\Periodo
+		lineageTag: 86198c95-727d-5bb5-a0f4-bede7f3e54d4
+
+	/// Propósito : incidentes resueltos en el mes anterior al último del período.
+	measure 'Incidentes Resueltos Mes Anterior' =
+			VAR _Mes =
+			    [PA Primer Dia Mes Anterior]
+			
+			VAR _Cantidad =
+			    IF(
+			        NOT ISBLANK( _Mes )
+			        , CALCULATE(
+			            [Incidentes Resueltos]
+			            , REMOVEFILTERS( Fecha )
+			            , REMOVEFILTERS( Periodo )
+			            , Fecha[PrimerDiaMes] = _Mes
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\SLA
+		lineageTag: 92f03b2c-93ed-5bb4-b8c3-3f3a830d23d1
+
+	/// Propósito : incidentes que cumplieron el SLA en el mes anterior al último del período.
+	measure 'Incidentes En Sla Mes Anterior' =
+			VAR _Mes =
+			    [PA Primer Dia Mes Anterior]
+			
+			VAR _Cantidad =
+			    IF(
+			        NOT ISBLANK( _Mes )
+			        , CALCULATE(
+			            [Incidentes En Sla]
+			            , REMOVEFILTERS( Fecha )
+			            , REMOVEFILTERS( Periodo )
+			            , Fecha[PrimerDiaMes] = _Mes
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\SLA
+		lineageTag: e720fb25-84ff-54bc-9c6c-62983aaedbec
+
+	/// Propósito : porcentaje en SLA del mes anterior al último del período.
+	measure '% En Sla Mes Anterior' =
+			VAR _Porcentaje =
+			    DIVIDE( [Incidentes En Sla Mes Anterior], [Incidentes Resueltos Mes Anterior] )
+			
+			RETURN _Porcentaje
+		formatString: 0.0 %
+		displayFolder: Base\SLA
+		lineageTag: a3d6305a-61e4-50e7-9a8e-27cb5ad3bbff
+
+	/// Propósito : incidentes abiertos a la fecha D por el grupo que los tenía ese día (K5, E9).
+	measure 'Backlog A Cargo' =
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _DiaSiguiente =
+			    _Fecha + 1
+			
+			// El eje es el grupo a cargo: se captura antes de quitar los filtros de Transicion.
+			VAR _Grupos =
+			    VALUES( GrupoOrigen[IdGrupo] )
+			
+			// Las mismas condiciones de Backlog, para que la suma por grupo sea igual a su total.
+			VAR _Abiertos =
+			    CALCULATETABLE(
+			        VALUES( Incidente[NumeroIncidente] )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			            )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _DiaSiguiente
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                    )
+			            )
+			        )
+			    )
+			
+			VAR _Eventos =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            VALUES( Transicion[NumeroIncidente] )
+			            , "@Hasta", CALCULATE( MAX( Transicion[OrdenEvento] ), Transicion[FechaEvento] < _DiaSiguiente )
+			            , "@Primero", CALCULATE( MIN( Transicion[OrdenEvento] ) )
+			        )
+			        , REMOVEFILTERS( Transicion )
+			        , REMOVEFILTERS( Periodo )
+			        , TREATAS( _Abiertos, Transicion[NumeroIncidente] )
+			    )
+			
+			// Vale el último evento hasta la fecha; si el primero llegó después, ese.
+			VAR _Vigentes =
+			    SELECTCOLUMNS(
+			        _Eventos
+			        , "Numero", Transicion[NumeroIncidente]
+			        , "Orden", COALESCE( [@Hasta], [@Primero] )
+			    )
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Transicion )
+			        , REMOVEFILTERS( Transicion )
+			        , REMOVEFILTERS( Periodo )
+			        , TREATAS( _Vigentes, Transicion[NumeroIncidente], Transicion[OrdenEvento] )
+			        , TREATAS( _Grupos, Transicion[IdGrupo] )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 8e7cb060-3fee-50a6-b9fd-bb74ff792405
+
+	/// Propósito : abiertos a cargo de cada grupo en el tramo abierto de antigüedad.
+	measure 'Backlog A Cargo Mas De 30 Dias' =
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _DiasDesde =
+			    CALCULATE( MAX( TramoAntiguedad[DiasDesde] ), REMOVEFILTERS( TramoAntiguedad ) )
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        [Backlog A Cargo]
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , INT( _Fecha ) - INT( Incidente[FechaApertura] ) >= _DiasDesde
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 119c83e7-f279-5d55-a83e-f43b752683ae
+
+	/// Propósito : abiertos de más de 30 días al último día del mes anterior al del corte.
+	measure 'Backlog Mas De 30 Dias Mes Anterior' =
+			VAR _Mes =
+			    [PA Primer Dia Mes Anterior]
+			
+			VAR _Cantidad =
+			    IF(
+			        NOT ISBLANK( _Mes )
+			        , CALCULATE(
+			            [Backlog Mas De 30 Dias]
+			            , REMOVEFILTERS( Fecha )
+			            , REMOVEFILTERS( Periodo )
+			            , TREATAS( { EOMONTH( _Mes, 0 ) }, Fecha[Fecha] )
+			        ) + 0
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Backlog
+		lineageTag: 8363a7e9-c2ed-5ee3-87ed-667f24d7f686
+
+	/// Propósito : horas en que cada grupo tuvo a cargo los incidentes resueltos en el período.
+	measure 'Horas A Cargo' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Horas =
+			    CALCULATE(
+			        SUM( Tramo[Horas] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: 3f6ecc55-6759-5c5a-a349-a8071e228548
+
+	/// Propósito : horas en estados de espera mientras cada grupo tenía el incidente (K10, E9).
+	measure 'Horas De Espera A Cargo' =
+			VAR _Clase =
+			    [PA Clase Espera]
+			
+			VAR _Horas =
+			    CALCULATE( [Horas A Cargo], KEEPFILTERS( Tramo[ClaseEstado] = _Clase ) )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: 68b2badf-5cd3-563a-b1c6-46c7583a4834
+
+	/// Propósito : esperas por respuesta del usuario con duración; TramoEspera las separa por largo.
+	measure 'Esperas Del Usuario' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Estado =
+			    [PA Estado Espera Usuario]
+			
+			VAR _Tramos =
+			    SUMMARIZE( TramoEspera, TramoEspera[HorasDesde], TramoEspera[HorasHasta] )
+			
+			// Cada espera se cuenta una vez, aunque cambie de grupo mientras dura.
+			VAR _Cantidad =
+			    CALCULATE(
+			        COUNTROWS( Tramo )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			        , KEEPFILTERS( Tramo[NombreEstado] = _Estado )
+			        , KEEPFILTERS( Tramo[EsInicioDeEstado] = TRUE() )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Tramo[HorasDelEstado] )
+			                , VAR _Horas = Tramo[HorasDelEstado]
+			                RETURN
+			                    NOT ISEMPTY(
+			                        FILTER(
+			                            _Tramos
+			                            , _Horas > TramoEspera[HorasDesde]
+			                                && ( ISBLANK( TramoEspera[HorasHasta] ) || _Horas <= TramoEspera[HorasHasta] )
+			                        )
+			                    )
+			            )
+			        )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Espera
+		lineageTag: fcc5769d-2f34-51f1-8fa5-e1e562944f54
+
+	/// Propósito : horas de las esperas por respuesta del usuario; TramoEspera las separa por largo.
+	measure 'Horas De Espera Del Usuario' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Estado =
+			    [PA Estado Espera Usuario]
+			
+			VAR _Tramos =
+			    SUMMARIZE( TramoEspera, TramoEspera[HorasDesde], TramoEspera[HorasHasta] )
+			
+			VAR _Total =
+			    CALCULATE(
+			        SUM( Tramo[HorasDelEstado] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			        , KEEPFILTERS( Tramo[NombreEstado] = _Estado )
+			        , KEEPFILTERS( Tramo[EsInicioDeEstado] = TRUE() )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Tramo[HorasDelEstado] )
+			                , VAR _Horas = Tramo[HorasDelEstado]
+			                RETURN
+			                    NOT ISEMPTY(
+			                        FILTER(
+			                            _Tramos
+			                            , _Horas > TramoEspera[HorasDesde]
+			                                && ( ISBLANK( TramoEspera[HorasHasta] ) || _Horas <= TramoEspera[HorasHasta] )
+			                        )
+			                    )
+			            )
+			        )
+			    )
+			
+			RETURN _Total
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: af85a210-eb4c-5093-a878-e3f336eb092d
+
+	/// Propósito : esperas del usuario más largas que el tope.
+	measure 'Esperas Largas Del Usuario' =
+			VAR _Cantidad =
+			    CALCULATE( [Esperas Del Usuario], FILTER( ALL( TramoEspera ), ISBLANK( TramoEspera[HorasHasta] ) ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Espera
+		lineageTag: 0c344e4d-df49-5772-8064-1bff3424f373
+
+	/// Propósito : horas de las esperas del usuario más largas que el tope.
+	measure 'Horas De Esperas Largas Del Usuario' =
+			VAR _Horas =
+			    CALCULATE( [Horas De Espera Del Usuario], FILTER( ALL( TramoEspera ), ISBLANK( TramoEspera[HorasHasta] ) ) )
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: 9ef7a340-f63c-585b-8a35-ac49287c45ee
+
+	/// Propósito : horas de espera del usuario que un cierre al llegar al tope habría evitado.
+	measure 'Horas De Espera Sobre El Tope' =
+			VAR _Tope =
+			    [PA Tope Espera Horas]
+			
+			VAR _Horas =
+			    [Horas De Esperas Largas Del Usuario] - _Tope * [Esperas Largas Del Usuario]
+			
+			RETURN _Horas
+		formatString: #,0.00
+		displayFolder: Base\Espera
+		lineageTag: 01e040a9-fb8f-5ffd-b7ae-6330c19c5492
+
+	/// Propósito : suma de cambios de grupo de los incidentes resueltos en el período.
+	measure 'Cambios De Grupo Resueltos' =
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Suma =
+			    CALCULATE(
+			        SUM( Incidente[CantidadReasignaciones] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			RETURN _Suma
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: ebb2a01e-16d6-5cf6-aeae-21552c1d7636
+
+	/// Propósito : incidentes resueltos en el período que cambiaron de grupo al menos una vez.
+	measure 'Incidentes Con Cambio De Grupo' =
+			VAR _Cantidad =
+			    CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CantidadReasignaciones] > 0 ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Flujo
+		lineageTag: 22de33ea-9588-5c0d-b0c7-dc8e245a93f9
+
+	/// Propósito : cambios de grupo por incidente resuelto en el período.
+	measure 'Cambios De Grupo Por Incidente' =
+			VAR _Promedio =
+			    DIVIDE( [Cambios De Grupo Resueltos], [Incidentes Resueltos] )
+			
+			RETURN _Promedio
+		formatString: #,0.00
+		displayFolder: Base\Flujo
+		lineageTag: 67c0551b-7c75-5981-bd25-7f30f23d41a8
+
+	/// Propósito : días de marzo a mayo.
+	measure 'Dias Del Periodo Representativo' =
+			VAR _Dias =
+			    CALCULATE( COUNTROWS( Fecha ), REMOVEFILTERS(), Fecha[EsPeriodoRepresentativo] = TRUE() )
+			
+			RETURN _Dias
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: 82705bef-f7df-545e-b5dc-f546c37c3116
+
+	/// Propósito : días de marzo a mayo con al menos un evento publicado.
+	measure 'Dias Con Registros' =
+			VAR _Dias =
+			    CALCULATE(
+			        DISTINCTCOUNT( Transicion[IdFechaEvento] )
+			        , REMOVEFILTERS()
+			        , Fecha[EsPeriodoRepresentativo] = TRUE()
+			    )
+			
+			RETURN _Dias
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: a4983e20-462a-5546-ba2b-230c460b53e8
+
+	/// Propósito : eventos publicados de todo el registro.
+	measure 'Eventos Validos' =
+			VAR _Cantidad =
+			    CALCULATE( COUNTROWS( Transicion ), REMOVEFILTERS() )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: 632393b0-401b-5570-8ba0-b57098f2dff2
+
+	/// Propósito : registros apartados en cuarentena; Regla los separa por motivo.
+	measure 'Eventos Excluidos' =
+			VAR _Cantidad =
+			    COUNTROWS( CalidadCuarentena )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: aae71e60-9709-5c69-927f-65f6d5085040
+
+	/// Propósito : incidentes resueltos de marzo a mayo, sin depender de un segmentador.
+	measure 'Resueltos Del Periodo Representativo' =
+			VAR _Periodo =
+			    [PA Periodo Por Defecto]
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        [Incidentes Resueltos]
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , Periodo[NombrePeriodo] = _Periodo
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: dcd7031f-a708-54ec-bffd-562b09993ab6
+
+	/// Propósito : resueltos de marzo a mayo cuya fecha de resolución se tomó del historial.
+	measure 'Resueltos Con Fecha Del Historial' =
+			VAR _Origen =
+			    [PA Origen Resolucion Fuente]
+			
+			VAR _Cantidad =
+			    CALCULATE(
+			        [Resueltos Del Periodo Representativo]
+			        , KEEPFILTERS( Incidente[OrigenResolucion] <> _Origen )
+			    )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: 122209e6-d7c2-5cf5-bf15-6025afcf3100
+
+	/// Propósito : resueltos de marzo a mayo sin grupo asignado.
+	measure 'Resueltos Sin Grupo' =
+			VAR _Cantidad =
+			    CALCULATE( [Resueltos Del Periodo Representativo], KEEPFILTERS( Grupo[EsSinDato] = TRUE() ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: 358a651e-80ac-5ae9-b1b9-c6a5501d835a
+
+	/// Propósito : resueltos de marzo a mayo a cuyo historial le faltan actualizaciones (H7).
+	measure 'Resueltos Con Historial Incompleto' =
+			VAR _Periodo =
+			    [PA Periodo Por Defecto]
+			
+			VAR _Incidentes =
+			    CALCULATETABLE(
+			        VALUES( Incidente[NumeroIncidente] )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , Periodo[NombrePeriodo] = _Periodo
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			    )
+			
+			// El sistema numera las actualizaciones desde 0: si faltan números, faltan pasos.
+			VAR _Historial =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            VALUES( Transicion[NumeroIncidente] )
+			            , "@Ultimo", CALCULATE( MAX( Transicion[NumeroModificacion] ) )
+			            , "@Eventos", CALCULATE( COUNTROWS( Transicion ) )
+			        )
+			        , REMOVEFILTERS( Transicion )
+			        , REMOVEFILTERS( Periodo )
+			        , TREATAS( _Incidentes, Transicion[NumeroIncidente] )
+			    )
+			
+			VAR _Cantidad =
+			    COUNTROWS( FILTER( _Historial, [@Ultimo] + 1 <> [@Eventos] ) )
+			
+			RETURN _Cantidad
+		formatString: #,0
+		displayFolder: Base\Confianza
+		lineageTag: 2bd64489-67ff-5761-a75a-2fc9c12133e1
 
 	column Columna1
 		dataType: string

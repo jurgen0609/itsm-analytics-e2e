@@ -1,0 +1,106 @@
+/// Propósito : tramos de un incidente en un mismo estado con un mismo grupo, hasta su resolución, de gold.vw_tramo_incidente.
+table Tramo
+	lineageTag: de446680-8969-5429-83bb-586c7c6861bb
+
+	column NumeroIncidente
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 997aa3cb-aa0e-5589-94d9-885c32b7efa5
+		summarizeBy: none
+		sourceColumn: NumeroIncidente
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
+
+	/// Orden del tramo dentro de su incidente.
+	column NumeroTramo
+		dataType: int64
+		formatString: 0
+		lineageTag: d36a1d8f-9093-594d-9f8f-7e2be73e7207
+		summarizeBy: none
+		sourceColumn: NumeroTramo
+
+		annotation SummarizationSetBy = Automatic
+
+	column IdGrupoACargo
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ad859fba-8a44-5918-868c-58b5824aa2e8
+		summarizeBy: none
+		sourceColumn: IdGrupoACargo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Estado del incidente durante el tramo.
+	column NombreEstado
+		dataType: string
+		lineageTag: a1224b13-c15d-5a54-91cc-5a1960c770ec
+		summarizeBy: none
+		sourceColumn: NombreEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Clase del estado: cola, trabajo, espera.
+	column ClaseEstado
+		dataType: string
+		lineageTag: 660c202a-1cd6-5226-bdcf-50090c6d9cbe
+		summarizeBy: none
+		sourceColumn: ClaseEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Horas
+		dataType: decimal
+		formatString: #,0.00
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 8aa9e0c9-3138-58af-ac4d-13fafde36ef5
+		summarizeBy: none
+		sourceColumn: Horas
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorasDelEstado
+		dataType: decimal
+		formatString: #,0.00
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 93025416-7e4b-50fb-acf3-c04cfe2d5b7a
+		summarizeBy: none
+		sourceColumn: HorasDelEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Verdadero en la única fila con que se cuenta un estado continuo.
+	column EsInicioDeEstado
+		dataType: boolean
+		lineageTag: 29ad0132-ef20-5303-92be-288ff80e8129
+		summarizeBy: none
+		sourceColumn: EsInicioDeEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tramo = m
+		mode: import
+		source =
+				// Propósito : importa vw_tramo_incidente a la tabla Tramo del modelo.
+				// Entradas  : gold.vw_tramo_incidente; servidor y base en Servidor y Base.
+				// Salidas   : la tabla Tramo del modelo.
+				// Ejecución : en cada actualización del modelo.
+				let
+				    Fuente = Sql.Database(Servidor, Base),
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_tramo_incidente"]}[Data],
+				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto.
+				    TiposDelModelo = Table.TransformColumnTypes(
+				        TablaOrigen,
+				        {{"Horas", Currency.Type}, {"HorasDelEstado", Currency.Type}}
+				    )
+				in
+				    TiposDelModelo
+
+	annotation PBI_ResultType = Table
+

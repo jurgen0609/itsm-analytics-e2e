@@ -114,7 +114,7 @@ calendario laboral). Fecha de resolución: la derivada de H4.
 | K5 | Backlog a una fecha D | incidentes con `opened_at <= D` y (fecha de resolución > D o sin resolución y `closed_at` > D) | as-of sobre `dim_fecha` (H3) |
 | K6 | Antigüedad del backlog | días de `opened_at` a D de cada incidente de K5, en tramos 0 a 1, 2 a 7, 8 a 30, más de 30 | igual que K5 |
 | K7 | Reasignaciones promedio | suma de `reassignment_count` del último evento / incidentes | sin nulos (§2) |
-| K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1`: grupo anterior y grupo actual distintos y ambos conocidos; se muestra como matriz origen y destino | pares con "Sin grupo" se cuentan aparte |
+| K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1` (grupo anterior y grupo actual distintos y ambos conocidos) de los incidentes resueltos en el período (E9); se muestra por par de grupos, con los dos sentidos | pares con "Sin grupo" se cuentan aparte |
 | K9 | Tasa de reapertura | incidentes con `reopen_count > 0` / incidentes con fecha de resolución | Decisión D3; la vuelta desde `Resolved` en el log se usa como control (regla RA01) |
 | K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente y se atribuye al estado del evento que lo abre; el primero va desde `opened_at` y toma el estado del primer evento. Todos se recortan a la ventana de `opened_at` a la fecha de resolución, así que el primero queda en 0 si `opened_at` es posterior al primer evento (H12, E1 y E7) | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
 | K11 | Volumen | incidentes por mes de apertura, canal y categoría | ninguno |
