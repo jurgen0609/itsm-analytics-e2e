@@ -1,0 +1,10 @@
+{
+  "nivel": "tactico",
+  "marca": "p1",
+  "direccion": {
+    "modo": "claro",
+    "superficie": "flotante",
+    "radio": "suave",
+    "riel": "iconos"
+  }
+}

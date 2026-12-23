@@ -1,0 +1,156 @@
+{
+  "plantilla": "ejecutivo-84",
+  "tema": "reporte/diseno/propuesta/chrome/tema.json",
+  "reporte": "Servicio de TI de Andelia",
+  "salidaDir": "reporte/diseno/propuesta/chrome/salida",
+  "riel": {
+    "nombre": "Andelia",
+    "monograma": "A"
+  },
+  "botonComoLeer": true,
+  "botonRestablecer": true,
+  "pie": {
+    "derecha": "Información al 31/05/2016"
+  },
+  "paginas": [
+    {
+      "id": "p1",
+      "archivo": "p1.svg",
+      "titulo": "Resumen del servicio",
+      "nombreNavegacion": "Resumen",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": [
+        {
+          "etiqueta": "Año",
+          "ancho": 112
+        },
+        {
+          "etiqueta": "Mes",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 176
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "archivo": "p2.svg",
+      "titulo": "Cumplimiento de SLA",
+      "nombreNavegacion": "SLA",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2.5M9.5 2.5h5\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": [
+        {
+          "etiqueta": "Año",
+          "ancho": 112
+        },
+        {
+          "etiqueta": "Mes",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 176
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "archivo": "p3.svg",
+      "titulo": "Backlog",
+      "nombreNavegacion": "Backlog",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 13h5l1.5 3h5l1.5-3h5\"/><path d=\"M5.5 5h13L21 13v6H3v-6z\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": [
+        {
+          "etiqueta": "Año",
+          "ancho": 112
+        },
+        {
+          "etiqueta": "Mes",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 176
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "archivo": "p4.svg",
+      "titulo": "Traspasos entre grupos",
+      "nombreNavegacion": "Traspasos",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 8h15l-3.5-3.5M20 16H5l3.5 3.5\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": [
+        {
+          "etiqueta": "Año",
+          "ancho": 112
+        },
+        {
+          "etiqueta": "Mes",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 176
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "archivo": "p5.svg",
+      "titulo": "Tiempo de espera",
+      "nombreNavegacion": "Espera",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12M6 21h12M7.5 3v3.5L12 12l4.5-5.5V3M7.5 21v-3.5L12 12l4.5 5.5V21\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": [
+        {
+          "etiqueta": "Año",
+          "ancho": 112
+        },
+        {
+          "etiqueta": "Mes",
+          "ancho": 200
+        },
+        {
+          "etiqueta": "Prioridad",
+          "ancho": 176
+        },
+        {
+          "etiqueta": "Grupo",
+          "ancho": 200
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "archivo": "p6.svg",
+      "titulo": "Confianza de la información",
+      "nombreNavegacion": "Confianza",
+      "icono": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/></g>",
+      "subtitulo": "Servicio de TI de Andelia",
+      "filtros": []
+    }
+  ]
+}
