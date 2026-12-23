@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
   "displayName": "Cómo leer Resumen, cerrar",
   "name": "ComoLeerCerrarP1",
   "options": {
@@ -22,13 +22,6 @@
     "sections": {
       "p1": {
         "visualContainers": {
-          "p1_btn_fondo_ayuda": {
-            "singleVisual": {
-              "display": {
-                "mode": "hidden"
-              }
-            }
-          },
           "p1_txt_marca_1": {
             "singleVisual": {
               "display": {

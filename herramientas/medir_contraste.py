@@ -32,8 +32,9 @@ PATRON_COLOR_LITERAL = re.compile(
 )
 # Colores que el PBIP pinta sin ser token, porque no llevan texto ni marcan un dato.
 COLORES_SIN_ROL = {
-    "#FFFFFF00": "transparente: relleno de los botones y formas sin color (`CO Transparente`)",
-    "rgba(0,0,0,0.16)": "sombra del panel de ayuda, sin texto encima",
+    "#FFFFFF00": "transparente: relleno de los botones y formas sin color",
+    "#00000012": "sombra de la superficie flotante (`elevacion.color`), sin texto encima",
+    "#000000": "la misma sombra en el tema y en los paneles, con su transparencia aparte",
 }
 # Lo que el reporte declara que la medición no cubre.
 LIMITES_MEDICION = [

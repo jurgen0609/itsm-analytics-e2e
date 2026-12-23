@@ -44,6 +44,9 @@ Las tablas `Tramo` y `TramoEspera`, el período por mes y las medidas nuevas die
 `Periodo[AnioMes]` lleva `isAvailableInMdx: false` e `Incidente[NumeroIncidente]` queda marcada como clave. Los
 otros 12 son excepciones y están en la tabla de abajo, que cuenta los hallazgos vigentes. La capa `bpa` queda en 0.
 
+El marco del rediseño (un solo modo) retira `Modo` y cuatro colores sin uso, y suma dos excepciones: colores
+de rol distinto que hoy coinciden y el orden del segmentador `Grupo`. La capa `bpa` queda en 0.
+
 ## Excepciones aceptadas
 
 Cada excepción vive en el TMDL como anotación `BestPracticeAnalyzer_IgnoreRules`, en el objeto que
@@ -54,8 +57,10 @@ comandos.
 |---|---|---|---|
 | `INTEGER_FORMATTING` | 171 | modelo | La regla no mira el tipo de dato: marca medidas de texto y horas con 2 decimales. Las enteras visibles ya usan `#,0` |
 | `PERCENTAGE_FORMATTING` | 13 | modelo | Exige `#,0.0%` sin espacio; el reporte escribe `63,4 %`, con el espacio de la norma del español |
-| `REDUCE_USAGE_OF_CALCULATED_TABLES` | 6 | `Modo`, `Periodo`, `TramoHoras`, `TramoAntiguedad`, `BaldeSla`, `TramoEspera` | Tablas chicas de parámetros y tramos, sin fuente en el almacén |
-| `ENSURE_TABLES_HAVE_RELATIONSHIPS` | 7 | las de arriba menos `Periodo`, `Medidas` y `CifraControl` | Desconectadas a propósito: parámetros, ejes y la tabla que aloja las medidas |
+| `REDUCE_USAGE_OF_CALCULATED_TABLES` | 5 | `Periodo`, `TramoHoras`, `TramoAntiguedad`, `BaldeSla`, `TramoEspera` | Tablas chicas de parámetros y tramos, sin fuente en el almacén |
+| `ENSURE_TABLES_HAVE_RELATIONSHIPS` | 6 | las de arriba menos `Periodo`, `Medidas` y `CifraControl` | Desconectadas a propósito: parámetros, ejes y la tabla que aloja las medidas |
+| `AVOID_DUPLICATE_MEASURES` | 14 | las medidas `CO` cuyo color coincide con el de otra | Cada una pinta un rol distinto del diseño; con un solo modo varios roles comparten valor |
+| `MINIMIZE_POWER_QUERY_TRANSFORMATIONS` | 1 | partición de `Grupo` | El orden por número es de presentación: no se lleva al almacén |
 | `AVOID_DUPLICATE_MEASURES` | 8 | `PA Decimales Cuadre`, `PA Nivel Prioridad Alta Maximo`, `PA Grupos Visibles Flujo`, `PA Rutas Visibles Flujo`, `PA Grupos Visibles Espera`, `PA Minimo Casos`, `PA Percentil Alto`, `PA Casi Todos` | Parámetros distintos que hoy coinciden en valor (2, 10 y 0.9) |
 | `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE` | 7 | `IdRegla` en `Regla`, `CalidadRegla` y `CalidadCuarentena`; `NumeroIncidente` en `Incidente` y `Tramo`; `AnioMes` en `Fecha` y `Periodo` | Son los códigos naturales (`FR01`, `INC0000131`, `2016-03`), los mismos en el almacén |
 | `UNNECESSARY_COLUMNS` | 1 | `Medidas[Columna1]` | Ancla de la tabla de medidas, que no puede quedar sin columnas |

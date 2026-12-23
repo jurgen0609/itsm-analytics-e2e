@@ -2,64 +2,85 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
   "items": [
     {
-      "name": "ModoClaro"
-    },
-    {
-      "name": "ModoOscuro"
-    },
-    {
-      "name": "LimpiarP1"
-    },
-    {
-      "name": "LimpiarP2"
-    },
-    {
-      "name": "LimpiarP3"
-    },
-    {
-      "name": "LimpiarP4"
-    },
-    {
-      "name": "LimpiarP5"
-    },
-    {
-      "name": "LimpiarP6"
-    },
-    {
       "name": "ComoLeerAbrirP1"
-    },
-    {
-      "name": "ComoLeerCerrarP1"
     },
     {
       "name": "ComoLeerAbrirP2"
     },
     {
-      "name": "ComoLeerCerrarP2"
-    },
-    {
       "name": "ComoLeerAbrirP3"
-    },
-    {
-      "name": "ComoLeerCerrarP3"
     },
     {
       "name": "ComoLeerAbrirP4"
     },
     {
-      "name": "ComoLeerCerrarP4"
-    },
-    {
       "name": "ComoLeerAbrirP5"
-    },
-    {
-      "name": "ComoLeerCerrarP5"
     },
     {
       "name": "ComoLeerAbrirP6"
     },
     {
+      "name": "ComoLeerCerrarP1"
+    },
+    {
+      "name": "ComoLeerCerrarP2"
+    },
+    {
+      "name": "ComoLeerCerrarP3"
+    },
+    {
+      "name": "ComoLeerCerrarP4"
+    },
+    {
+      "name": "ComoLeerCerrarP5"
+    },
+    {
       "name": "ComoLeerCerrarP6"
+    },
+    {
+      "name": "MasFiltrosAbrirP1"
+    },
+    {
+      "name": "MasFiltrosAbrirP2"
+    },
+    {
+      "name": "MasFiltrosAbrirP3"
+    },
+    {
+      "name": "MasFiltrosAbrirP4"
+    },
+    {
+      "name": "MasFiltrosAbrirP5"
+    },
+    {
+      "name": "MasFiltrosCerrarP1"
+    },
+    {
+      "name": "MasFiltrosCerrarP2"
+    },
+    {
+      "name": "MasFiltrosCerrarP3"
+    },
+    {
+      "name": "MasFiltrosCerrarP4"
+    },
+    {
+      "name": "MasFiltrosCerrarP5"
+    },
+    {
+      "name": "RestablecerP1"
+    },
+    {
+      "name": "RestablecerP2"
+    },
+    {
+      "name": "RestablecerP3"
+    },
+    {
+      "name": "RestablecerP4"
+    },
+    {
+      "name": "RestablecerP5"
     }
   ]
 }

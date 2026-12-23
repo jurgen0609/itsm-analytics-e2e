@@ -2,32 +2,24 @@
 table Medidas
 	lineageTag: 41433439-3085-44ba-acf4-5427adc65cfa
 
-	/// Propósito : modo de color elegido en el interruptor, Claro sin selección.
-	measure 'PA Modo' = SELECTEDVALUE( Modo[NombreModo], "Claro" )
-		isHidden
-		displayFolder: Diseño
-		lineageTag: 7f4143f6-2cf8-56e1-8a2e-535e00bfaac6
-
-	/// Propósito : color transparente para el fondo de los botones con relleno SVG.
-	measure 'CO Transparente' = "#FFFFFF00"
-		isHidden
-		displayFolder: Diseño
-		lineageTag: a074c4fa-68b3-52cd-a720-ba4d8625b0bd
-
 	/// Propósito : color de la tinta según el modo, de tokens.json.
-	measure 'CO Tinta' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#1C2128" )
+	measure 'CO Tinta' = "#1A1F2B"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 09634d16-daf0-55bd-baa2-871bb69ed7b4
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color de la tinta suave según el modo, de tokens.json.
-	measure 'CO Tinta Suave' = IF( [PA Modo] = "Oscuro", "#9AA3B0", "#59616E" )
+	measure 'CO Tinta Suave' = "#555B69"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: c2c981cd-9caa-5dd6-8a02-e271419b4563
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color principal según el modo, de tokens.json.
-	measure 'CO Principal' = IF( [PA Modo] = "Oscuro", "#6FA3FF", "#2952B8" )
+	measure 'CO Principal' = "#415796"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: dddddacb-ea77-513b-8876-f5409bd8d889
@@ -58,7 +50,7 @@ table Medidas
 	measure 'Filtros De Atributo' =
 			VAR _Cantidad =
 			    INT( ISFILTERED( Prioridad[NombrePrioridad] ) )
-			        + INT( ISFILTERED( Grupo[NombreGrupo] ) )
+			        + INT( ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) ) )
 			        + INT( ISFILTERED( Canal[NombreCanal] ) )
 			        + INT( ISFILTERED( Categoria[NombreCategoria] ) )
 			        + INT( ISFILTERED( Regla[Capa] ) )
@@ -86,26 +78,6 @@ table Medidas
 		formatString: #,0
 		displayFolder: Diseño
 		lineageTag: b0825973-48ea-585f-b846-189a0a12a0ef
-
-	/// Propósito : color del botón Limpiar filtros: resalta si algún filtro difiere del valor por defecto.
-	measure 'CO Limpiar' =
-			VAR _PeriodoPorDefecto =
-			    [PA Periodo Por Defecto]
-			
-			// Una página sin segmentador de período no lo filtra: cuenta como el valor por defecto.
-			VAR _HayPeriodoDistinto =
-			    SELECTEDVALUE( Periodo[NombrePeriodo], _PeriodoPorDefecto ) <> _PeriodoPorDefecto
-			
-			VAR _HayCambio =
-			    _HayPeriodoDistinto || [Filtros De Atributo] > 0
-			
-			VAR _Color =
-			    IF( _HayCambio, [CO Principal], [CO Tinta Suave] )
-			
-			RETURN _Color
-		isHidden
-		displayFolder: Diseño
-		lineageTag: 301bfcf4-700c-538f-a06a-bf39ac0c8e8a
 
 	/// Propósito : locale de los números de los textos: coma de miles y punto decimal (ADR 0018).
 	measure 'PA Locale' = "en-US"
@@ -1188,7 +1160,7 @@ table Medidas
 			
 			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el titular nombra al que más entrega.
 			VAR _HayFiltroGrupo =
-			    ISFILTERED( Grupo[NombreGrupo] )
+			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
 			
 			VAR _GruposRecibe =
 			    COUNTROWS( VALUES( Grupo[NombreGrupo] ) )
@@ -1406,100 +1378,122 @@ table Medidas
 		lineageTag: e52266c2-a0e5-58e1-8b75-5c4d3c9a8b8c
 
 	/// Propósito : color lienzo según el modo, de tokens.json.
-	measure 'CO Lienzo' = IF( [PA Modo] = "Oscuro", "#11151B", "#F3F4F6" )
+	measure 'CO Lienzo' = "#F4F6FB"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 251f3bc1-36ae-574e-bfcb-e05ff178a6b7
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color panel según el modo, de tokens.json.
-	measure 'CO Panel' = IF( [PA Modo] = "Oscuro", "#1A2028", "#FFFFFF" )
+	measure 'CO Panel' = "#FFFFFF"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 246ba70b-43df-5db7-8117-db54277d6903
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color panel alto según el modo, de tokens.json.
-	measure 'CO Panel Alto' = IF( [PA Modo] = "Oscuro", "#232A34", "#FFFFFF" )
+	measure 'CO Panel Alto' = "#FFFFFF"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 8681c77a-c7da-5d34-a00e-90a8b61ce6ca
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color borde según el modo, de tokens.json.
-	measure 'CO Borde' = IF( [PA Modo] = "Oscuro", "#2E3642", "#D5D9E0" )
+	measure 'CO Borde' = "#DCE0E8"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color borde de panel según el modo, de tokens.json.
-	measure 'CO Borde Panel' = IF( [PA Modo] = "Oscuro", "#1A202800", "#D5D9E0" )
+	measure 'CO Borde Panel' = "#DCE0E8"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: bf789bc0-22dd-5446-812f-6bc6ea166f04
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color reja de los gráficos según el modo, de tokens.json.
-	measure 'CO Reja' = IF( [PA Modo] = "Oscuro", "#262D37", "#E6E9EE" )
+	measure 'CO Reja' = "#DCE0E8"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: e66ee9e4-020e-530d-ae0b-6ef7932857e9
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color chip según el modo, de tokens.json.
-	measure 'CO Chip' = IF( [PA Modo] = "Oscuro", "#232A34", "#F3F4F6" )
+	measure 'CO Chip' = "#F4F6FB"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: fa5466bd-9d43-52fa-8280-fda676f5b299
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color borde de filtro y serie secundaria según el modo, de tokens.json.
-	measure 'CO Filtro Borde' = IF( [PA Modo] = "Oscuro", "#68737F", "#848D9A" )
+	measure 'CO Filtro Borde' = "#8690AA"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 8346dbc0-df56-5e64-b674-3ae777faa8ca
 
 	/// Propósito : color gris tenue según el modo, de tokens.json.
-	measure 'CO Gris Tenue' = IF( [PA Modo] = "Oscuro", "#68737F52", "#848D9A38" )
+	measure 'CO Gris Tenue' = "#DCE0E8"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: ad1792bf-e73b-59d3-ac70-165b0193c6ed
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color principal tenue según el modo, de tokens.json.
-	measure 'CO Principal Tenue' = IF( [PA Modo] = "Oscuro", "#6FA3FF24", "#2952B81A" )
+	measure 'CO Principal Tenue' = "#E3EBFF"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: aae571b9-564f-5fae-9725-a2cc390fb933
 
 	/// Propósito : color texto sobre el principal según el modo, de tokens.json.
-	measure 'CO Sobre Principal' = IF( [PA Modo] = "Oscuro", "#0B0E13", "#FFFFFF" )
+	measure 'CO Sobre Principal' = "#FFFFFF"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: aa17ec9d-755d-5be4-9eb7-d5bb40aad5c2
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color aviso según el modo, de tokens.json.
-	measure 'CO Aviso' = IF( [PA Modo] = "Oscuro", "#E2B04B", "#946000" )
+	measure 'CO Aviso' = "#946000"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: ece22da5-4780-5ddb-b9fe-c592acf2f13c
 
 	/// Propósito : color bien según el modo, de tokens.json.
-	measure 'CO Bien' = IF( [PA Modo] = "Oscuro", "#43B98E", "#1C7355" )
+	measure 'CO Bien' = "#1C7355"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 224c9c3d-9e8c-5ab7-b6d0-f4bc7403b13c
 
 	/// Propósito : color falla según el modo, de tokens.json.
-	measure 'CO Falla' = IF( [PA Modo] = "Oscuro", "#FF7B66", "#B83A28" )
+	measure 'CO Falla' = "#B83A28"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 32438cde-c3a0-5021-abdc-926811e01b8e
 
 	/// Propósito : color texto de la cabecera según el modo, de tokens.json.
-	measure 'CO Cabecera Texto' = IF( [PA Modo] = "Oscuro", "#E8ECF1", "#FFFFFF" )
+	measure 'CO Cabecera Texto' = "#1A1F2B"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 2f46640d-d194-5b1d-846c-64876f6b1d88
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+
 	/// Propósito : color texto suave de la cabecera según el modo, de tokens.json.
-	measure 'CO Cabecera Suave' = IF( [PA Modo] = "Oscuro", "#8FB4FF", "#A9BCEB" )
+	measure 'CO Cabecera Suave' = "#555B69"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: cfb290b6-e4ae-5749-9797-fa79bad3e416
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : explicación del aviso D1: la meta de SLA de la fuente no es pública.
 	measure 'LA Explicacion D1' = "La meta de SLA de la fuente no es pública; el dato es made_sla del último evento"
@@ -3218,59 +3212,13 @@ table Medidas
 		displayFolder: Titular Resumen
 		lineageTag: eeea9a41-0502-5ffc-8ee9-2466059c2c39
 
-	/// Propósito : pie derecho de la página: fecha del dato y último lote.
-	measure 'HTML Pie' =
-			VAR _Texto =
-			    "Dato al " & FORMAT( [Reloj Ultimo Lote], [PA Formato Fecha], [PA Locale] ) & ", lote " & FORMAT( [Ultimo Lote], "0" )
-			
-			VAR _Html =
-			    "<div style='box-sizing:border-box;width:496px;height:36px;line-height:36px;text-align:right;white-space:nowrap;"
-			        & "font-family:Segoe UI,sans-serif;font-size:12px;color:" & [CO Tinta Suave] & "'>" & _Texto & "</div>"
-			
-			RETURN _Html
+	/// Propósito : botón «¿Cómo leer?» de la cabecera.
+	measure 'HTML Boton Como Leer' = "<div style='box-sizing:border-box;width:110.8px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:13px;font-weight:600;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='" & [CO Sobre Principal] & "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><circle cx='12' cy='12' r='9'/><path d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6'/><path d='M12 17h.01'/></svg>¿Cómo leer?</div>"
 		isHidden
-		displayFolder: Pie
-		lineageTag: a64bd6a6-bedf-50a8-b4c6-0945b40da0a8
-
-	/// Propósito : contador de filtros activos con la cifra en una píldora.
-	measure 'HTML Contador Filtros' =
-			VAR _Cantidad =
-			    [Filtros Activos]
-			
-			VAR _Contenido =
-			    IF(
-			        _Cantidad = 0
-			        , "Sin filtros"
-			        , "<span style='display:inline-block;box-sizing:border-box;min-width:22px;height:22px;line-height:22px;padding:0 6px;"
-			            & "margin-right:8px;border-radius:11px;text-align:center;vertical-align:middle;font-size:12px;font-weight:700;"
-			            & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>" & _Cantidad & "</span>"
-			            & IF( _Cantidad = 1, "filtro activo", "filtros activos" )
-			    )
-			
-			VAR _Html =
-			    "<div style='box-sizing:border-box;width:120px;height:32px;line-height:32px;text-align:right;white-space:nowrap;"
-			        & "font-family:Segoe UI,sans-serif;font-size:13px;color:" & [CO Tinta Suave] & "'>" & _Contenido & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Diseño
-		lineageTag: 7d679168-9e59-510b-8e97-2244ace746d3
-
-	/// Propósito : aspecto del botón «¿Cómo leer?»; el clic lo recibe el botón transparente encima.
-	measure 'HTML Boton Como Leer' =
-			VAR _Html =
-			    "<div style='box-sizing:border-box;width:142.8px;height:44px;line-height:44px;border-radius:22px;text-align:center;"
-			        & "white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:600;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' "
-			        & "stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-4px;margin-right:8px'>"
-			        & "<circle cx='12' cy='12' r='9'/><path d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6'/>"
-			        & "<path d='M12 17h.01'/></svg>¿Cómo leer?</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Ayuda
+		displayFolder: Marco
 		lineageTag: fd7a5bd6-7ade-538c-80a5-14f8ee8a72b5
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : marcador 1 de la ayuda sobre la página, con el borde del color del lienzo.
 	measure 'HTML Marcador Ayuda 1' =
@@ -3393,7 +3341,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -4164,7 +4112,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -4831,7 +4779,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -5009,7 +4957,7 @@ table Medidas
 			
 			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el dato nombra al que más entrega.
 			VAR _HayFiltroGrupo =
-			    ISFILTERED( Grupo[NombreGrupo] )
+			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
 			
 			VAR _Candidatas =
 			    FILTER(
@@ -5347,7 +5295,7 @@ table Medidas
 			
 			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el dato nombra al que más entrega.
 			VAR _HayFiltroGrupo =
-			    ISFILTERED( Grupo[NombreGrupo] )
+			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
 			
 			VAR _MovimientoPrincipal =
 			    MAXX( FILTER( _Movimiento, [@Grupo] = _NombrePrincipal ), [@Movimiento] )
@@ -5477,7 +5425,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -5959,7 +5907,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -6590,7 +6538,7 @@ table Medidas
 			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px rgba(0,0,0,0.16);"
+			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
 			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
 			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
 			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
@@ -6612,13 +6560,6 @@ table Medidas
 		isHidden
 		displayFolder: Parámetros
 		lineageTag: cbafcfab-6176-56ec-9964-1b0804bbcb73
-
-	/// Propósito : color de la caja de filtro según el modo, de tokens.json: fondo de la
-	///             lista desplegable de los segmentadores, igual al relleno del chip.
-	measure 'CO Filtro Caja' = IF( [PA Modo] = "Oscuro", "#11151B", "#FFFFFF" )
-		isHidden
-		displayFolder: Diseño
-		lineageTag: 2b69e61b-410b-46a1-9f63-46c2db78a0bc
 
 	/// Propósito : horas de espera del usuario que pasan del tope con que se evalúa cerrarlas, en horas.
 	measure 'PA Tope Espera Horas' = 120
@@ -7179,6 +7120,30 @@ table Medidas
 		formatString: #,0
 		displayFolder: Base\Confianza
 		lineageTag: 2bd64489-67ff-5761-a75a-2fc9c12133e1
+
+	/// Propósito : botón «Restablecer filtros» de la cabecera.
+	measure 'HTML Boton Restablecer' = "<div style='box-sizing:border-box;width:148px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:13px;font-weight:600;background:" & [CO Panel] & ";border:1.5px solid " & [CO Borde] & ";color:" & [CO Tinta] & "'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='" & [CO Tinta] & "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/><path d='M3 3v5h5'/></svg>Restablecer filtros</div>"
+		isHidden
+		displayFolder: Marco
+		lineageTag: dbd687a2-f539-5005-b7c8-8420f796a708
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : rótulo que abre los filtros de categoría y canal.
+	measure 'HTML Boton Mas Filtros' = "<div style='width:116px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;box-sizing:border-box;white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:13px;font-weight:600;color:" & [CO Principal] & "'>Más filtros<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='" & [CO Tinta Suave] & "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M6 9l6 6 6-6'/></svg></div>"
+		isHidden
+		displayFolder: Marco
+		lineageTag: 9669e427-d39c-53c4-9b53-2b1ce7787265
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : rótulos del panel de categoría y canal.
+	measure 'HTML Panel Mas Filtros' = "<div style='box-sizing:border-box;width:300px;height:108px;padding:6.0px 16px;font-family:Segoe UI,sans-serif;font-size:14px;color:" & [CO Tinta] & "'><div style='height:48px;line-height:48px'>Categoría</div><div style='height:48px;line-height:48px'>Canal</div></div>"
+		isHidden
+		displayFolder: Marco
+		lineageTag: 85707130-7d90-5e1b-9089-36e38c594317
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	column Columna1
 		dataType: string

@@ -30,7 +30,6 @@ ref table CalidadCuarentena
 ref table Regla
 ref table CifraControl
 ref table Periodo
-ref table Modo
 ref table Medidas
 ref table TramoHoras
 ref table TramoAntiguedad

@@ -40,41 +40,6 @@ CARPETA_DISENO = RUTA_TOKENS.parent
 PATRON_MEZCLA_FIJA = re.compile(
     r"color-mix\(in srgb, var\(--(\w+)\) (\d+)%, var\(--(\w+)\)\)",
 )
-# El PBIP todavía pinta la paleta anterior: cada color que salga de él se quita de esta lista.
-COLORES_POR_RETIRAR = frozenset(
-    {
-        "#0B0E13",
-        "#11151B",
-        "#1A2028",
-        "#1A202800",
-        "#1C2128",
-        "#23262B",
-        "#232A34",
-        "#262D37",
-        "#2952B8",
-        "#2952B81A",
-        "#2E3642",
-        "#33373E",
-        "#43B98E",
-        "#59616E",
-        "#68737F",
-        "#68737F52",
-        "#6FA3FF",
-        "#6FA3FF24",
-        "#7088C8",
-        "#848D9A",
-        "#848D9A38",
-        "#8FB4FF",
-        "#9AA3B0",
-        "#A9BCEB",
-        "#D5D9E0",
-        "#E2B04B",
-        "#E6E9EE",
-        "#E8ECF1",
-        "#F3F4F6",
-        "#FF7B66",
-    }
-)
 
 
 def escribir_tokens(carpeta, cambiar):
@@ -197,9 +162,9 @@ def test_los_limites_del_reporte_citan_las_razones_medidas():
 # Cobertura del PBIP
 
 
-def test_el_pbip_solo_pinta_tokens_colores_sin_rol_o_por_retirar():
+def test_el_pbip_solo_pinta_tokens_o_colores_sin_rol():
     cobertura = buscar_colores_sin_token(RUTA_PBIP, leer_colores(RUTA_TOKENS))
-    assert set(cobertura.sin_token) == COLORES_POR_RETIRAR
+    assert cobertura.sin_token == {}
     assert cobertura.literales > len(COLORES_SIN_ROL)
 
 
@@ -208,7 +173,7 @@ def test_un_color_fuera_de_los_tokens_se_detecta(tmp_path):
     medidas = tmp_path / "Modelo.SemanticModel" / "definition" / "Medidas.tmdl"
     medidas.parent.mkdir(parents=True)
     medidas.write_text(
-        'measure X = "#1a1f2b" & "#123456" & "#FFFFFF00" & "rgba(0, 0, 0, 0.16)"',
+        'measure X = "#1a1f2b" & "#123456" & "#FFFFFF00" & "#00000012"',
         encoding="utf-8",
         newline="\n",
     )
@@ -217,7 +182,7 @@ def test_un_color_fuera_de_los_tokens_se_detecta(tmp_path):
     cache.write_text('{"color": "#ABCDEF"}', encoding="utf-8", newline="\n")
     cobertura = buscar_colores_sin_token(tmp_path, colores)
     assert cobertura.sin_token == {"#123456": ["Modelo.SemanticModel/definition/Medidas.tmdl"]}
-    assert cobertura.sin_rol == ["#FFFFFF00", "rgba(0,0,0,0.16)"]
+    assert cobertura.sin_rol == ["#FFFFFF00", "#00000012"]
     assert cobertura.literales == 4
     assert "#123456" in armar_reporte([], cobertura)
 

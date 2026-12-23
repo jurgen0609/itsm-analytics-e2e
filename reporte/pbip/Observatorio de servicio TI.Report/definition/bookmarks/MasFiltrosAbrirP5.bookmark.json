@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Más filtros página 5, abrir",
+  "name": "MasFiltrosAbrirP5",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "p5_btn_velo_mas",
+      "p5_pnl_mas",
+      "p5_seg_categoria",
+      "p5_seg_canal"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "p5",
+    "sections": {
+      "p5": {
+        "visualContainers": {
+          "p5_btn_velo_mas": {
+            "singleVisual": {}
+          },
+          "p5_pnl_mas": {
+            "singleVisual": {}
+          },
+          "p5_seg_categoria": {
+            "singleVisual": {}
+          },
+          "p5_seg_canal": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p4_btn_nav_p5",
   "position": {
-    "x": 0,
-    "y": 224,
-    "z": 2104,
-    "height": 48,
-    "width": 48,
-    "tabOrder": 2104
+    "x": 8,
+    "y": 440,
+    "z": 5004,
+    "height": 62,
+    "width": 72,
+    "tabOrder": 5004
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Nav Espera'"
+                  "Value": "'BTN Ir a Espera'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -189,24 +202,24 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Tiempo en espera'"
-                }
-              }
-            },
             "navigationSection": {
               "expr": {
                 "Literal": {
                   "Value": "'p5'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ir a Tiempo de espera'"
+                }
+              }
             }
           }
         }
       ]
-    }
-  },
-  "parentGroupName": "p4_grp_riel"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

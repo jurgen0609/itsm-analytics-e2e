@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p2_btn_nav_p6",
   "position": {
-    "x": 0,
-    "y": 280,
-    "z": 2105,
-    "height": 48,
-    "width": 48,
-    "tabOrder": 2105
+    "x": 8,
+    "y": 518,
+    "z": 5005,
+    "height": 62,
+    "width": 72,
+    "tabOrder": 5005
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Nav Calidad'"
+                  "Value": "'BTN Ir a Confianza'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -189,24 +202,24 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Calidad de datos'"
-                }
-              }
-            },
             "navigationSection": {
               "expr": {
                 "Literal": {
                   "Value": "'p6'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ir a Confianza de la información'"
+                }
+              }
             }
           }
         }
       ]
-    }
-  },
-  "parentGroupName": "p2_grp_riel"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

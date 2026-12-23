@@ -32,6 +32,27 @@ table Grupo
 
 		annotation SummarizationSetBy = Automatic
 
+	column OrdenGrupo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 04834345-f275-50f1-a6eb-f7880799fc6f
+		summarizeBy: none
+		sourceColumn: OrdenGrupo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nombre del grupo para el segmentador: el orden por número no afecta a los gráficos.
+	column FiltroGrupo
+		dataType: string
+		isHidden
+		lineageTag: d42c4d17-80ea-52c9-a19e-70e31a4ac0cf
+		summarizeBy: none
+		sourceColumn: FiltroGrupo
+		sortByColumn: OrdenGrupo
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Grupo = m
 		mode: import
 		source =
@@ -45,9 +66,19 @@ table Grupo
 				    EnEspanol = Table.TransformColumns(
 				        TablaOrigen,
 				        {{"NombreGrupo", each Text.Replace(_, "Group ", "Grupo "), type text}}
-				    )
+				    ),
+				    // Los grupos se listan por su número, con «Sin grupo» primero.
+				    ConOrden = Table.AddColumn(
+				        EnEspanol,
+				        "OrdenGrupo",
+				        each if [EsSinDato] then 0 else Number.From(Text.AfterDelimiter([NombreGrupo], " ")),
+				        Int64.Type
+				    ),
+				    ConFiltro = Table.DuplicateColumn(ConOrden, "NombreGrupo", "FiltroGrupo")
 				in
-				    EnEspanol
+				    ConFiltro
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["MINIMIZE_POWER_QUERY_TRANSFORMATIONS"]}
 
 	annotation PBI_ResultType = Table
 

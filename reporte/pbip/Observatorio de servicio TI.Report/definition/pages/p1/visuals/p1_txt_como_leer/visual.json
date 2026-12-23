@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p1_txt_como_leer",
   "position": {
-    "x": 1753.2,
-    "y": 26,
+    "x": 1785.2,
+    "y": 24,
     "z": 37999,
     "height": 44,
-    "width": 142.8,
+    "width": 110.8,
     "tabOrder": 37999
   },
   "visual": {

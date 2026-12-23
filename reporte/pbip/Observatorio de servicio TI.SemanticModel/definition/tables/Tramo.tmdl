@@ -26,8 +26,8 @@ table Tramo
 
 	column IdGrupoACargo
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		isAvailableInMdx: false
 		lineageTag: ad859fba-8a44-5918-868c-58b5824aa2e8
 		summarizeBy: none
@@ -55,8 +55,8 @@ table Tramo
 
 	column Horas
 		dataType: decimal
-		formatString: #,0.00
 		isHidden
+		formatString: #,0.00
 		isAvailableInMdx: false
 		lineageTag: 8aa9e0c9-3138-58af-ac4d-13fafde36ef5
 		summarizeBy: none
@@ -66,8 +66,8 @@ table Tramo
 
 	column HorasDelEstado
 		dataType: decimal
-		formatString: #,0.00
 		isHidden
+		formatString: #,0.00
 		isAvailableInMdx: false
 		lineageTag: 93025416-7e4b-50fb-acf3-c04cfe2d5b7a
 		summarizeBy: none

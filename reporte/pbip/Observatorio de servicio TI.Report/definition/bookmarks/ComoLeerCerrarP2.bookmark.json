@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
   "displayName": "Cómo leer SLA y resolución, cerrar",
   "name": "ComoLeerCerrarP2",
   "options": {
@@ -21,13 +21,6 @@
     "sections": {
       "p2": {
         "visualContainers": {
-          "p2_btn_fondo_ayuda": {
-            "singleVisual": {
-              "display": {
-                "mode": "hidden"
-              }
-            }
-          },
           "p2_txt_marca_1": {
             "singleVisual": {
               "display": {
