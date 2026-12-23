@@ -4,7 +4,7 @@
 --             gold.dim_prioridad, gold.dim_grupo, gold.dim_categoria y gold.dim_canal.
 -- Salidas   : una fila por incidente, con sus fechas, el mes y la marca de período representativo
 --             de apertura y de resolución, sus atributos y sus horas por clase de estado.
--- Ejecución : la corre herramientas/extraer_prototipo.py; solo lectura.
+-- Ejecución : la corre herramientas/extraer_estados.py; solo lectura.
 
 SELECT
     hin.NumeroIncidente

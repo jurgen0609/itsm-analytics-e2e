@@ -213,6 +213,24 @@ actualizaciones (H7).
 | `IdLotePublicacion` | int | Lote que publicó el evento. |
 | `FechaPublicacion` | datetime2(0) | Reloj de la API en ese lote. |
 
+### gold.vw_tramo_incidente
+
+Grano: un tramo continuo de un incidente en un mismo estado con un mismo grupo, hasta su resolución
+([ADR 0020](adr/0020-espera-en-una-vista-de-gold.md)). El primer intervalo va de la apertura al primer
+evento, con su estado y su grupo (enmienda E7). Los incidentes sin fecha de resolución no entran.
+Origen: `hecho_transicion`, `hecho_incidente` y `dim_estado`. No forma parte del producto gold.
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `NumeroIncidente` | nvarchar(100) | Incidente del tramo. |
+| `NumeroTramo` | int | Posición del tramo dentro del incidente, desde 1. |
+| `IdGrupoACargo` | int | Grupo que tenía el incidente durante el tramo (`dim_grupo`). |
+| `NombreEstado` | nvarchar(100) | Estado durante el tramo. |
+| `ClaseEstado` | varchar(10) | `cola`, `trabajo`, `espera`, `resuelto` o `cerrado`. |
+| `Horas` | decimal(12,4) | Duración del tramo, recortada a la ventana de apertura a resolución. |
+| `HorasDelEstado` | decimal(12,4) | Horas del estado continuo al que pertenece el tramo, aunque cambie el grupo. |
+| `EsInicioDeEstado` | bit | 1 en el primer tramo de cada estado continuo: la fila con la que ese estado se cuenta. |
+
 ### gold.vw_calidad_lote
 
 Grano: un lote de ingesta. Alimenta la página Calidad de datos. Origen: `ctrl.lote`, `ctrl.paso` y

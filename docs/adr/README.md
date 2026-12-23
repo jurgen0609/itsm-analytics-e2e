@@ -22,9 +22,11 @@ Dónde actúa cada uno en el flujo: [arquitectura](../arquitectura.md#decisiones
 | [0010](0010-reglas-sobre-estado-candidato.md) | Reglas de calidad en SQL sobre el estado candidato, con silver en funciones en línea | T4 | 2026-12-01 | aceptada |
 | [0011](0011-gold-en-la-transaccion-de-publicacion.md) | Gold reconstruido en la transacción de publicación, con CC01 como compuerta | T5 | 2026-12-01 | aceptada |
 | [0012](0012-gold-para-refresco-incremental.md) | Gold preparado para el refresco incremental de Power BI | ajuste a T5 | 2026-12-01 | aceptada |
-| [0013](0013-interruptor-de-modo-con-chrome-en-visuales.md) | Interruptor de modo claro y oscuro con el chrome en visuales de imagen | T7 | 2026-12-02 | aceptada |
+| [0013](0013-interruptor-de-modo-con-chrome-en-visuales.md) | Interruptor de modo claro y oscuro con el chrome en visuales de imagen | T7 | 2026-12-02 | reemplazada por 0019 |
 | [0014](0014-cuadre-del-modelo-con-evidencia-y-huella.md) | Cuadre del modelo con evidencia versionada y huella del TMDL | T7 | 2026-12-03 | aceptada |
 | [0015](0015-bpa-en-el-gate-local.md) | Best Practice Analyzer en el gate local, con excepciones declaradas en el modelo | T7 | 2026-12-03 | aceptada |
 | [0016](0016-gold-como-producto-de-datos.md) | Gold como producto de datos versionado, en Parquet con manifiesto | posterior a T7 | 2026-12-07 | aceptada |
 | [0017](0017-ci-por-niveles.md) | CI por niveles: lo crucial en cada pull request y la suite completa en el pase a producción | posterior a T7 | 2026-12-07 | aceptada |
 | [0018](0018-un-solo-formato-de-cifras.md) | Un solo formato de cifras para cualquier lector: `1,237.6` y meses en español de Perú | posterior a T7 | 2026-12-10 | aceptada |
+| [0019](0019-un-solo-modo-claro.md) | Un solo modo, claro | rediseño | 2026-12-23 | aceptada |
+| [0020](0020-espera-en-una-vista-de-gold.md) | La espera por grupo a cargo sale de una vista de gold | rediseño | 2026-12-23 | aceptada |

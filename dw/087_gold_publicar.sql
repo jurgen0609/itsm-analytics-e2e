@@ -1,9 +1,12 @@
 -- Propósito : reconstruye la estrella de gold desde silver: mantiene las dimensiones con clave
---             estable y vuelve a cargar los dos hechos con todo lo publicado.
+--             estable y vuelve a cargar los dos hechos con todo lo publicado. Sobre ellos, la
+--             vista de tramos reparte cada incidente resuelto por estado y grupo a cargo (ADR 0020).
 -- Entradas  : silver.LeerEventos y silver.LeerIncidentes, solo lo publicado; ctrl.lote, cfg.estado y
 --             cfg.periodo.
 -- Salidas   : las tablas de gold de dw/086_gold_modelo.sql; @FilasIncidente y @FilasTransicion,
 --             las filas cargadas en cada hecho. FechaPublicacion sale de ctrl.lote.RelojApi.
+--             gold.vw_tramo_incidente, una fila por tramo continuo de un incidente en un mismo
+--             estado con un mismo grupo, hasta su resolución.
 -- Ejecución : EXEC gold.PublicarGold @FilasIncidente OUTPUT, @FilasTransicion OUTPUT; solo dentro
 --             de la transacción de ctrl.PublicarLote (ADR 0011). Reejecutable: con el mismo silver
 --             deja el mismo gold y las mismas claves.
@@ -458,3 +461,153 @@ BEGIN
     INNER JOIN MinutosPorClase AS mpc
         ON hin.NumeroIncidente = mpc.NumeroIncidente;
 END;
+GO
+
+-- HorasDelEstado suma el estado continuo aunque cambie el grupo, y EsInicioDeEstado marca la única
+-- fila con la que ese estado se cuenta.
+CREATE OR ALTER VIEW gold.vw_tramo_incidente
+AS
+WITH Intervalos AS (
+    -- Cada evento abre un intervalo hasta el siguiente, con su estado y su grupo.
+    SELECT
+        htr.NumeroIncidente
+        , htr.OrdenEvento AS Orden
+        , htr.IdEstado
+        , htr.IdGrupo
+        , htr.FechaEvento AS Inicio
+        , LEAD(htr.FechaEvento) OVER (
+            PARTITION BY htr.NumeroIncidente
+            ORDER BY htr.OrdenEvento
+        ) AS Fin
+    FROM gold.hecho_transicion AS htr
+    UNION ALL
+    -- El primer intervalo va de la apertura al primer evento, con el estado y el grupo de ese
+    -- evento (enmienda E7).
+    SELECT
+        htr.NumeroIncidente
+        , 0 AS Orden
+        , htr.IdEstado
+        , htr.IdGrupo
+        , hin.FechaApertura AS Inicio
+        , htr.FechaEvento AS Fin
+    FROM gold.hecho_transicion AS htr
+    INNER JOIN gold.hecho_incidente AS hin
+        ON htr.NumeroIncidente = hin.NumeroIncidente
+    WHERE htr.OrdenEvento = 1
+)
+
+, Recortados AS (
+    SELECT
+        itv.NumeroIncidente
+        , itv.Orden
+        , itv.IdEstado
+        , itv.IdGrupo
+        -- Se redondea por intervalo, como HorasDesdeAnterior en gold.hecho_transicion.
+        , CONVERT(
+            DECIMAL(12, 4)
+            , GREATEST(
+                0
+                , DATEDIFF(
+                    MINUTE
+                    , GREATEST(itv.Inicio, hin.FechaApertura)
+                    , LEAST(COALESCE(itv.Fin, hin.FechaResolucion), hin.FechaResolucion)
+                )
+            ) / 60.0
+        ) AS Horas
+    FROM Intervalos AS itv
+    INNER JOIN gold.hecho_incidente AS hin
+        ON itv.NumeroIncidente = hin.NumeroIncidente
+    -- Sin fecha de resolución las dos comparaciones son desconocidas y el incidente no entra.
+    WHERE
+        hin.FechaApertura IS NOT NULL
+        AND (itv.Inicio < hin.FechaResolucion OR itv.Fin <= hin.FechaResolucion)
+)
+
+, Anteriores AS (
+    SELECT
+        rec.NumeroIncidente
+        , rec.Orden
+        , rec.IdEstado
+        , rec.IdGrupo
+        , rec.Horas
+        , LAG(rec.IdEstado) OVER (
+            PARTITION BY rec.NumeroIncidente
+            ORDER BY rec.Orden
+        ) AS IdEstadoPrevio
+        , LAG(rec.IdGrupo) OVER (
+            PARTITION BY rec.NumeroIncidente
+            ORDER BY rec.Orden
+        ) AS IdGrupoPrevio
+    FROM Recortados AS rec
+)
+
+, Marcas AS (
+    SELECT
+        ant.NumeroIncidente
+        , ant.Orden
+        , ant.IdEstado
+        , ant.IdGrupo
+        , ant.Horas
+        -- El primer intervalo no tiene previo: la comparación es desconocida y abre estado y tramo.
+        , IIF(ant.IdEstado = ant.IdEstadoPrevio, 0, 1) AS EsNuevoEstado
+        , IIF(
+            ant.IdEstado = ant.IdEstadoPrevio AND ant.IdGrupo = ant.IdGrupoPrevio, 0, 1
+        ) AS EsNuevoTramo
+    FROM Anteriores AS ant
+)
+
+, Numerados AS (
+    SELECT
+        mar.NumeroIncidente
+        , mar.IdEstado
+        , mar.IdGrupo
+        , mar.Horas
+        , mar.EsNuevoEstado
+        , SUM(mar.EsNuevoEstado) OVER (
+            PARTITION BY mar.NumeroIncidente
+            ORDER BY mar.Orden
+            ROWS UNBOUNDED PRECEDING
+        ) AS NumeroEstado
+        , SUM(mar.EsNuevoTramo) OVER (
+            PARTITION BY mar.NumeroIncidente
+            ORDER BY mar.Orden
+            ROWS UNBOUNDED PRECEDING
+        ) AS NumeroTramo
+    FROM Marcas AS mar
+)
+
+, Tramos AS (
+    SELECT
+        num.NumeroIncidente
+        , num.NumeroTramo
+        , num.NumeroEstado
+        , num.IdEstado
+        , num.IdGrupo
+        , SUM(num.Horas) AS Horas
+        , MAX(num.EsNuevoEstado) AS EsInicioDeEstado
+    FROM Numerados AS num
+    GROUP BY
+        num.NumeroIncidente
+        , num.NumeroTramo
+        , num.NumeroEstado
+        , num.IdEstado
+        , num.IdGrupo
+)
+
+SELECT
+    trm.NumeroIncidente
+    , trm.NumeroTramo
+    , trm.IdGrupo AS IdGrupoACargo
+    , est.NombreEstado
+    , est.ClaseEstado
+    , CONVERT(DECIMAL(12, 4), trm.Horas) AS Horas
+    , CONVERT(
+        DECIMAL(12, 4)
+        , SUM(trm.Horas) OVER (
+            PARTITION BY trm.NumeroIncidente, trm.NumeroEstado
+        )
+    ) AS HorasDelEstado
+    , CONVERT(BIT, trm.EsInicioDeEstado) AS EsInicioDeEstado
+FROM Tramos AS trm
+INNER JOIN gold.dim_estado AS est
+    ON trm.IdEstado = est.IdEstado;

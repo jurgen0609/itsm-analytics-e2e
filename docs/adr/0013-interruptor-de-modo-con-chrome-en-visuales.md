@@ -1,6 +1,6 @@
 # ADR 0013: interruptor de modo claro y oscuro con el chrome en visuales de imagen
 
-- Estado: aceptada
+- Estado: reemplazada por [0019](0019-un-solo-modo-claro.md), que rige cuando se reconstruya el reporte
 - Fecha: 2026-12-02
 - Tramo: T7, paso 4 del [plan](../plan.md), parte B
 
