@@ -9,6 +9,15 @@
         "page": "2.3.1"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "andelia-claro.json",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -88,6 +97,11 @@
           "name": "p6.svg",
           "path": "p6.svg",
           "type": "Image"
+        },
+        {
+          "name": "andelia-claro.json",
+          "path": "andelia-claro.json",
+          "type": "CustomTheme"
         }
       ]
     }

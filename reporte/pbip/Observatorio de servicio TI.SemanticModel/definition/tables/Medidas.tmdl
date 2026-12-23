@@ -1669,14 +1669,19 @@ table Medidas
 			VAR _Prioridad =
 			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
 			
-			VAR _Complemento =
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
 			    SWITCH(
 			        TRUE()
 			        , _SinGrupo, " sin grupo"
 			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
-			        , NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad
 			        , ""
 			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
 			
 			VAR _Resueltos =
 			    COALESCE( [Incidentes Resueltos], 0 )
@@ -1687,8 +1692,17 @@ table Medidas
 			VAR _Fuera =
 			    _Resueltos - _Cumplen
 			
+			VAR _Adjetivo =
+			    IF( NOT ISBLANK( _Prioridad ), " " & LEFT( _Prioridad, LEN( _Prioridad ) - 1 ) & "os" )
+			
+			VAR _ComplementoBreve =
+			    IF( ISBLANK( _Prioridad ), _Complemento, _Adjetivo & _DeGrupo )
+			
 			VAR _Quienes =
 			    FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " incidentes" & _Complemento
+			
+			VAR _QuienesBreve =
+			    FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " incidentes" & _ComplementoBreve
 			
 			VAR _MayoTotal =
 			    COALESCE( CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Mayo" ), 0 )
@@ -1719,19 +1733,36 @@ table Medidas
 			VAR _Verbo =
 			    IF( _Fuera = 1, "incumplió", "incumplieron" )
 			
-			VAR _Completo =
-			    FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _Quienes & " " & _Verbo & " el SLA" & _Cierre
-			
-			VAR _Breve =
-			    FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " incidentes " & LEFT( _Prioridad, LEN( _Prioridad ) - 1 ) & "os " & _Verbo & " el SLA" & _Cierre
-			
-			VAR _SinMes =
+			VAR _SinMesCompleto =
 			    SWITCH(
 			        TRUE()
 			        , _Fuera = 0, "Los " & _Quienes & " cumplieron el SLA"
 			        , _Cumplen = 0, "Ninguno de los " & _Quienes & " cumplió el SLA"
-			        , LEN( _Completo ) > 90 && NOT ISBLANK( _Prioridad ) && ISBLANK( _Grupo ), _Breve
-			        , _Completo
+			        , FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _Quienes & " " & _Verbo & " el SLA" & _Cierre
+			    )
+			
+			VAR _SinMesBreve =
+			    SWITCH(
+			        TRUE()
+			        , _Fuera = 0, "Los " & _QuienesBreve & " cumplieron el SLA"
+			        , _Cumplen = 0, "Ninguno de los " & _QuienesBreve & " cumplió el SLA"
+			        , FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _QuienesBreve & " " & _Verbo & " el SLA" & _Cierre
+			    )
+			
+			VAR _SinMesSinCierre =
+			    SWITCH(
+			        TRUE()
+			        , _Fuera = 0, "Los " & _QuienesBreve & " cumplieron el SLA"
+			        , _Cumplen = 0, "Ninguno de los " & _QuienesBreve & " cumplió el SLA"
+			        , FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _QuienesBreve & " " & _Verbo & " el SLA"
+			    )
+			
+			VAR _SinMes =
+			    SWITCH(
+			        TRUE()
+			        , LEN( _SinMesCompleto ) <= 90, _SinMesCompleto
+			        , LEN( _SinMesBreve ) <= 90, _SinMesBreve
+			        , _SinMesSinCierre
 			    )
 			
 			VAR _PrevioTotal =
@@ -1743,9 +1774,16 @@ table Medidas
 			VAR _Quien =
 			    SWITCH(
 			        TRUE()
-			        , NOT ISBLANK( _Grupo ) && NOT _SinGrupo, "del " & _Grupo
+			        , NOT ISBLANK( _Grupo ) && NOT _SinGrupo && ISBLANK( _Prioridad ), "del " & _Grupo
 			        , ISBLANK( _Grupo ) && NOT ISBLANK( _Prioridad ), "de la prioridad " & _Prioridad
 			        , "de los incidentes" & _Complemento
+			    )
+			
+			VAR _QuienBreve =
+			    IF(
+			        NOT ISBLANK( _Grupo ) && NOT ISBLANK( _Prioridad )
+			        , "de los incidentes" & _ComplementoBreve
+			        , _Quien
 			    )
 			
 			VAR _Ahora =
@@ -1754,20 +1792,53 @@ table Medidas
 			VAR _Antes =
 			    IF( COALESCE( _PrevioTotal - _PrevioCumplen, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _PrevioTotal - _PrevioCumplen ), _PrevioTotal ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _PrevioTotal - _PrevioCumplen ), _PrevioTotal ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _PrevioTotal - _PrevioCumplen ), _PrevioTotal ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _PrevioTotal - _PrevioCumplen ), _PrevioTotal ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
 			
-			VAR _ConMes =
+			VAR _Comparacion =
+			    IF( _Ahora = _Antes, ", igual que en ", ", vs " & _Antes & " en " ) & LOWER( _Previo )
+			
+			VAR _ConMesCompleto =
 			    SWITCH(
 			        TRUE()
 			        , _Fuera = 0, "En " & _Mes & ", los " & _Quienes & " cumplieron el SLA"
 			        , _Cumplen = 0, "En " & _Mes & ", ninguno de los " & _Quienes & " cumplió el SLA"
 			        , _PrevioTotal = 0, "En " & _Mes & ", " & FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _Quienes & " " & _Verbo & " el SLA"
-			        , "En " & _Mes & " incumplió el SLA el " & _Ahora & " " & _Quien
-			            & IF( _Ahora = _Antes, ", igual que en ", ", vs " & _Antes & " en " ) & LOWER( _Previo )
+			        , "En " & _Mes & " incumplió el SLA el " & _Ahora & " " & _Quien & _Comparacion
 			    )
+			
+			VAR _ConMesBreve =
+			    SWITCH(
+			        TRUE()
+			        , _Fuera = 0, "En " & _Mes & ", los " & _QuienesBreve & " cumplieron el SLA"
+			        , _Cumplen = 0, "En " & _Mes & ", ninguno de los " & _QuienesBreve & " cumplió el SLA"
+			        , _PrevioTotal = 0, "En " & _Mes & ", " & FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _QuienesBreve & " " & _Verbo & " el SLA"
+			        , "En " & _Mes & " incumplió el SLA el " & _Ahora & " " & _QuienBreve & _Comparacion
+			    )
+			
+			VAR _ConMesSinCierre =
+			    SWITCH(
+			        TRUE()
+			        , _Fuera = 0, "En " & _Mes & ", los " & _QuienesBreve & " cumplieron el SLA"
+			        , _Cumplen = 0, "En " & _Mes & ", ninguno de los " & _QuienesBreve & " cumplió el SLA"
+			        , _PrevioTotal = 0, "En " & _Mes & ", " & FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " de " & _QuienesBreve & " " & _Verbo & " el SLA"
+			        , "En " & _Mes & " incumplió el SLA el " & _Ahora & " " & _QuienBreve
+			    )
+			
+			VAR _ConMes =
+			    SWITCH(
+			        TRUE()
+			        , LEN( _ConMesCompleto ) <= 90, _ConMesCompleto
+			        , LEN( _ConMesBreve ) <= 90, _ConMesBreve
+			        , _ConMesSinCierre
+			    )
+			
+			VAR _Unico =
+			    IF( _HayMes, "En " & _Mes & ", el", "El" ) & " único incidente" & _Complemento
+			        & IF( _Fuera = 0, " cumplió", " incumplió" ) & " el SLA"
 			
 			VAR _Titular =
 			    SWITCH(
 			        TRUE()
 			        , _Resueltos = 0, "Sin incidentes resueltos con este filtro"
+			        , _Resueltos = 1, _Unico
 			        , _HayMes, _ConMes
 			        , _SinMes
 			    )
@@ -5699,8 +5770,12 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : rótulo que abre los filtros de categoría y canal.
-	measure 'HTML Boton Mas Filtros' = "<div style='width:116px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;box-sizing:border-box;white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:13px;font-weight:600;color:" & [CO Principal] & "'>Más filtros<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='" & [CO Tinta Suave] & "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M6 9l6 6 6-6'/></svg></div>"
+	/// Propósito : rótulo que abre los filtros de categoría y canal, con cuántos están puestos.
+	measure 'HTML Boton Mas Filtros' =
+			VAR _Filtrados =
+			    INT( ISFILTERED( Categoria[NombreCategoria] ) ) + INT( ISFILTERED( Canal[NombreCanal] ) )
+			
+			RETURN "<div style='width:136px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;box-sizing:border-box;white-space:nowrap;font-family:Segoe UI,sans-serif;font-size:13px;font-weight:600;color:" & [CO Principal] & "'>Más filtros" & ( IF( _Filtrados > 0, " (" & _Filtrados & ")" ) ) & "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='" & [CO Tinta Suave] & "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M6 9l6 6 6-6'/></svg></div>"
 		isHidden
 		displayFolder: Marco
 		lineageTag: 9669e427-d39c-53c4-9b53-2b1ce7787265
@@ -5861,14 +5936,19 @@ table Medidas
 			VAR _Prioridad =
 			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
 			
-			VAR _Complemento =
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
 			    SWITCH(
 			        TRUE()
 			        , _SinGrupo, " sin grupo"
 			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
-			        , NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad
 			        , ""
 			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
 			
 			VAR _Titulo =
 			    "Cumplimiento de SLA y backlog"
@@ -5911,6 +5991,18 @@ table Medidas
 			        )
 			    )
 			
+			VAR _Sla =
+			    IF(
+			        _Resueltos = 0
+			        , "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin casos</div>"
+			        , "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Cumplen, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</div>"
+			        & ( _Chip )
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( FORMAT( COALESCE( _Cumplen, 0 ), "#,0", [PA Locale] ) & " de " & FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " a tiempo" ) & "</div>"
+			    )
+			
+			VAR _Abiertos =
+			    COALESCE( [Incidentes], 0 )
+			
 			VAR _Corte =
 			    [PA Fecha Corte Por Defecto]
 			
@@ -5930,9 +6022,10 @@ table Medidas
 			    COALESCE( [Backlog], 0 )
 			
 			VAR _Pico =
-			    IF(
-			        _Ultimo = _Maximo
-			        , "Es el máximo del período"
+			    SWITCH(
+			        TRUE()
+			        , _Maximo = 0, "Sin backlog en el período"
+			        , _Ultimo = _Maximo, "Es el máximo del período"
 			        , "Máximo: " & FORMAT( COALESCE( _Maximo, 0 ), "#,0", [PA Locale] ) & " el " & FORMAT( DAY( _DiaMaximo ), "0" ) & " de " & LOWER( FORMAT( _DiaMaximo, "MMMM", [PA Locale Fecha] ) )
 			    )
 			
@@ -5942,12 +6035,10 @@ table Medidas
 			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>Porcentaje resuelto dentro del plazo cada semana e incidentes abiertos cada día</div></div>"
 			        & "<div style='display:grid;grid-template-rows:repeat(3,1fr);height:492px;border-left:1px solid " & [CO Borde] & ";padding-left:32px'>"
 			        & "<div style='align-self:center'><div style='font-size:14px;font-weight:600;line-height:20px'>Cumplimiento de SLA</div>"
-			        & "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Cumplen, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cumplen ), _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</div>"
-			        & ( _Chip )
-			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( FORMAT( COALESCE( _Cumplen, 0 ), "#,0", [PA Locale] ) & " de " & FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " a tiempo" ) & "</div></div>"
+			        & ( _Sla ) & "</div>"
 			        & "<div style='align-self:center;border-top:1px solid " & [CO Borde] & ";padding-top:14px'><div style='font-size:14px;font-weight:600;line-height:20px'>Incidentes resueltos</div>"
 			        & "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) ) & "</div>"
-			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( FORMAT( COALESCE( [Incidentes], 0 ), "#,0", [PA Locale] ) & " abiertos en el período" ) & "</div></div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( _Abiertos = 1, "1 abierto", FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " abiertos" ) & " en el período" ) & "</div></div>"
 			        & "<div style='align-self:center;border-top:1px solid " & [CO Borde] & ";padding-top:14px'><div style='font-size:14px;font-weight:600;line-height:20px'>" & ( "Backlog al " & FORMAT( DAY( _Corte ), "0" ) & " de " & LOWER( FORMAT( _Corte, "MMMM", [PA Locale Fecha] ) ) ) & "</div>"
 			        & "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( FORMAT( COALESCE( _Ultimo, 0 ), "#,0", [PA Locale] ) ) & "</div>"
 			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( _Pico ) & "</div></div></div></div>"
@@ -5982,17 +6073,26 @@ table Medidas
 			VAR _MedianaMarzo =
 			    COALESCE( CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Marzo" ), 0 )
 			
+			VAR _CasosMarzo =
+			    COALESCE( CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Marzo" ), 0 )
+			
 			VAR _MediaAbril =
 			    COALESCE( CALCULATE( [MTTR Horas], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Abril" ), 0 )
 			
 			VAR _MedianaAbril =
 			    COALESCE( CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Abril" ), 0 )
 			
+			VAR _CasosAbril =
+			    COALESCE( CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Abril" ), 0 )
+			
 			VAR _MediaMayo =
 			    COALESCE( CALCULATE( [MTTR Horas], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Mayo" ), 0 )
 			
 			VAR _MedianaMayo =
 			    COALESCE( CALCULATE( [Mediana Horas A Resolucion], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Mayo" ), 0 )
+			
+			VAR _CasosMayo =
+			    COALESCE( CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Periodo ), REMOVEFILTERS( Fecha ), Periodo[NombrePeriodo] = "Mayo" ), 0 )
 			
 			VAR _MayorMes =
 			    MAX( MAX( _MediaMarzo, _MediaAbril ), _MediaMayo )
@@ -6018,22 +6118,36 @@ table Medidas
 			VAR _MayorFase =
 			    MAX( MAX( _HorasCola, _HorasTrabajo ), MAX( _HorasEspera, _HorasPrevio ) )
 			
+			VAR _Cabeza =
+			    IF(
+			        _Resueltos = 0
+			        , "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin casos</div>"
+			        , "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Media, 0 ) = 0, "0 h", IF( ROUND( ROUND( _Media, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _Media, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _Media, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _Media, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</div><div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>por incidente</div>"
+			    )
+			
+			VAR _Fases =
+			    IF(
+			        _Resueltos = 0
+			        , "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin casos</div>"
+			        , "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En cola</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasCola ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasCola, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasCola, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En trabajo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasTrabajo ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasTrabajo, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasTrabajo, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En espera</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasEspera ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Principal] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasEspera, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasEspera, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>Resuelto y reabierto</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasPrevio ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasPrevio, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasPrevio, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			    )
+			
 			VAR _Html =
 			    "<style>.tarjeta-tiempo .reverso{opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .16s ease-out,transform .16s ease-out}.tarjeta-tiempo:hover .reverso{opacity:1;transform:none;pointer-events:auto}@media (prefers-reduced-motion:reduce){.tarjeta-tiempo .reverso{transition:none}}</style>"
 			        & "<div class='tarjeta-tiempo' style='position:relative;box-sizing:border-box;width:586px;height:372px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
 			        & "<div style='display:flex;justify-content:space-between;align-items:center'><div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Tiempo medio de resolución</div><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='" & [CO Principal] & "' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5'/></svg></div>"
-			        & "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Media, 0 ) = 0, "0 h", IF( ROUND( ROUND( _Media, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _Media, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _Media, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _Media, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</div><div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>por incidente</div>"
+			        & ( _Cabeza )
 			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:28px;margin-top:26px;font-size:12.5px;color:" & [CO Tinta Suave] & "'><i></i><span style='grid-column:span 2;text-align:right'>Promedio</span><span style='text-align:right'>La mitad tardó menos de</span></div>"
-			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Marzo", 600, 400 ) ) & "'><span>Marzo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaMarzo ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Marzo", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _MediaMarzo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaMarzo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaMarzo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaMarzo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaMarzo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _MedianaMarzo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaMarzo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</span></div>"
-			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Abril", 600, 400 ) ) & "'><span>Abril</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaAbril ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Abril", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _MediaAbril, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaAbril, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaAbril, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaAbril, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaAbril, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _MedianaAbril, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaAbril, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaAbril, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaAbril, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaAbril, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</span></div>"
-			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Mayo", 600, 400 ) ) & "'><span>Mayo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaMayo ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Mayo", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _MediaMayo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaMayo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaMayo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaMayo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaMayo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _MedianaMayo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaMayo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaMayo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaMayo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaMayo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Marzo", 600, 400 ) ) & "'><span>Marzo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaMarzo ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Marzo", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right" & ( IF( _CasosMarzo = 0, ";font-weight:400" ) ) & "'>" & ( IF( _CasosMarzo = 0, "Sin casos", IF( COALESCE( _MediaMarzo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaMarzo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaMarzo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaMarzo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaMarzo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</b><span style='text-align:right'>" & ( IF( _CasosMarzo > 0, IF( COALESCE( _MedianaMarzo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaMarzo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaMarzo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Abril", 600, 400 ) ) & "'><span>Abril</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaAbril ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Abril", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right" & ( IF( _CasosAbril = 0, ";font-weight:400" ) ) & "'>" & ( IF( _CasosAbril = 0, "Sin casos", IF( COALESCE( _MediaAbril, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaAbril, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaAbril, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaAbril, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaAbril, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</b><span style='text-align:right'>" & ( IF( _CasosAbril > 0, IF( COALESCE( _MedianaAbril, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaAbril, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaAbril, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaAbril, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaAbril, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</span></div>"
+			        & "<div style='display:grid;grid-template-columns:72px 1fr 76px 160px;column-gap:12px;align-items:center;height:40px;border-top:1px solid " & [CO Borde] & ";font-size:14px;font-weight:" & ( IF( _Periodo = "Mayo", 600, 400 ) ) & "'><span>Mayo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _MediaMayo ), _MayorMes ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( _Periodo = "Mayo", [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right" & ( IF( _CasosMayo = 0, ";font-weight:400" ) ) & "'>" & ( IF( _CasosMayo = 0, "Sin casos", IF( COALESCE( _MediaMayo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MediaMayo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MediaMayo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MediaMayo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MediaMayo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</b><span style='text-align:right'>" & ( IF( _CasosMayo > 0, IF( COALESCE( _MedianaMayo, 0 ) = 0, "0 h", IF( ROUND( ROUND( _MedianaMayo, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _MedianaMayo, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _MedianaMayo, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _MedianaMayo, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</span></div>"
 			        & "<div style='position:absolute;left:24px;bottom:18px;font-size:13.5px;line-height:20px;color:" & [CO Principal] & ";text-decoration:underline;text-underline-offset:3px'>Ver el tiempo de espera</div>"
 			        & "<div class='reverso' style='position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:20px 24px;background:" & [CO Panel] & ";border-top:3px solid " & [CO Principal] & ";border-radius:12px'>"
 			        & "<div style='font-size:18px;font-weight:600;line-height:24px;margin-bottom:24px'>Tiempo medio por fase</div>"
-			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En cola</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasCola ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasCola, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasCola, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasCola, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasCola ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
-			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En trabajo</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasTrabajo ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasTrabajo, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasTrabajo, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasTrabajo, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasTrabajo ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
-			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>En espera</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasEspera ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Principal] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasEspera, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasEspera, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasEspera, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasEspera ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
-			        & "<div style='display:grid;grid-template-columns:148px 1fr 64px 64px;column-gap:12px;align-items:center;height:56px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span>Resuelto y reabierto</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasPrevio ), _MayorFase ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( DIVIDE( _HorasPrevio, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _HorasPrevio, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasPrevio, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasPrevio ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			        & ( _Fases )
 			        & "<div style='position:absolute;left:24px;bottom:18px;font-size:13.5px;line-height:20px;color:" & [CO Principal] & ";text-decoration:underline;text-underline-offset:3px'>Ver el tiempo de espera</div></div></div>"
 			
 			RETURN _Html
@@ -6045,6 +6159,9 @@ table Medidas
 
 	/// Propósito : horas de espera por respuesta del usuario y las esperas que pasan del tope.
 	measure 'HTML Tarjeta Usuario' =
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
 			VAR _Horas =
 			    COALESCE( [Horas De Espera Del Usuario], 0 )
 			
@@ -6066,13 +6183,20 @@ table Medidas
 			VAR _Frase =
 			    IF( _Largas = 1, "1 espera pasó", FORMAT( COALESCE( _Largas, 0 ), "#,0", [PA Locale] ) & " esperas pasaron" )
 			
+			VAR _Cifra =
+			    "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 h", IF( ROUND( ROUND( _Horas, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _Horas, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _Horas, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _Horas, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</div>"
+			
 			VAR _Cuerpo =
 			    SWITCH(
 			        TRUE()
-			        , _Horas = 0, "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin esperas por respuesta del usuario</div>"
-			        , _Largas = 0, "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de la espera" ) & "</div>"
+			        , _Resueltos = 0, "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin casos</div>"
+			        , _Horas = 0, _Cifra
+			            & "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin esperas por respuesta del usuario</div>"
+			        , _Largas = 0, _Cifra
+			            & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de la espera" ) & "</div>"
 			            & "<div style='margin-top:20px;font-size:15px;line-height:22px'>" & ( "Ninguna espera pasó de " & _Dias & " días" ) & "</div>"
-			        , "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de la espera" ) & "</div>"
+			        , _Cifra
+			            & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Horas ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de la espera" ) & "</div>"
 			            & "<div style='margin-top:20px;font-size:15px;line-height:22px'>" & ( _Frase & " de " & _Dias & " días" ) & "</div>"
 			        & "<div style='display:grid;grid-template-columns:116px 1fr 64px;column-gap:12px;align-items:center;height:34px;font-size:14px'><span>De las esperas</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _Largas ), _Esperas ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _Largas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Largas ), _Esperas ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Largas ), _Esperas ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Largas ), _Esperas ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Largas ), _Esperas ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</b></div>"
 			        & "<div style='display:grid;grid-template-columns:116px 1fr 64px;column-gap:12px;align-items:center;height:34px;font-size:14px'><span>De sus horas</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasLargas ), _Horas ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Principal] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _HorasLargas, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasLargas ), _Horas ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasLargas ), _Horas ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasLargas ), _Horas ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasLargas ), _Horas ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</b></div>"
@@ -6082,7 +6206,6 @@ table Medidas
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:587px;height:372px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
 			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Espera por respuesta de usuarios</div>"
-			        & "<div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( COALESCE( _Horas, 0 ) = 0, "0 h", IF( ROUND( ROUND( _Horas, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _Horas, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _Horas, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _Horas, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</div>"
 			        & ( _Cuerpo )
 			        & "<div style='position:absolute;left:24px;bottom:18px;font-size:13.5px;line-height:20px;color:" & [CO Principal] & ";text-decoration:underline;text-underline-offset:3px'>Ver el tiempo de espera</div></div>"
 			
@@ -6107,14 +6230,22 @@ table Medidas
 			VAR _Prioridad =
 			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
 			
-			VAR _Complemento =
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
 			    SWITCH(
 			        TRUE()
 			        , _SinGrupo, " sin grupo"
 			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
-			        , NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad
 			        , ""
 			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
 			
 			VAR _PorPrioridad =
 			    NOT ISBLANK( _Grupo )
@@ -6189,9 +6320,10 @@ table Medidas
 			    )
 			
 			VAR _Cuerpo =
-			    IF(
-			        ISEMPTY( _Filas )
-			        , "<div style='margin-top:20px;font-size:15px;line-height:22px'>Ningún incidente incumplió el SLA</div>"
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "<div style='margin-top:20px;font-size:15px;line-height:22px'>Sin casos</div>"
+			        , ISEMPTY( _Filas ), "<div style='margin-top:20px;font-size:15px;line-height:22px'>Ningún incidente incumplió el SLA</div>"
 			        , "<div style='display:grid;grid-template-columns:92px 1fr 64px 104px;column-gap:12px;align-items:center;height:28px;margin-top:8px;font-size:12.5px;color:" & [CO Tinta Suave] & "'><i></i><span style='grid-column:span 2;text-align:right'>Incumplieron</span><span style='text-align:right'>% de sus casos</span></div>"
 			        & ( CONCATENATEX(
 			            _Top
