@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p1_btn_ver_sla",
   "position": {
-    "x": 1705,
-    "y": 346,
-    "z": 1031,
-    "height": 36,
-    "width": 175,
-    "tabOrder": 1031
+    "x": 1333.0,
+    "y": 1004.0,
+    "z": 1012,
+    "height": 24.0,
+    "width": 180.0,
+    "tabOrder": 1012
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Ver Sla'"
+                  "Value": "'BTN Ver el SLA'"
                 }
               }
             }
@@ -195,13 +195,6 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a SLA y resolución'"
-                }
-              }
-            },
             "type": {
               "expr": {
                 "Literal": {
@@ -213,6 +206,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'p2'"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ver el cumplimiento de SLA'"
                 }
               }
             }

@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
-  "name": "p1_btn_hist_espera",
+  "name": "p1_btn_ver_espera_usuario",
   "position": {
-    "x": 1296,
-    "y": 920,
-    "z": 1045,
-    "height": 124,
-    "width": 600,
-    "tabOrder": 1045
+    "x": 734.0,
+    "y": 1004.0,
+    "z": 1011,
+    "height": 24.0,
+    "width": 160.0,
+    "tabOrder": 1011
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Historia Espera'"
+                  "Value": "'BTN Ver la espera del usuario'"
                 }
               }
             }
@@ -195,13 +195,6 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Tiempo en espera'"
-                }
-              }
-            },
             "type": {
               "expr": {
                 "Literal": {
@@ -213,6 +206,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'p5'"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ver el tiempo de espera'"
                 }
               }
             }

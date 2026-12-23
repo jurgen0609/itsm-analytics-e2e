@@ -1,69 +1,37 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
-  "name": "p1_btn_hist_flujo",
+  "name": "p1_txt_contexto",
   "position": {
-    "x": 1296,
-    "y": 784,
-    "z": 1043,
-    "height": 124,
-    "width": 600,
-    "tabOrder": 1043
+    "x": 1249.1,
+    "y": 80.0,
+    "z": 1001,
+    "height": 32.0,
+    "width": 646.9,
+    "tabOrder": 1001
   },
   "visual": {
-    "visualType": "actionButton",
-    "objects": {
-      "icon": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "HTML Contexto Resumen"
                 }
-              }
+              },
+              "queryRef": "Medidas.HTML Contexto Resumen",
+              "nativeQueryRef": "HTML Contexto Resumen"
             }
-          }
+          ]
         }
-      ],
-      "outline": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "fill": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "text": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     "visualContainerObjects": {
       "background": [
@@ -165,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Historia Flujo'"
+                  "Value": "'Contexto Resumen'"
                 }
               }
             }
@@ -179,40 +147,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "visualLink": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Flujo'"
-                }
-              }
-            },
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'PageNavigation'"
-                }
-              }
-            },
-            "navigationSection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'p4'"
                 }
               }
             }
