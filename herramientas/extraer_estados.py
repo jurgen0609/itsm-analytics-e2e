@@ -1,10 +1,13 @@
 """Extrae de gold las cifras del rediseño del reporte, una vez por estado de los filtros.
 
 Entradas  : la base ``itsm_dw`` (``DWH_*`` del ``.env``) y las consultas
-            ``prototipo_incidentes.sql`` y ``prototipo_intervalos.sql`` de ``herramientas/sql/``.
+            ``prototipo_incidentes.sql``, ``prototipo_intervalos.sql``,
+            ``prototipo_eventos_grupo.sql``, ``prototipo_confianza.sql`` y
+            ``prototipo_cuarentena.sql`` de ``herramientas/sql/``.
 Salidas   : ``reporte/diseno/propuesta/prototipo/datos.json``; un estado por período (marzo a mayo
-            y cada mes) y filtro (ninguno, cada prioridad y cada grupo de la lista). Código de
-            salida 1 si las horas de los tramos no suman las de gold.
+            y cada mes) y filtro (ninguno, cada prioridad y cada grupo de la lista), y lo que falta
+            en los datos. Código de salida 1 si las horas de los tramos no suman las de gold o si
+            el backlog por grupo no suma el del día.
 Ejecución : ``.venv/Scripts/python -m herramientas.extraer_estados``; solo lee la base y
             reescribe el archivo, así que es reejecutable.
 """
@@ -21,6 +24,16 @@ from datetime import date, timedelta
 from itertools import groupby
 from pathlib import Path
 
+from herramientas.bloques_detalle import (
+    armar_antiguedad,
+    armar_cambios,
+    armar_confianza,
+    armar_flujo,
+    armar_meses_por_grupo,
+    armar_prioridades,
+    armar_rutas,
+    armar_tiempo_por_sla,
+)
 from herramientas.extraer_prototipo import (
     CLASES_ESTADO,
     RAIZ,
@@ -239,10 +252,34 @@ def contar_por(
     ]
 
 
+def medir_antiguedades(
+    incidentes: Sequence[dict], eventos: dict[str, list[dict]], meses: Sequence[str]
+) -> dict:
+    """Mide el backlog por grupo y antigüedad al cierre del período y del mes anterior.
+
+    Args:
+        incidentes: los que deja pasar el filtro, de todo el registro.
+        eventos: los cambios de grupo de cada incidente.
+        meses: los meses del período.
+
+    Returns:
+        Los grupos al cierre del período y los incidentes viejos del cierre anterior; None si el
+        registro no cubre el mes anterior.
+    """
+    _, fin = calcular_limites(meses)
+    previo = None
+    if meses[-1] != MESES[0]:
+        _, fin_previo = calcular_limites((MESES[MESES.index(meses[-1]) - 1],))
+        grupos = armar_antiguedad(incidentes, eventos, fin_previo)
+        previo = sum(grupo["tramos"][-1] for grupo in grupos)
+    return {"grupos": armar_antiguedad(incidentes, eventos, fin), "viejosPrevio": previo}
+
+
 def armar_estado(
     incidentes: Sequence[dict],
     intervalos: dict[str, list[dict]],
     esperas: dict[str, list[Espera]],
+    eventos: dict[str, list[dict]],
     meses: Sequence[str],
 ) -> dict:
     """Arma las cifras de un estado de los filtros.
@@ -251,19 +288,21 @@ def armar_estado(
         incidentes: los que deja pasar el filtro, de todo el registro.
         intervalos: los tramos de cada incidente.
         esperas: las esperas por usuario de cada incidente.
+        eventos: los cambios de grupo de cada incidente.
         meses: los meses del período.
 
     Returns:
         Las cifras que usan las páginas.
     """
     resueltos = [fila for fila in incidentes if fila["AnioMesResolucion"] in meses]
+    abiertos = [fila for fila in incidentes if fila["AnioMesApertura"] in meses]
     inicio, fin = calcular_limites(meses)
     por_mes = {
         mes: [fila for fila in incidentes if fila["AnioMesResolucion"] == mes] for mes in MESES
     }
     return {
         **medir_sla(resueltos),
-        "abiertos": sum(1 for fila in incidentes if fila["AnioMesApertura"] in meses),
+        "abiertos": len(abiertos),
         "tiempo": armar_tiempo(resueltos),
         "meses": [
             {"mes": mes, **medir_sla(filas), "tiempo": armar_tiempo(filas)}
@@ -279,6 +318,14 @@ def armar_estado(
             [tramo for fila in resueltos for tramo in intervalos.get(fila["NumeroIncidente"], ())],
             [una for fila in resueltos for una in esperas.get(fila["NumeroIncidente"], ())],
         ),
+        "mesesPorGrupo": armar_meses_por_grupo(resueltos, por_mes),
+        "prioridades": armar_prioridades(resueltos),
+        "tiempoPorSla": armar_tiempo_por_sla(resueltos),
+        "antiguedad": medir_antiguedades(incidentes, eventos, meses),
+        "flujo": armar_flujo(abiertos, resueltos, inicio, fin),
+        "cambios": armar_cambios(resueltos),
+        "reabiertos": sum(1 for fila in resueltos if fila["CantidadReaperturas"]),
+        "rutas": armar_rutas(resueltos, eventos),
     }
 
 
@@ -301,27 +348,32 @@ def elegir_filtros(incidentes: Sequence[dict]) -> dict[str, tuple[str, str]]:
     }
 
 
-def armar_estados(incidentes: Sequence[dict], intervalos: Sequence[dict]) -> dict:
+def armar_estados(
+    incidentes: Sequence[dict], intervalos: Sequence[dict], eventos: Sequence[dict]
+) -> dict:
     """Arma el documento del prototipo: los valores de los filtros y las cifras de cada estado.
 
     Args:
         incidentes: filas de ``prototipo_incidentes.sql``.
         intervalos: filas de ``prototipo_intervalos.sql``.
+        eventos: filas de ``prototipo_eventos_grupo.sql``.
 
     Returns:
         Los filtros y un estado por clave ``periodo|valor``.
     """
-    tramos, esperas = defaultdict(list), defaultdict(list)
+    tramos, esperas, grupos = defaultdict(list), defaultdict(list), defaultdict(list)
     for tramo in intervalos:
         tramos[tramo["NumeroIncidente"]].append(tramo)
     for espera in unir_esperas(intervalos):
         esperas[espera.incidente].append(espera)
+    for evento in eventos:
+        grupos[evento["NumeroIncidente"]].append(evento)
     filtros = elegir_filtros(incidentes)
     estados = {}
     for valor, (columna, buscado) in filtros.items():
         filtrados = [fila for fila in incidentes if not columna or fila[columna] == buscado]
         for periodo, meses in PERIODOS.items():
-            estados[f"{periodo}|{valor}"] = armar_estado(filtrados, tramos, esperas, meses)
+            estados[f"{periodo}|{valor}"] = armar_estado(filtrados, tramos, esperas, grupos, meses)
     return {
         "prioridades": [v for v, (columna, _) in filtros.items() if columna == "NombrePrioridad"],
         "grupos": [v for v, (columna, _) in filtros.items() if columna == "NombreGrupo"],
@@ -348,6 +400,23 @@ def cuadrar_horas(estados: dict) -> list[str]:
     return desvios
 
 
+def cuadrar_backlog(estados: dict) -> list[str]:
+    """Compara el backlog por grupo a cargo con el del último día del período.
+
+    Args:
+        estados: los estados del documento.
+
+    Returns:
+        Un texto por estado que no cuadra.
+    """
+    desvios = []
+    for clave, estado in estados.items():
+        por_grupo = sum(sum(grupo["tramos"]) for grupo in estado["antiguedad"]["grupos"])
+        if por_grupo != estado["backlog"][-1]:
+            desvios.append(f"{clave}: día {estado['backlog'][-1]}, grupos {por_grupo}")
+    return desvios
+
+
 def main(argumentos: list[str] | None = None) -> int:
     """Lee gold, arma los estados y los escribe.
 
@@ -355,7 +424,7 @@ def main(argumentos: list[str] | None = None) -> int:
         argumentos: argumentos de la línea de comandos; None, los del proceso.
 
     Returns:
-        0 si las horas cuadran; 1 si no.
+        0 si las horas y el backlog cuadran; 1 si no.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--salida", type=Path, default=RUTA_SALIDA)
@@ -366,17 +435,24 @@ def main(argumentos: list[str] | None = None) -> int:
     with closing(conectar(configuracion, configuracion.base)) as conexion:
         incidentes = leer_filas(conexion, "prototipo_incidentes.sql")
         intervalos = leer_filas(conexion, "prototipo_intervalos.sql")
+        eventos = leer_filas(conexion, "prototipo_eventos_grupo.sql")
+        [faltantes] = leer_filas(conexion, "prototipo_confianza.sql")
+        excluidos = leer_filas(conexion, "prototipo_cuarentena.sql")
     logger.info("Leídos %d incidentes y %d tramos", len(incidentes), len(intervalos))
-    documento = armar_estados(incidentes, intervalos)
+    documento = armar_estados(incidentes, intervalos, eventos)
+    documento["confianza"] = armar_confianza(faltantes, excluidos)
     opciones.salida.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(documento, ensure_ascii=False, separators=(",", ":")) + "\n"
     opciones.salida.write_text(texto, encoding="utf-8", newline="\n")
     desvios = cuadrar_horas(documento["estados"])
     for desvio in desvios:
         logger.warning("Espera sin cuadre en %s", desvio)
+    desvios_backlog = cuadrar_backlog(documento["estados"])
+    for desvio in desvios_backlog:
+        logger.warning("Backlog sin cuadre en %s", desvio)
     total = len(documento["estados"])
     logger.info("Cuadrados %d de %d estados en %s", total - len(desvios), total, opciones.salida)
-    return 1 if desvios else 0
+    return 1 if desvios or desvios_backlog else 0
 
 
 if __name__ == "__main__":

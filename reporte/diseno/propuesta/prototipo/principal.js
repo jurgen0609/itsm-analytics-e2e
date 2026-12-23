@@ -4,22 +4,25 @@
 // Salidas   : la página en un lienzo de 1920x1080 escalado a la ventana; de #p1 a #p6, ?mes=&prioridad=&grupo=,
 //             ?panel= con la lista de un filtro abierta, ?ayuda=leer, ?caras=1 y ?captura=1.
 
+import { dibujarBacklogs } from "./backlog.js";
 import { caja, enlace, escapar, leerColores, leerCorte, leerEstado } from "./comun.js";
+import { dibujarConfianza } from "./confianza.js";
 import { dibujarEspera } from "./espera.js";
 import { armarFiltros } from "./filtros.js";
 import { dibujarComoLeer } from "./overlays.js";
 import { dibujarResumen } from "./resumen.js";
+import { dibujarSla } from "./sla.js";
+import { dibujarTraspasos } from "./traspasos.js";
 
 const ARCHIVOS = ["prototipo/datos.json", "tokens.json", "chrome/salida/zonas.json"];
 const LIENZO = { ancho: 1920, alto: 1080 };
-const dibujarPendiente = () => ({ titular: "Página por diseñar", contenido: "" });
 const PAGINAS = {
   p1: dibujarResumen,
-  p2: dibujarPendiente,
-  p3: dibujarPendiente,
-  p4: dibujarPendiente,
+  p2: dibujarSla,
+  p3: dibujarBacklogs,
+  p4: dibujarTraspasos,
   p5: dibujarEspera,
-  p6: dibujarPendiente,
+  p6: (_corte, _estado, _sinFiltro, datos) => dibujarConfianza(datos.confianza),
 };
 const ICONO_AYUDA =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01"/></svg>';
@@ -58,12 +61,16 @@ function armarChrome(zonas, { titular, estado, datos, clave }) {
     })
     .join("");
   const ayuda = `<a class="boton lleno" href="${enlace(estado, { ayuda: "leer" }, clave)}">${ICONO_AYUDA}¿Cómo leer?</a>`;
+  // Una página sin filtros no tiene nada que restablecer.
+  const restablecer = zonas.filtros.length
+    ? caja(
+        zonas.botonRestablecer,
+        `<a class="boton contorno" href="?#${clave}">${ICONO_RESTABLECER}Restablecer filtros</a>`,
+      )
+    : "";
   return (
     caja(zonas.titular, `<h1 class="titular" data-prosa>${escapar(titular)}</h1>`) +
-    caja(
-      zonas.botonRestablecer,
-      `<a class="boton contorno" href="?#${clave}">${ICONO_RESTABLECER}Restablecer filtros</a>`,
-    ) +
+    restablecer +
     caja(zonas.botonComoLeer, ayuda) +
     navegacion +
     armarFiltros(zonas.filtros, estado, datos, clave)
@@ -89,7 +96,12 @@ function escalar(lienzo) {
 function dibujar({ datos, zonas }) {
   const clave = location.hash.slice(1) in PAGINAS ? location.hash.slice(1) : "p1";
   const estado = leerEstado(parametros, datos);
-  const { titular, contenido } = PAGINAS[clave](leerCorte(datos, estado), estado);
+  const { titular, contenido } = PAGINAS[clave](
+    leerCorte(datos, estado),
+    estado,
+    leerCorte(datos, { ...estado, prioridad: "", grupo: "" }),
+    datos,
+  );
   const cierre = enlace(estado, {}, clave);
   const ayuda = estado.ayuda
     ? `<a class="velo" href="${cierre}" aria-label="Cerrar"></a>${dibujarComoLeer(clave)}`

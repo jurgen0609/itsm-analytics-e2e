@@ -25,8 +25,8 @@ const AYUDA = {
         bloque: { x: 124, y: 140 },
         titulo: "Cumplimiento de SLA y backlog",
         texto:
-          "Arriba, de cada 100 incidentes resueltos en la semana, cuántos se resolvieron a tiempo. Abajo, cuántos " +
-          "seguían abiertos cada día. Al pasar el mouse por un punto se ven sus cantidades.",
+          "La curva de arriba dice cuántos de cada 100 incidentes de la semana se resolvieron a tiempo. La de abajo " +
+          "cuenta los que seguían abiertos cada día. Al pasar el mouse por un punto se ven sus cantidades.",
       },
       {
         bloque: { x: 124, y: 684 },
@@ -39,15 +39,93 @@ const AYUDA = {
         bloque: { x: 722, y: 684 },
         titulo: "Espera por respuesta de usuarios",
         texto:
-          "Horas en que el incidente estuvo detenido hasta que el usuario respondió. Las barras comparan cuántas " +
+          "Son las horas en que el incidente estuvo detenido hasta que el usuario respondió. Las barras comparan cuántas " +
           "esperas pasaron de 5 días con las horas que sumaron.",
       },
       {
         bloque: { x: 1321, y: 684 },
         titulo: "Incumplimientos por grupo",
         texto:
-          "Van ordenados por cantidad, que dice dónde está el problema. El porcentaje de al lado dice qué parte de " +
-          "los casos de ese grupo incumplió. Con un grupo elegido, se ven por prioridad.",
+          "Primero van los grupos con más incumplimientos. El porcentaje dice qué parte de sus casos incumplió. Si " +
+          "eliges un grupo, la lista muestra sus prioridades.",
+      },
+      ENTRADA_FILTROS,
+    ],
+  },
+  p2: {
+    entradas: [
+      {
+        bloque: { x: 124, y: 140 },
+        titulo: "Incumplimientos por grupo",
+        texto:
+          "El grupo es el último que tuvo el incidente. Van primero los que suman más incumplimientos. Un mes con el " +
+          "fondo más oscuro incumplió en más casos.",
+      },
+      {
+        bloque: { x: 1232, y: 140 },
+        titulo: "Incumplimientos por prioridad",
+        texto:
+          "La barra llena serían todos los casos de esa prioridad. Se ven siempre las 4: elegir una la resalta y no " +
+          "quita a las demás.",
+      },
+      {
+        bloque: { x: 1232, y: 604 },
+        titulo: "Tiempo de resolución según SLA",
+        texto:
+          "El punto lleno marca en cuánto se resolvió la mitad de los casos y el vacío, 9 de cada 10. El eje no es " +
+          "parejo: de una marca a la otra el tiempo se multiplica.",
+      },
+      ENTRADA_FILTROS,
+    ],
+  },
+  p3: {
+    entradas: [
+      {
+        bloque: { x: 124, y: 140 },
+        titulo: "Backlog por antigüedad",
+        texto:
+          "Son los días entre la apertura del incidente y el último día del período elegido. El registro empieza el 29 de " +
+          "febrero, así que en marzo casi nada pasa de 30 días.",
+      },
+      {
+        bloque: { x: 124, y: 388 },
+        titulo: "Backlog por grupo a cargo",
+        texto:
+          "Cuenta al grupo que tenía el incidente ese día, aunque después lo resolviera otro. Va primero el que tiene " +
+          "más casos de más de 30 días.",
+      },
+      {
+        bloque: { x: 1232, y: 388 },
+        titulo: "Abiertos y resueltos por semana",
+        texto:
+          "A la izquierda van los que entraron y a la derecha, los que se resolvieron. La primera y la última semana " +
+          "pueden tener menos de 7 días.",
+      },
+      ENTRADA_FILTROS,
+    ],
+  },
+  p4: {
+    entradas: [
+      {
+        bloque: { x: 124, y: 140 },
+        titulo: "Cumplimiento de SLA por cambios de grupo",
+        texto:
+          "Que bajen juntos no prueba que el cambio de grupo sea la causa: un caso difícil también suele pasar por " +
+          "más grupos. Abajo va el tiempo en que se resolvió la mitad de los casos.",
+      },
+      {
+        bloque: { x: 124, y: 852 },
+        titulo: "Cifras de cambios y reaperturas",
+        texto:
+          "Los cambios de grupo los cuenta el sistema en cada incidente. Un incidente reabierto se dio por resuelto y " +
+          "volvió a trabajarse.",
+      },
+      {
+        bloque: { x: 1232, y: 140 },
+        titulo: "Traspasos entre pares de grupos",
+        texto:
+          "Salen del historial y solo cuentan pasos entre 2 grupos con nombre, por eso suman menos que los cambios. " +
+          "Se ven los 7 pares con más traspasos.",
       },
       ENTRADA_FILTROS,
     ],
@@ -72,15 +150,42 @@ const AYUDA = {
         bloque: { x: 124, y: 772 },
         titulo: "Tiempo medio por fase",
         texto:
-          "En cola, nadie lo atiende todavía. En trabajo, un grupo lo atiende. En espera, depende de otra persona. " +
-          "Resuelto y reabierto es el tiempo resuelto antes de volver a abrirse.",
+          "Un incidente está en cola hasta que alguien lo toma, y en espera cuando depende de otra persona. Si se " +
+          "reabre, el tiempo que pasó resuelto va aparte. Son tiempos aproximados: a algunos les faltan pasos en el " +
+          "historial.",
       },
       {
         bloque: { x: 1232, y: 772 },
         titulo: "Motivo de la espera",
-        texto: "Qué se esperaba: una respuesta del usuario, la solución de un problema de fondo o al proveedor.",
+        texto:
+          "Dice qué faltaba para seguir: la respuesta del usuario, la solución de un problema de fondo o la del proveedor.",
       },
       ENTRADA_FILTROS,
+    ],
+  },
+  p6: {
+    entradas: [
+      {
+        bloque: { x: 124, y: 140 },
+        titulo: "Estado por tema",
+        texto:
+          "Los días van del 1 de marzo al 31 de mayo de 2016. Los registros válidos son de todo el historial. Los " +
+          "demás temas miran los incidentes resueltos en esos 3 meses.",
+      },
+      {
+        bloque: { x: 124, y: 732 },
+        titulo: "Registros excluidos",
+        texto:
+          "De un registro repetido queda la versión más reciente. Un estado que no existe en el sistema no se puede " +
+          "ubicar en ninguna fase.",
+      },
+      {
+        bloque: { x: 722, y: 732 },
+        titulo: "Correcciones en el sistema de origen",
+        texto:
+          "Van ordenadas por la cantidad de incidentes que mejorarían. La barra llena serían todos los resueltos. El " +
+          "plazo de cada SLA tampoco viene en los datos: solo si se cumplió o no.",
+      },
     ],
   },
 };

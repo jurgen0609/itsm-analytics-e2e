@@ -2,7 +2,7 @@
 
 Entradas  : ``herramientas.extraer_estados`` con incidentes y tramos hechos a mano.
 Salidas   : una prueba por regla: unir esperas, atribuirlas al grupo a cargo, repartirlas por
-            duración, recortar semanas al período y cuadrar con gold.
+            duración, recortar semanas al período y cuadrar horas y backlog con gold.
 """
 
 from datetime import date, datetime
@@ -16,6 +16,7 @@ from herramientas.extraer_estados import (
     armar_semanas,
     calcular_limites,
     contar_por,
+    cuadrar_backlog,
     cuadrar_horas,
     unir_esperas,
 )
@@ -61,6 +62,20 @@ def crear_incidente(
         "HorasEnTrabajo": 0.0,
         "HorasEnEspera": espera,
         "HorasEnResueltoPrevio": 0.0,
+        "CantidadReasignaciones": 0,
+        "CantidadReaperturas": 0,
+    }
+
+
+def crear_apertura(incidente: str, grupo: str = "Grupo A") -> dict:
+    """Arma la fila de ``prototipo_eventos_grupo.sql`` que abre un incidente."""
+    return {
+        "NumeroIncidente": incidente,
+        "OrdenEvento": 1,
+        "FechaEvento": datetime(2016, 3, 1),
+        "EsTraspasoGrupo": False,
+        "GrupoAnterior": None,
+        "Grupo": grupo,
     }
 
 
@@ -136,16 +151,26 @@ def test_cada_estado_filtra_por_mes_y_por_grupo():
         crear_incidente("I1", datetime(2016, 4, 2), espera=10),
         crear_incidente("I2", datetime(2016, 5, 2), grupo="Grupo B"),
     ]
-    documento = armar_estados(incidentes, [crear_tramo("I1", 10)])
+    eventos = [crear_apertura("I1"), crear_apertura("I2", "Grupo B")]
+    documento = armar_estados(incidentes, [crear_tramo("I1", 10)], eventos)
     estados = documento["estados"]
     assert documento["grupos"] == ["Grupo A", "Grupo B"]
     assert estados["|"]["resueltos"] == 2
     assert estados["2016-04|Grupo A"]["resueltos"] == 1
     assert estados["2016-04|Grupo B"]["resueltos"] == 0
     assert cuadrar_horas(estados) == []
+    assert cuadrar_backlog(estados) == []
 
 
 def test_una_espera_que_gold_no_tiene_se_informa():
     incidentes = [crear_incidente("I1", datetime(2016, 4, 2), espera=10)]
-    desvios = cuadrar_horas(armar_estados(incidentes, [crear_tramo("I1", 12)])["estados"])
+    documento = armar_estados(incidentes, [crear_tramo("I1", 12)], [crear_apertura("I1")])
+    desvios = cuadrar_horas(documento["estados"])
     assert any(desvio.startswith("2016-04|Grupo A") for desvio in desvios)
+
+
+def test_un_backlog_por_grupo_que_no_suma_el_del_dia_se_informa():
+    estados = {
+        "2016-04|": {"backlog": [5, 3], "antiguedad": {"grupos": [{"tramos": [1, 1, 0, 0]}]}}
+    }
+    assert cuadrar_backlog(estados) == ["2016-04|: día 3, grupos 2"]

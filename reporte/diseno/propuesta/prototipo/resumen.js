@@ -6,6 +6,7 @@
 import {
   ACCION_SIN_GRUPO,
   ACCION_USUARIO,
+  MAXIMO_TITULAR,
   MESES,
   NOMBRES_MES,
   PRIORIDADES,
@@ -14,6 +15,7 @@ import {
   barra,
   caja,
   complementar,
+  enPlural,
   enlace,
   entero,
   escapar,
@@ -31,7 +33,6 @@ import {
 } from "./comun.js";
 import { dibujarCurva } from "./curva.js";
 
-const MAXIMO_TITULAR = 90;
 const MITAD = 50;
 const FILAS_HALLAZGO = 4;
 const ZONAS = {
@@ -158,8 +159,7 @@ function titular(corte, estado) {
     return completo;
   }
   // «Incidentes moderados» en vez de «incidentes de prioridad moderada», para no pasar del máximo.
-  const adjetivo = `${PRIORIDADES[estado.prioridad].slice(0, -1)}os`;
-  return `${entero(fuera)} de ${entero(corte.resueltos)} incidentes ${adjetivo} ${cierre}`;
+  return `${entero(fuera)} de ${entero(corte.resueltos)} incidentes ${enPlural(estado.prioridad)} ${cierre}`;
 }
 
 /**

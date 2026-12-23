@@ -6,6 +6,7 @@
 import {
   ACCION_USUARIO,
   ESPERA_DE_USUARIO,
+  MAXIMO_TITULAR,
   SIN_GRUPO,
   accion,
   barra,
@@ -22,7 +23,6 @@ import {
   titularBloque,
 } from "./comun.js";
 
-const MAXIMO_TITULAR = 90;
 const FILAS_RANKING = 10;
 const PRIMEROS = 3;
 const TRAMOS = ["Hasta 1 día", "De 1 a 3 días", "De 3 a 5 días", "Más de 5 días"];

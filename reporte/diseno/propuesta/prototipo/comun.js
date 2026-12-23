@@ -5,7 +5,7 @@
 
 // Las cifras usan coma de miles y punto decimal; el signo menos es U+2212.
 const FORMATO = "en-US";
-const MENOS = "−";
+export const MENOS = "−";
 // Un empate como 0.175 llega con error de punto flotante: redondear antes a 6 decimales lo deja en un solo lado.
 const DECIMALES_ESTABLES = 6;
 // Desde 100 el decimal no aporta: la cifra va entera.
@@ -21,6 +21,9 @@ export const PRIORIDADES = {
   "4 - Low": "baja",
 };
 export const SIN_GRUPO = "Sin grupo";
+export const SIN_CASOS = "Sin casos";
+export const MAXIMO_TITULAR = 90;
+const ULTIMO_DIA = { "2016-03": 31, "2016-04": 30, "2016-05": 31 };
 export const ESPERA_DE_USUARIO = "Awaiting User Info";
 export const ACCION_USUARIO = "Recordar al usuario y cerrar a los 5 días sin respuesta";
 export const ACCION_SIN_GRUPO = "Asignar un grupo al abrir el incidente";
@@ -138,7 +141,7 @@ export function formatear(valor) {
  * @param {number} valor - la cifra, mayor que cero.
  * @returns {string} la cifra, o «< 0.1» si redondea a cero; un «<» seguido de espacio es texto en HTML.
  */
-function formatearMinimo(valor) {
+export function escribirMinimo(valor) {
   const texto = formatear(valor);
   return leerNumero(texto) === 0 ? "< 0.1" : texto;
 }
@@ -158,7 +161,7 @@ export function entero(cantidad) {
  * @returns {string} el texto, como «92.7 h»; el cero va sin decimal.
  */
 export function horas(valor) {
-  return valor === 0 ? "0 h" : `${formatearMinimo(valor)} h`;
+  return valor === 0 ? "0 h" : `${escribirMinimo(valor)} h`;
 }
 
 /**
@@ -168,7 +171,7 @@ export function horas(valor) {
  * @returns {string} el texto, como «66.2 %»; el cero va sin decimal.
  */
 export function porcentaje(parte, total) {
-  return parte === 0 ? "0 %" : `${formatearMinimo((100 * parte) / total)} %`;
+  return parte === 0 ? "0 %" : `${escribirMinimo((100 * parte) / total)} %`;
 }
 
 /**
@@ -217,6 +220,27 @@ export function complementar(estado) {
 }
 
 /**
+ * De quién es una cifra, para un titular.
+ * @param {object} estado - estado de la URL.
+ * @returns {string} « del Grupo 70», « de los incidentes sin grupo», « de la prioridad alta» o vacío.
+ */
+export function nombrarDueno(estado) {
+  if (estado.prioridad) {
+    return ` de la prioridad ${PRIORIDADES[estado.prioridad]}`;
+  }
+  return estado.grupo === SIN_GRUPO ? " de los incidentes sin grupo" : complementar(estado);
+}
+
+/**
+ * Una prioridad como adjetivo de «incidentes», para acortar un titular.
+ * @param {string} prioridad - la prioridad en los datos.
+ * @returns {string} «críticos», «altos», «moderados» o «bajos».
+ */
+export function enPlural(prioridad) {
+  return `${PRIORIDADES[prioridad].slice(0, -1)}os`;
+}
+
+/**
  * Suma a un título el filtro elegido.
  * @param {string} titulo - el título del bloque.
  * @param {object} estado - estado de la URL.
@@ -236,6 +260,16 @@ export function titularBloque(titulo, estado) {
  */
 export function mesPrevio(mes) {
   return MESES[MESES.indexOf(mes) - 1] ?? "";
+}
+
+/**
+ * El último día del período, en que se cuenta el backlog.
+ * @param {string} mes - el mes elegido, o vacío si son los 3.
+ * @returns {string} la fecha ISO.
+ */
+export function calcularCorte(mes) {
+  const cierre = mes || MESES[MESES.length - 1];
+  return `${cierre}-${ULTIMO_DIA[cierre]}`;
 }
 
 /**
