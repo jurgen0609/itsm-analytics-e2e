@@ -1,7 +1,7 @@
 # Plan P1: Observatorio de servicio TI
 
 > **Nota (2026-12-24).** Este plan es el registro de la construcción y conserva su texto. El
-> [rediseño del 2026-12-23](../reporte/diseno/wireframe.md#rediseño-del-2026-12-23) cambió las páginas y
+> [rediseño del 2026-12-23](../reporte/diseno/wireframe.md) cambió las páginas y
 > retiró del modelo las medidas sin uso, las tablas de segmentadores y tramos que dejaron de usarse, las
 > de lotes y reglas, y el interruptor de modo. La relación inactiva de la fecha de cierre ya no existe:
 > la única inactiva es la de resolución. Lo vigente está en el wireframe, en el

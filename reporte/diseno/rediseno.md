@@ -1,6 +1,6 @@
 # Rediseño del reporte: lenguaje visual y storytelling
 
-Historia: lo reemplaza el [rediseño del 2026-12-23](wireframe.md#rediseño-del-2026-12-23). Los archivos que
+Historia: lo reemplaza el [rediseño del 2026-12-23](wireframe.md). Los archivos que
 nombra son los del commit `e9557a3`.
 
 Estado: **aprobado** (2026-12-01). Reemplaza el lenguaje visual del primer prototipo
