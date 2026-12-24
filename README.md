@@ -9,15 +9,18 @@ Power BI de 6 páginas que se abre sin cuenta.
 > CC BY 4.0): a mock ITSM API with its own clock, idempotent incremental ingestion, a SQL Server data warehouse
 > with 16 declarative data quality rules, 9 control figures that must reconcile before anything is published,
 > and a 6-page Power BI report you can open without an account. It answers whether the SLA is met, where the
-> backlog piles up, which groups pass tickets around, how much of the time is waiting and whether today's data
-> can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 17 ADRs. The gold layer is also
-> published as a versioned data product (`gold-v1`: Parquet files plus a manifest with checksums and the control
-> figures). The report and the documentation are in Spanish; the development guide is in English.
+> backlog piles up, how much lower compliance is for incidents that change groups, how much of the time is
+> waiting and whether the data can be trusted. CI on GitHub Actions with a GO or NO-GO quality gate and 20 ADRs.
+> The gold layer is also published as a versioned data product (`gold-v1`: Parquet files plus a manifest with
+> checksums and the control figures). The report carries the brand of Andelia, a fictional company; the data is
+> real and anonymized. The report and the documentation are in Spanish; the development guide is in English.
 
 **[Abrir el reporte en vivo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)**
 (Publish to web, sin iniciar sesión).
 
-[![Página Resumen del reporte: SLA, tiempos de resolución y volumen de marzo a mayo de 2016](docs/img/resumen.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
+[![Página Resumen del servicio: cumplimiento de SLA por semana, backlog por día, tiempo medio de resolución, espera por respuesta de usuarios e incumplimientos por grupo, de marzo a mayo de 2016](docs/img/resumen.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
+
+El reporte lleva la marca de Andelia, una empresa ficticia. Los datos son reales y están anonimizados.
 
 ## El problema
 
@@ -30,25 +33,28 @@ actualizable, y prueba cada cifra publicada contra cifras de control acordadas a
 
 | Pregunta | Página |
 |---|---|
-| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | Resumen; SLA y resolución |
-| ¿Cuánto tarda la resolución y cómo evoluciona mes a mes? | SLA y resolución |
+| ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | Resumen del servicio; Cumplimiento de SLA |
+| ¿Cuánto tarda la resolución y cómo evoluciona mes a mes? | Resumen del servicio |
 | ¿Dónde se acumula el backlog y desde cuándo? | Backlog |
-| ¿Qué tickets rebotan entre grupos y cuáles se reabren? | Flujo |
-| ¿Cuánto de la vida de un ticket es espera y no trabajo? | Tiempo en espera |
-| ¿Puedo confiar en el dato de hoy? | Calidad de datos |
+| ¿Entre qué grupos rebotan los incidentes y cuántos se reabren? | Traspasos entre grupos |
+| ¿Cuánto de la vida de un ticket es espera y no trabajo? | Tiempo de espera |
+| ¿Puedo confiar en el dato? | Confianza de la información |
 
 ## Qué muestra el dato
 
-Según el reporte publicado, de marzo a mayo de 2016, cuando se abrió el 98.1 % de los incidentes:
+Cifras medidas en el modelo del reporte, de marzo a mayo de 2016, cuando se abrió el 98.1 % de los incidentes:
 
-- **El 66.2 % de los incidentes resueltos cumplió el SLA.** Cayó a 5.5 % en la semana del 7 al 13 de marzo,
-  durante una ola de tickets, y volvió a cerca de 80 % a medida que el backlog bajó desde su pico de 1,901
-  incidentes abiertos el 16 de marzo.
+- **El 66.2 % de los incidentes resueltos cumplió el SLA** (15,462 de 23,350). Cayó a 5.5 % en la semana del 7 al
+  13 de marzo, cuando entraron 2,073 incidentes y se resolvieron 1,436, y en mayo llegó a 78.1 %. El backlog bajó
+  de 1,901 incidentes abiertos el 16 de marzo a 1,246 el 31 de mayo.
+- **El cumplimiento es 80.0 % sin cambios de grupo y 48.8 % con al menos uno.** El 44.1 % de los incidentes
+  resueltos cambió de grupo. Los grupos 20 y 70 suman el 10.0 % de los 15,377 traspasos: son el primer par con el
+  que conviene acordar qué casos atiende cada uno.
+- **El 62.2 % del tiempo hasta la resolución no es trabajo:** 26.5 % en cola y 35.7 % en espera. El 94.3 % de la
+  espera es por respuesta del usuario. Los tiempos por fase son aproximados, porque al 34.3 % de los incidentes
+  resueltos le faltan actualizaciones en su historial.
 - **La mediana de resolución es 6.7 horas, pero el promedio es 92.7 horas:** una cola larga de incidentes
-  arrastra el promedio, por eso el reporte muestra primero la mediana y el percentil 90.
-- **El 62.2 % del tiempo hasta la resolución no es trabajo:** 26.5 % en cola y 35.7 % en espera.
-- **Un solo grupo recibe el 24.9 % de todas las transferencias** (16,817 traspasos entre grupos), el lugar más
-  claro para buscar problemas de asignación.
+  arrastra el promedio, por eso el reporte muestra al lado la mediana de cada mes.
 
 ## Cómo está construido
 
@@ -69,7 +75,9 @@ flowchart LR
   filas. Cada batch queda auditado (batch, paso, ventana y filas).
 - **La data quality es declarativa y bloqueante.** 16 reglas viven en una tabla de configuración con su
   severidad: una regla que frena retiene el batch y el reporte se queda con el último bueno; un aviso publica y
-  se muestra en la página Calidad de datos. Los eventos malos pasan a quarantine con su motivo (10 de 141,712).
+  queda registrado con su batch. Los eventos malos pasan a quarantine con su motivo (10 de 141,712). La página
+  Confianza de la información lo dice en palabras del negocio: qué parte del dato está completa, qué se excluyó y
+  qué conviene corregir en el sistema de origen.
 - **Las cifras de control cuadran, o no se publica nada.** Cada batch cuadra el conteo de filas entre capas; con
   el log completo cargado, las 9 cifras de control acordadas antes de construir (eventos, incidentes, SLA
   cumplido, mediana y promedio de horas, reaperturas y reasignaciones) deben coincidir a dos decimales.
@@ -77,8 +85,8 @@ flowchart LR
 - **Un star schema con grano escrito:** una fila por incidente y una por evento, siete dimensiones y measures
   definidas una vez y reutilizadas en todas las páginas.
 - **Un reporte diseñado antes de construirse:** preguntas de negocio, wireframe y prototipo HTML primero; design
-  system propio (tokens, chrome en SVG y grilla de 12 px), modo claro y oscuro, overlays «¿Cómo leer?», títulos
-  dinámicos y contraste AA.
+  system propio (tokens y chrome en SVG), un solo modo claro ([ADR 0019](docs/adr/0019-un-solo-modo-claro.md)),
+  titulares que cambian con los filtros, overlays «¿Cómo leer?» y contraste AA.
 
 Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](docs/diccionario-datos.md),
 [spec](docs/spec.md) y [plan de construcción](docs/plan.md).
@@ -100,7 +108,7 @@ Detalle completo: [arquitectura](docs/arquitectura.md), [diccionario de datos](d
 - **Producto de datos:** gold se publica como release `gold-v1`, un Parquet por tabla con esquema explícito y un
   manifiesto con sha256, filas y las 9 cifras de control. Solo se exporta con CC01 en 0
   ([ADR 0016](docs/adr/0016-gold-como-producto-de-datos.md)).
-- **17 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
+- **20 ADR (registros de decisiones de arquitectura)**, cada uno con contexto, decisión, alternativas descartadas
   y consecuencias: [docs/adr](docs/adr/README.md).
 
 ## Puesta en marcha
