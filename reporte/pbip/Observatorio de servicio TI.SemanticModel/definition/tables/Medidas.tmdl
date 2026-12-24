@@ -52,33 +52,12 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: f8b80b24-e696-508b-816f-b10f812ed987
 
-	/// Propósito : formato de un número con un decimal.
-	measure 'PA Formato Un Decimal' = "#,0.0"
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: c2111f27-34ab-5e4f-93d8-5ae1e6834038
-
-	/// Propósito : formato de una fecha en los textos.
-	measure 'PA Formato Fecha' = "dd/MM/yyyy"
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: dff70974-d3a2-54ef-9ef6-ff509ad8c89f
-
 	/// Propósito : percentil alto del tiempo de resolución (K3).
 	measure 'PA Percentil Alto' = 0.9
 		formatString: 0.0
 		isHidden
 		displayFolder: Parámetros
 		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
-	/// Propósito : decimales con que se cuadra la cifra de control (CC01).
-	measure 'PA Decimales Cuadre' = 2
-		formatString: 0
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: eeb44977-1ed7-52ff-9480-1221c47cc04b
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
@@ -586,27 +565,11 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
-	/// Propósito : color panel alto según el modo, de tokens.json.
-	measure 'CO Panel Alto' = "#FFFFFF"
-		isHidden
-		displayFolder: Diseño
-		lineageTag: 8681c77a-c7da-5d34-a00e-90a8b61ce6ca
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : color borde según el modo, de tokens.json.
 	measure 'CO Borde' = "#DCE0E8"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
-	/// Propósito : color chip según el modo, de tokens.json.
-	measure 'CO Chip' = "#F4F6FB"
-		isHidden
-		displayFolder: Diseño
-		lineageTag: fa5466bd-9d43-52fa-8280-fda676f5b299
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
@@ -1711,24 +1674,6 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : cantidad de grupos con más movimiento que se muestran en el Sankey y el mapa de calor de Flujo.
-	measure 'PA Grupos Visibles Flujo' = 10
-		formatString: 0
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: 5163110a-eaa8-43ca-bf8b-58cb8adcd4b1
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
-	/// Propósito : cantidad de rutas de traspaso más frecuentes que dibuja el Sankey de Flujo.
-	measure 'PA Rutas Visibles Flujo' = 10
-		formatString: 0
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: 52c52b14-82f8-4b37-8bf1-b1b2b801b34b
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : titular de Traspasos entre grupos según los filtros.
 	measure 'HTML Titular Flujo' =
 			VAR _Grupo =
@@ -1874,95 +1819,17 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : panel «¿Cómo leer esta página?» de Flujo, con sus entradas numeradas y la nota de los filtros.
+	/// Propósito : panel «¿Cómo leer?» de Traspasos entre grupos, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Flujo' =
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _TextoGrupos =
-			    FORMAT( [PA Grupos Visibles Flujo], "0" )
-			
-			VAR _TextoRutas =
-			    FORMAT( [PA Rutas Visibles Flujo], "0" )
-			
-			VAR _Umbral =
-			    CALCULATE( LOOKUPVALUE( Regla[UmbralAviso], Regla[IdRegla], "RA01" ), REMOVEFILTERS( Regla ) )
-			
-			VAR _DesdeD4 =
-			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
-			
-			VAR _HastaD4 =
-			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
-			
-			VAR _EstiloFila =
-			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
-			
-			VAR _EstiloNumero =
-			    "float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;"
-			        & "background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal
-			
-			VAR _EstiloTitulo =
-			    "font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta
-			
-			VAR _EstiloTexto =
-			    "margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave
-			
-			VAR _Entradas =
-			    "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Traspasos entre grupos (K8)</div>"
-			        & "<div style='" & _EstiloTexto & "'>Evento en que cambia el grupo asignado y los dos grupos son conocidos; cuenta por la fecha del evento. "
-			        & "El Sankey dibuja las " & _TextoRutas & " rutas más frecuentes entre los " & _TextoGrupos & " grupos con más movimiento; "
-			        & "el ancho de cada cinta es su cantidad. Pase el cursor por una cinta para ver la ruta y su vuelta.</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Reasignaciones (K7) y reaperturas (K9)</div>"
-			        & "<div style='" & _EstiloTexto & "'>Reasignaciones: suma de reassignment_count del último evento sobre los incidentes abiertos en el período. "
-			        & "Reabiertos: resueltos en el período con reopen_count mayor que 0. RA01 compara esa cuenta con las vueltas desde Resolved en el log "
-			        & "y avisa si difieren más de " & FORMAT( _Umbral, "0", _Locale ) & UNICHAR( 160 ) & "%.</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Mapa de calor</div>"
-			        & "<div style='" & _EstiloTexto & "'>Los " & _TextoGrupos & " grupos con más movimiento, como origen o destino; el resto suma en Otros, "
-			        & "así la matriz conserva el total. El tono crece con la cantidad. Pase el cursor por una celda para ver su cifra.</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Grupo filtra el grupo que recibe el traspaso; Prioridad, el incidente. "
-			        & "Fuera del período representativo, del " & FORMAT( _DesdeD4, _FormatoFecha, _Locale ) & " al " & FORMAT( _HastaD4, _FormatoFecha, _Locale )
-			        & ", aparece la insignia D4. La página no muestra cifras de SLA, por eso no lleva la insignia D1.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Cumplimiento de SLA por cambios de grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Que bajen juntos no prueba que el cambio de grupo sea la causa: un caso difícil también suele pasar por más grupos. Abajo va el tiempo en que se resolvió la mitad de los casos.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Cifras de cambios y reaperturas</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Los cambios de grupo los cuenta el sistema en cada incidente. Un incidente reabierto se dio por resuelto y volvió a trabajarse.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Traspasos entre pares de grupos</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Salen del historial y solo cuentan pasos entre 2 grupos con nombre, por eso suman menos que los cambios. Se ven los 7 pares con más traspasos.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
@@ -1970,14 +1837,7 @@ table Medidas
 		displayFolder: Ayuda
 		lineageTag: e8e1ab4c-7b0b-40e1-90d4-fa0f02ce694b
 
-	/// Propósito : cantidad de grupos con más horas a resolución que muestra el panel de espera por grupo.
-	measure 'PA Grupos Visibles Espera' = 10
-		formatString: 0
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: 603b758d-8e55-4f88-a65a-1d8ab9ce6e68
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : titular de Tiempo de espera según los filtros.
 	measure 'HTML Titular Espera' =
@@ -2122,107 +1982,26 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : panel «¿Cómo leer esta página?» de Tiempo en espera, con sus entradas numeradas y la nota de los filtros.
+	/// Propósito : panel «¿Cómo leer?» de Tiempo de espera, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Espera' =
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _TextoGrupos =
-			    FORMAT( [PA Grupos Visibles Espera], "0" )
-			
-			// H7 del spec: de los 24.918 incidentes de la fuente, 15.659 no tienen huecos en sys_mod_count.
-			VAR _IncidentesFuente =
-			    24918
-			
-			VAR _IncidentesSinHuecos =
-			    15659
-			
-			VAR _TextoConHuecos =
-			    FORMAT( DIVIDE( _IncidentesFuente - _IncidentesSinHuecos, _IncidentesFuente ) * 100, [PA Formato Un Decimal], _Locale ) & UNICHAR( 160 ) & "%"
-			
-			VAR _DesdeD4 =
-			    CALCULATE( MIN( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
-			
-			VAR _HastaD4 =
-			    CALCULATE( MAX( Fecha[Fecha] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] )
-			
-			VAR _EstiloFila =
-			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
-			
-			VAR _EstiloNumero =
-			    "float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;"
-			        & "background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal
-			
-			VAR _EstiloTitulo =
-			    "font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta
-			
-			VAR _EstiloTexto =
-			    "margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave
-			
-			VAR _Entradas =
-			    "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Anatomía de un ticket (K10, D2)</div>"
-			        & "<div style='" & _EstiloTexto & "'>Horas promedio por incidente resuelto en cada clase de estado, en el orden en que suele "
-			        & "vivirlas un ticket: cola, trabajo, espera (Awaiting) y resuelto antes de la resolución final. Suman el MTTR. Va el promedio "
-			        & "y no la mediana porque la mediana de espera es 0 h: la mayoría de los tickets nunca espera, y los que esperan concentran "
-			        & "las horas. Pase el cursor por un tramo para ver sus horas.</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Trabajo contra espera</div>"
-			        & "<div style='" & _EstiloTexto & "'>Por prioridad, el % de las horas a resolución en estados de trabajo y en Awaiting. "
-			        & "Pase el cursor por una fila para ver el resto.</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Espera por grupo y aproximación (H7)</div>"
-			        & "<div style='" & _EstiloTexto & "'>Los " & _TextoGrupos & " grupos con más horas a resolución, ordenados por su % en espera. "
-			        & "Cada intervalo va de un evento al siguiente y toma el estado del que lo abre. El " & _TextoConHuecos
-			        & " de los incidentes de la fuente tiene huecos en sys_mod_count: las duraciones son entre eventos observados.</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Prioridad, Grupo y Categoría filtran el incidente; "
-			        & "las horas cuentan por la fecha de resolución. Fuera del período representativo, del "
-			        & FORMAT( _DesdeD4, _FormatoFecha, _Locale ) & " al " & FORMAT( _HastaD4, _FormatoFecha, _Locale )
-			        & ", aparece la insignia D4. La página no muestra cifras de SLA, por eso no lleva la insignia D1.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Horas de espera por grupo a cargo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Cada hora se cuenta al grupo que tenía el incidente mientras esperaba, aunque después lo resolviera otro. La última columna dice qué parte del tiempo que lo tuvo fue espera.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Esperas de usuarios por duración</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Compara cuántas esperas hay en cada tramo con las horas que suman. El tope cuenta solo las horas después del quinto día, y es un máximo: algunos usuarios sí responden más tarde.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Tiempo medio por fase</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Un incidente está en cola hasta que alguien lo toma, y en espera cuando depende de otra persona. Si se reabre, el tiempo que pasó resuelto va aparte. Son tiempos aproximados: a algunos les faltan pasos en el historial.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Motivo de la espera</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Dice qué faltaba para seguir: la respuesta del usuario, la solución de un problema de fondo o la del proveedor.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6113e0a4-2814-446f-9b06-3fd0adf1fbf5
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : la cifra del modelo que corresponde a la cifra de control de la fila, con todo el registro.
 	measure 'Valor Cifra De Control' =
@@ -2250,84 +2029,24 @@ table Medidas
 		displayFolder: Base\Calidad
 		lineageTag: e8568720-25ac-5e14-b90d-d5f47668efc0
 
-	/// Propósito : panel «¿Cómo leer esta página?» de Calidad de datos, con sus entradas numeradas y la nota de los filtros.
+	/// Propósito : panel «¿Cómo leer?» de Confianza de la información, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Calidad' =
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _Decimales =
-			    FORMAT( [PA Decimales Cuadre], "0" )
-			
-			VAR _EstiloFila =
-			    "padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden"
-			
-			VAR _EstiloNumero =
-			    "float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;"
-			        & "background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal
-			
-			VAR _EstiloTitulo =
-			    "font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta
-			
-			VAR _EstiloTexto =
-			    "margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave
-			
-			VAR _Entradas =
-			    "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>FRENA y AVISA</div>"
-			        & "<div style='" & _EstiloTexto & "'>FRENA retiene el lote y gold queda en el último lote bueno; AVISA publica y queda a la "
-			        & "vista aquí. Cada mosaico es una regla, en el carril de la capa donde se evalúa. Pase el cursor por uno para ver su "
-			        & "valor y en cuántos lotes avisó o frenó.</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Cifra de control (CC01)</div>"
-			        & "<div style='" & _EstiloTexto & "'>Cuadre entre capas en cada lote y, con el log completo, las cifras de la sección 8 de "
-			        & "la spec que calcula el reporte, a " & _Decimales & " decimales. La cuarentena retira de silver los eventos con clave "
-			        & "repetida (GR01) o estado fuera de dominio (ES01).</div></div></div>"
-			        & "<div style='" & _EstiloFila & "'><div style='" & _EstiloNumero & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='" & _EstiloTitulo & "'>Calendario de lotes</div>"
-			        & "<div style='" & _EstiloTexto & "'>Un lote por día del reloj de la API. El borde marca los días con más reglas en aviso "
-			        & "que la mediana de los lotes, y en rojo los días con alguna regla en freno. Pase el cursor por un día para ver sus "
-			        & "filas y sus reglas.</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Capa, Severidad y Regla filtran los mosaicos y las reglas "
-			        & "que cuenta el calendario; las cifras de control y la cuarentena son siempre de todo el registro. La página no usa el "
-			        & "período representativo ni muestra cifras de SLA, por eso no lleva las insignias D4 ni D1.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Estado por tema</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Los días van del 1 de marzo al 31 de mayo de 2016. Los registros válidos son de todo el historial. Los demás temas miran los incidentes resueltos en esos 3 meses.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Registros excluidos</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>De un registro repetido queda la versión más reciente. Un estado que no existe en el sistema no se puede ubicar en ninguna fase.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Correcciones en el sistema de origen</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Van ordenadas por la cantidad de incidentes que mejorarían. La barra llena serían todos los resueltos. El plazo de cada SLA tampoco viene en los datos: solo si se cumplió o no.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 721ab866-ffc8-5520-a232-d3a923354fd2
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : locale de los nombres de mes: español de Perú (ADR 0018).
 	measure 'PA Locale Fecha' = "es-PE"

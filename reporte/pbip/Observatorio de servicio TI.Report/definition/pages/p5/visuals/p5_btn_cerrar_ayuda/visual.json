@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p5_btn_cerrar_ayuda",
   "position": {
-    "x": 1848,
-    "y": 124,
+    "x": 1812.0,
+    "y": 28.0,
     "z": 42000,
-    "height": 44,
-    "width": 44,
+    "height": 36.0,
+    "width": 80.0,
     "tabOrder": 42000
   },
   "visual": {
