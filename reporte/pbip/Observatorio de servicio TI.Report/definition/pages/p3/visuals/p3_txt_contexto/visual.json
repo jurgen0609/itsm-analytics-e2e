@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
-  "name": "p3_kpi_pico",
+  "name": "p3_txt_contexto",
   "position": {
-    "x": 1296,
-    "y": 496,
-    "z": 1022,
-    "height": 152,
-    "width": 600,
-    "tabOrder": 1022
+    "x": 1249.1,
+    "y": 80.0,
+    "z": 1001,
+    "height": 32.0,
+    "width": 646.9,
+    "tabOrder": 1001
   },
   "visual": {
     "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "HTML Tarjeta Pico Backlog"
+                  "Property": "HTML Contexto Backlog"
                 }
               },
-              "queryRef": "Medidas.HTML Tarjeta Pico Backlog",
-              "nativeQueryRef": "HTML Tarjeta Pico Backlog"
+              "queryRef": "Medidas.HTML Contexto Backlog",
+              "nativeQueryRef": "HTML Contexto Backlog"
             }
           ]
         }
@@ -133,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'KPI Pico Backlog'"
+                  "Value": "'Contexto Backlog'"
                 }
               }
             }

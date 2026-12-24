@@ -3,9 +3,9 @@
   "name": "p3_txt_titular",
   "position": {
     "x": 482.4,
-    "y": 13,
+    "y": 21.0,
     "z": 1000,
-    "height": 56,
+    "height": 40.0,
     "width": 1118.8,
     "tabOrder": 1000
   },
@@ -133,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'TXT Titular'"
+                  "Value": "'Titular Backlog'"
                 }
               }
             }

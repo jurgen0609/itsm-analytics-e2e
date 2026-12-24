@@ -696,77 +696,6 @@ table Medidas
 		displayFolder: Base\Backlog
 		lineageTag: 9e63c7e4-3181-5dda-89ce-11f118adad98
 
-	/// Propósito : backlog más alto de todo el registro: el backlog del primer día en que llega a su pico.
-	measure 'Pico Backlog' =
-			VAR _Pico =
-			    CALCULATE(
-			        [Backlog]
-			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
-			        , TREATAS( { [Fecha Pico Backlog] }, Fecha[Fecha] )
-			    )
-			
-			RETURN _Pico
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 4c3bad28-ce86-5cc8-8c2c-a2ba4ff4a0ba
-
-	/// Propósito : primer día en que el backlog llega a su pico, con la misma regla que Backlog (K5).
-	measure 'Fecha Pico Backlog' =
-			// Una sola consulta trae las combinaciones de fechas con su cantidad; la serie se acumula en memoria.
-			// Evaluar [Backlog] día por día cuesta una consulta por día y tarda decenas de segundos.
-			VAR _Filas =
-			    CALCULATETABLE(
-			        ADDCOLUMNS(
-			            SUMMARIZE( Incidente, Incidente[FechaApertura], Incidente[FechaResolucion], Incidente[FechaCierre] )
-			            , "@Cantidad", CALCULATE( COUNTROWS( Incidente ) )
-			        )
-			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
-			        , NOT ISBLANK( Incidente[FechaApertura] )
-			    )
-			
-			// Como en Backlog, el fin es la resolución y, sin ella, el cierre; un fin anterior a la apertura no abre nada.
-			VAR _Eventos =
-			    ADDCOLUMNS(
-			        _Filas
-			        , "@Entra", INT( Incidente[FechaApertura] )
-			        , "@Sale",
-			            VAR _Fin = COALESCE( Incidente[FechaResolucion], Incidente[FechaCierre] )
-			            RETURN IF( NOT ISBLANK( _Fin ), MAX( INT( _Fin ), INT( Incidente[FechaApertura] ) ) )
-			    )
-			
-			VAR _Entradas =
-			    GROUPBY( _Eventos, [@Entra], "@Cantidad", SUMX( CURRENTGROUP(), [@Cantidad] ) )
-			
-			VAR _Salidas =
-			    GROUPBY(
-			        FILTER( _Eventos, NOT ISBLANK( [@Sale] ) )
-			        , [@Sale]
-			        , "@Cantidad", SUMX( CURRENTGROUP(), [@Cantidad] )
-			    )
-			
-			// Abiertos al cierre del día D: entraron hasta D y salen después de D. Un día en 0 queda vacío, como en Backlog.
-			VAR _Serie =
-			    ADDCOLUMNS(
-			        ALL( Fecha[Fecha] )
-			        , "@Backlog",
-			            VAR _Dia = INT( Fecha[Fecha] )
-			            VAR _Abiertos =
-			                SUMX( FILTER( _Entradas, [@Entra] <= _Dia ), [@Cantidad] )
-			                    - SUMX( FILTER( _Salidas, [@Sale] <= _Dia ), [@Cantidad] )
-			            RETURN IF( _Abiertos <> 0, _Abiertos )
-			    )
-			
-			VAR _Pico =
-			    MAXX( _Serie, [@Backlog] )
-			
-			VAR _Fecha =
-			    MINX( FILTER( _Serie, [@Backlog] = _Pico ), Fecha[Fecha] )
-			
-			RETURN _Fecha
-		formatString: Short Date
-		displayFolder: Base\Backlog
-		lineageTag: f981bf8f-5309-5b1c-ba39-47cacb35b554
-
 	/// Propósito : reloj de la API del último lote.
 	measure 'Reloj Ultimo Lote' =
 			VAR _Reloj =
@@ -870,82 +799,6 @@ table Medidas
 		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
-
-	/// Propósito : titular de Backlog: backlog a la fecha de corte y cuántos superan el tramo más alto.
-	measure 'LA Titular Backlog' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _TramoAbierto =
-			    CALCULATE(
-			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
-			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
-			    )
-			
-			VAR _Backlog =
-			    [Backlog] + 0
-			
-			VAR _Viejos =
-			    [Backlog Mas De 30 Dias] + 0
-			
-			VAR _Texto =
-			    "Al "
-			        & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
-			        & IF(
-			            _Backlog = 1
-			            , " queda 1 incidente abierto; "
-			            , " quedan " & FORMAT( _Backlog, _FormatoEntero, _Locale ) & " incidentes abiertos; "
-			        )
-			        & FORMAT( _Viejos, _FormatoEntero, _Locale )
-			        & IF( _Viejos = 1, " lleva ", " llevan " )
-			        & LOWER( _TramoAbierto )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Backlog
-		lineageTag: 8fa07bd8-ad96-5d3a-87de-450b2855f17c
-
-	/// Propósito : contexto del titular de Backlog: fecha de corte y pico del registro.
-	measure 'LA Contexto Backlog' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _Texto =
-			    "Fecha de corte "
-			        & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
-			        & "; pico del registro de "
-			        & FORMAT( [Pico Backlog], _FormatoEntero, _Locale )
-			        & " abiertos el "
-			        & FORMAT( [Fecha Pico Backlog], _FormatoFecha, _Locale )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Backlog
-		lineageTag: b4728753-f8ee-5a32-bc1a-c965b0c6c047
 
 	/// Propósito : titular de Flujo: traspasos del período y el grupo que más recibe, o el que más entrega con Grupo filtrado.
 	measure 'LA Titular Flujo' =
@@ -1343,34 +1196,6 @@ table Medidas
 		isHidden
 		displayFolder: Avisos
 		lineageTag: 92505863-6b16-5c6a-99fc-78533d02cef5
-
-	/// Propósito : primer día con un incidente abierto en el registro.
-	measure 'PA Primer Dia Dato' =
-			VAR _Apertura =
-			    CALCULATE( MIN( Incidente[FechaApertura] ), REMOVEFILTERS() )
-			
-			VAR _Dia =
-			    DATE( YEAR( _Apertura ), MONTH( _Apertura ), DAY( _Apertura ) )
-			
-			RETURN _Dia
-		formatString: Short Date
-		isHidden
-		displayFolder: Curva Resumen
-		lineageTag: 4475ca40-cce2-52eb-a837-156e82c30fda
-
-	/// Propósito : día del reloj de la API del último lote: después no hay dato.
-	measure 'PA Ultimo Dia Dato' =
-			VAR _Reloj =
-			    [Reloj Ultimo Lote]
-			
-			VAR _Dia =
-			    DATE( YEAR( _Reloj ), MONTH( _Reloj ), DAY( _Reloj ) )
-			
-			RETURN _Dia
-		formatString: Short Date
-		isHidden
-		displayFolder: Curva Resumen
-		lineageTag: 2bf4de0f-9b7a-5cf2-8793-1676a03ed933
 
 	/// Propósito : día del eje de la curva en ISO 8601, solo dentro del período.
 	measure 'LA Dia Curva' =
@@ -2130,614 +1955,285 @@ table Medidas
 		displayFolder: Ayuda
 		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
 
-	/// Propósito : verdadero si el último día del período está en el período representativo (D4).
-	measure 'PA Corte En D4' =
-			VAR _Corte =
-			    [PA Fecha Corte Por Defecto]
-			
-			VAR _EnD4 =
-			    NOT ISBLANK( _Corte )
-			
-			RETURN _EnD4
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 2aaeb7b2-c7bb-53e8-a0ce-649ef3136191
-
-	/// Propósito : insignia corta D4 para una tarjeta de Backlog, vacía con la fecha de corte dentro del período representativo.
-	measure 'HTML Insignia D4 Corte' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			// La página filtra por fecha de corte: el aviso sale cuando el corte cae fuera de marzo a mayo de 2016.
-			VAR _Html =
-			    IF(
-			        [PA Corte En D4]
-			        , ""
-			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4</span>"
-			    )
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 166b382b-be59-5023-aad3-fb856044a334
-
-	/// Propósito : insignia larga D4 para la cabecera de un gráfico de Backlog, vacía con la fecha de corte dentro de D4.
-	measure 'HTML Insignia D4 Corte Larga' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			// La página filtra por fecha de corte: el aviso sale cuando el corte cae fuera de marzo a mayo de 2016.
-			VAR _Html =
-			    IF(
-			        [PA Corte En D4]
-			        , ""
-			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4: corte fuera del período representativo</span>"
-			    )
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 457c293a-5416-5237-a658-9e73a94cbfac
-
-	/// Propósito : día del eje del área de backlog en ISO 8601, vacío fuera del registro para que la fila no llegue a Deneb.
-	measure 'LA Dia Area Backlog' =
-			VAR _Dia =
-			    SELECTEDVALUE( Fecha[Fecha] )
-			
-			VAR _EnRango =
-			    NOT ISBLANK( _Dia ) && _Dia >= [PA Primer Dia Dato] && _Dia <= [PA Ultimo Dia Dato]
-			
-			// Viaja en ISO con zona UTC: el spec lo lee con escala utc y no depende de la zona del lector.
-			VAR _Texto =
-			    IF( _EnRango, FORMAT( _Dia, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Area Backlog
-		lineageTag: e474799c-8af1-5688-a5ba-e8ca6828a824
-
-	/// Propósito : backlog al cierre del día de la fila, con 0 en los días sin abiertos; vacío fuera del registro.
-	measure 'Backlog Area' =
-			VAR _Cantidad =
-			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), [Backlog] + 0 )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Area Backlog
-		lineageTag: 7b4d7a0d-854e-58d8-ac19-c62d3b72caa2
-
-	/// Propósito : 1 si el día de la fila está en el período representativo (D4), 0 si no; vacío fuera del registro.
-	measure 'PA Dia En D4 Area' =
-			VAR _EsRepresentativo =
-			    SELECTEDVALUE( Fecha[EsPeriodoRepresentativo] )
-			
-			VAR _Valor =
-			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), IF( _EsRepresentativo, 1, 0 ) )
-			
-			RETURN _Valor
-		formatString: 0
-		isHidden
-		displayFolder: Area Backlog
-		lineageTag: 72c676bd-e8aa-538a-8b7a-47a581f1e89a
-
-	/// Propósito : fecha de corte en el formato que lee el área de backlog.
-	measure 'LA Corte Area Backlog' =
-			VAR _Corte =
-			    [PA Fecha Corte Por Defecto]
-			
-			VAR _Texto =
-			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), FORMAT( _Corte, "yyyy-MM-dd", "en-US" ) & "T00:00:00Z" )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Area Backlog
-		lineageTag: a92f4472-b024-5951-b6f0-e23969f6c027
-
-	/// Propósito : backlog a la fecha de corte, repetido en cada día del registro para la pastilla del corte.
-	measure 'Backlog Corte Area' =
-			// Sin filtro de Fecha, el backlog se mide a la fecha de corte.
-			VAR _Cantidad =
-			    IF( NOT ISBLANK( [LA Dia Area Backlog] ), CALCULATE( [Backlog], REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ) ) + 0 )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Area Backlog
-		lineageTag: 00fca803-6b87-549a-9bb0-c3e1c2f3a42e
-
-	/// Propósito : colores del modo para el spec del área, separados por punto y coma; vacío fuera del registro.
-	measure 'LA Colores Area Backlog' =
-			VAR _Texto =
-			    IF( NOT ISBLANK( [Backlog Area] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Area Backlog
-		lineageTag: 4cd44c4f-fe57-5385-80cb-5562bca04992
-
-	/// Propósito : fondo y cabecera del área de backlog diario: qué es, qué dice el dato y la leyenda.
-	measure 'HTML Panel Area Backlog' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _Pico =
-			    [Pico Backlog]
-			
-			VAR _FechaPico =
-			    [Fecha Pico Backlog]
-			
-			VAR _Corte =
+	/// Propósito : abiertos de cada grupo a cargo por antigüedad, con la lectura y la acción recomendada.
+	measure 'HTML Panel Grupos Backlog' =
+			VAR _Fecha =
 			    [PA Fecha Backlog]
 			
-			VAR _BacklogCorte =
-			    [Backlog] + 0
+			VAR _DiaSiguiente =
+			    _Fecha + 1
 			
-			VAR _Dice =
-			    IF(
-			        ISBLANK( _Pico )
-			        , "Sin incidentes abiertos con los filtros de la página"
-			        , "El backlog llegó a " & FORMAT( _Pico, _FormatoEntero, _Locale ) & " el " & FORMAT( _FechaPico, "d/M", _Locale )
-			            & " y al " & FORMAT( _Corte, _FormatoFecha, _Locale )
-			            & IF(
-			                _BacklogCorte = 1
-			                , " queda 1 abierto"
-			                , " quedan " & FORMAT( _BacklogCorte, _FormatoEntero, _Locale ) & " abiertos"
+			VAR _Abiertos =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Incidente
+			            , "@Numero", Incidente[NumeroIncidente] & ""
+			            , "@Dias", INT( _Fecha ) - INT( Incidente[FechaApertura] )
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
 			            )
-			    )
-			
-			VAR _EstiloChip =
-			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
-			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
-			
-			VAR _Leyenda =
-			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
-			        & "<span style='" & _EstiloChip & "'><svg width='22' height='10' style='vertical-align:middle;margin-right:8px'><path d='M1 5H21' stroke='" & [CO Principal] & "' stroke-width='2.5' stroke-linecap='round'/><circle cx='11' cy='5' r='3.5' fill='" & [CO Principal] & "'/></svg>Backlog diario</span>"
-			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.3'/></svg>Período D4</span>"
-			        & "</div>"
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:480px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "color:" & _ColorTintaSuave & "'>Incidentes abiertos y sin resolver al cierre de cada día, en todo el registro (K5)" & "" & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:22px;line-height:30px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _Leyenda
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Area Backlog
-		lineageTag: 6109372a-4f79-58aa-b6c1-abb716674ee5
-
-	/// Propósito : tarjeta del backlog a la fecha de corte, con la insignia D4 si el corte cae fuera del período.
-	measure 'HTML Tarjeta Backlog Corte' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _Etiqueta =
-			    "Backlog al " & FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
-			
-			VAR _Valor =
-			    FORMAT( [Backlog] + 0, _FormatoEntero, _Locale )
-			
-			VAR _Nota =
-			    "abiertos y sin resolver al cierre del día de corte"
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
-			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
-			        & _Etiqueta & [HTML Insignia D4 Corte] & "</div>"
-			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
-			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
-			        & ""
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Tarjetas Backlog
-		lineageTag: 87f4bf89-bcb2-58b4-bcde-962569be2d40
-
-	/// Propósito : tarjeta de los abiertos del tramo de antigüedad abierto, con su peso en el backlog y la barra partida por tramo.
-	measure 'HTML Tarjeta Backlog Viejo' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _TramoAbierto =
-			    CALCULATE(
-			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
-			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
-			    )
-			
-			VAR _Total =
-			    [Backlog] + 0
-			
-			VAR _Viejos =
-			    [Backlog Mas De 30 Dias] + 0
-			
-			VAR _Etiqueta =
-			    "Con " & LOWER( _TramoAbierto )
-			
-			VAR _Valor =
-			    FORMAT( _Viejos, _FormatoEntero, _Locale )
-			
-			VAR _Nota =
-			    IF(
-			        _Total = 0
-			        , "sin backlog al corte"
-			        , FORMAT( DIVIDE( _Viejos, _Total ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & " del backlog al corte"
-			    )
-			
-			VAR _Tramos =
-			    ADDCOLUMNS( ALL( TramoAntiguedad ), "@Cantidad", [Backlog Por Antiguedad] + 0 )
-			
-			// Cada segmento mide su parte del total sobre 240 px; lo más viejo va en el color principal.
-			VAR _Segmentos =
-			    CONCATENATEX(
-			        _Tramos
-			        , "<span style='display:block;height:10px;width:"
-			            & FORMAT( DIVIDE( [@Cantidad], _Total ) * 240, "0.0", "en-US" ) & "px;background:"
-			            & SWITCH(
-			                TramoAntiguedad[Orden]
-			                , 1, [CO Filtro Borde] & ";opacity:0.25"
-			            , 2, [CO Filtro Borde] & ";opacity:0.55"
-			            , 3, [CO Filtro Borde] & ";opacity:1"
-			            , 4, [CO Principal] & ";opacity:1"
-			            )
-			            & "'></span>"
-			        , ""
-			        , TramoAntiguedad[Orden], ASC
-			    )
-			
-			VAR _Barra =
-			    IF(
-			        _Total = 0
-			        , ""
-			        , "<div style='position:absolute;right:24px;bottom:24px;display:flex;width:240px;height:10px;"
-			            & "border-radius:5px;overflow:hidden'>" & _Segmentos & "</div>"
-			    )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
-			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
-			        & _Etiqueta & [HTML Insignia D4 Corte] & "</div>"
-			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
-			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
-			        & _Barra
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Tarjetas Backlog
-		lineageTag: c9a486cf-0baa-53fd-a797-57a3800034ab
-
-	/// Propósito : tarjeta del backlog más alto del registro y el día en que se alcanzó.
-	measure 'HTML Tarjeta Pico Backlog' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _Pico =
-			    [Pico Backlog]
-			
-			VAR _Etiqueta =
-			    "Pico del registro"
-			
-			VAR _Valor =
-			    IF( ISBLANK( _Pico ), "s/d", FORMAT( _Pico, _FormatoEntero, _Locale ) )
-			
-			VAR _Nota =
-			    IF( ISBLANK( _Pico ), "sin abiertos con los filtros de la página", "abiertos el " & FORMAT( [Fecha Pico Backlog], _FormatoFecha, _Locale ) )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:600px;height:152px;padding:16px 20px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
-			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
-			        & _Etiqueta & "" & "</div>"
-			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
-			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
-			        & ""
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Tarjetas Backlog
-		lineageTag: 2b767c50-79c7-5c0e-b3fc-db1074c8b77c
-
-	/// Propósito : puesto del grupo de la fila entre los 10 con más backlog a la fecha de corte; vacío fuera del top.
-	measure 'Orden Grupo Backlog' =
-			VAR _Grupo =
-			    SELECTEDVALUE( Grupo[NombreGrupo] )
-			
-			VAR _PorGrupo =
-			    ADDCOLUMNS(
-			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ) )
-			        , "@Backlog", [Backlog]
-			        , "@Viejos", [Backlog Mas De 30 Dias] + 0
-			    )
-			
-			VAR _Top =
-			    TOPN(
-			        10
-			        , FILTER( _PorGrupo, [@Backlog] > 0 )
-			        , [@Backlog], DESC
-			        , Grupo[NombreGrupo], ASC
-			    )
-			
-			VAR _Mio =
-			    MAXX( FILTER( _Top, Grupo[NombreGrupo] = _Grupo ), [@Backlog] )
-			
-			VAR _Orden =
-			    IF(
-			        NOT ISBLANK( _Mio )
-			        , COUNTROWS(
-			            FILTER( _Top, [@Backlog] > _Mio || ( [@Backlog] = _Mio && Grupo[NombreGrupo] < _Grupo ) )
-			        ) + 1
-			    )
-			
-			RETURN _Orden
-		formatString: #,0
-		displayFolder: Grupos Backlog
-		lineageTag: 28c54a51-5eef-5527-b92a-62128a46ba20
-
-	/// Propósito : backlog a la fecha de corte del grupo y el tramo de antigüedad de la fila, con 0 si no tiene; vacío fuera del top.
-	measure 'Backlog Grupo Tramo' =
-			VAR _Cantidad =
-			    IF( NOT ISBLANK( [Orden Grupo Backlog] ), [Backlog Por Antiguedad] + 0 )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Grupos Backlog
-		lineageTag: 5cfde545-20dd-593d-bcc6-12392ea52c73
-
-	/// Propósito : backlog a la fecha de corte del grupo de la fila, en todos los tramos; vacío fuera del top.
-	measure 'Backlog Grupo Total' =
-			VAR _Cantidad =
-			    IF( NOT ISBLANK( [Orden Grupo Backlog] ), [Backlog] )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Grupos Backlog
-		lineageTag: 4b7ce0a3-5d80-5189-884e-d76c6fd4b396
-
-	/// Propósito : colores del modo para el spec de las barras por grupo, separados por punto y coma; vacío fuera del top.
-	measure 'LA Colores Grupos Backlog' =
-			VAR _Texto =
-			    IF( NOT ISBLANK( [Backlog Grupo Tramo] ), [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Reja] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel] )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Grupos Backlog
-		lineageTag: e8472e2c-678a-504f-a879-379433447e1c
-
-	/// Propósito : fondo y cabecera de las barras por grupo: qué es, insignia D4, qué dice el dato y los tramos.
-	measure 'HTML Panel Grupos Backlog' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _FormatoFecha =
-			    [PA Formato Fecha]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _TextoCorte =
-			    FORMAT( [PA Fecha Backlog], _FormatoFecha, _Locale )
-			
-			VAR _TramoAbierto =
-			    CALCULATE(
-			        SELECTEDVALUE( TramoAntiguedad[Tramo] )
-			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
-			    )
-			
-			VAR _PorGrupo =
-			    ADDCOLUMNS(
-			        CALCULATETABLE( VALUES( Grupo[NombreGrupo] ), ALLSELECTED( Grupo ) )
-			        , "@Backlog", [Backlog]
-			        , "@Viejos", [Backlog Mas De 30 Dias] + 0
-			    )
-			
-			VAR _Top =
-			    TOPN(
-			        10
-			        , FILTER( _PorGrupo, [@Backlog] > 0 )
-			        , [@Backlog], DESC
-			        , Grupo[NombreGrupo], ASC
-			    )
-			
-			VAR _MasViejo =
-			    TOPN( 1, _Top, [@Viejos], DESC, [@Backlog], DESC, Grupo[NombreGrupo], ASC )
-			
-			VAR _TotalViejos =
-			    [Backlog Mas De 30 Dias] + 0
-			
-			VAR _Dice =
-			    SWITCH(
-			        TRUE()
-			        , ISEMPTY( _Top ), "Sin incidentes abiertos al " & _TextoCorte
-			        , _TotalViejos = 0, "Ningún incidente lleva " & LOWER( _TramoAbierto )
-			        , MAXX(
-			            _MasViejo
-			            , SWITCH(
-			                TRUE()
-			                , _TotalViejos = 1, Grupo[NombreGrupo] & " tiene el único incidente con " & LOWER( _TramoAbierto )
-			                , [@Viejos] = _TotalViejos
-			                    , Grupo[NombreGrupo] & " concentra los " & FORMAT( _TotalViejos, _FormatoEntero, _Locale )
-			                        & " incidentes con " & LOWER( _TramoAbierto )
-			                , Grupo[NombreGrupo] & " concentra " & FORMAT( [@Viejos], _FormatoEntero, _Locale ) & " de los "
-			                    & FORMAT( _TotalViejos, _FormatoEntero, _Locale ) & " incidentes con " & LOWER( _TramoAbierto )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _DiaSiguiente
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                    )
 			            )
 			        )
 			    )
 			
-			VAR _EstiloChip =
-			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
-			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			VAR _Numeros =
+			    SELECTCOLUMNS( _Abiertos, "@N", [@Numero] )
 			
-			VAR _Leyenda =
-			    "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
-			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.25'/></svg>0 a 1 días</span>"
-			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.55'/></svg>2 a 7 días</span>"
-			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='1'/></svg>8 a 30 días</span>"
-			        & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Principal] & "' fill-opacity='1'/></svg>Más de 30 días</span>"
-			        & "</div>"
+			VAR _Eventos =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            VALUES( Transicion[NumeroIncidente] )
+			            , "@Hasta", CALCULATE( MAX( Transicion[OrdenEvento] ), Transicion[FechaEvento] < _DiaSiguiente )
+			            , "@Primero", CALCULATE( MIN( Transicion[OrdenEvento] ) )
+			        )
+			        , REMOVEFILTERS( Transicion )
+			        , REMOVEFILTERS( Periodo )
+			        , TREATAS( _Numeros, Transicion[NumeroIncidente] )
+			    )
 			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:1800px;height:384px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "color:" & _ColorTintaSuave & "'>Backlog por grupo al " & _TextoCorte & ", partido por días desde la apertura: los 10 grupos con más incidentes (K5, K6)" & [HTML Insignia D4 Corte Larga] & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _Leyenda
-			        & "</div>"
+			VAR _Vigentes =
+			    SELECTCOLUMNS(
+			        _Eventos
+			        , "Numero", Transicion[NumeroIncidente]
+			        , "Orden", COALESCE( [@Hasta], [@Primero] )
+			    )
 			
-			RETURN _Html
-		isHidden
-		displayFolder: Grupos Backlog
-		lineageTag: afb38670-645f-53d8-a6ce-47229770560a
-
-	/// Propósito : titular de Backlog con las dos cifras resaltadas, y su contexto.
-	measure 'HTML Titular Backlog' =
-			VAR _ColorTexto =
-			    [CO Cabecera Texto]
+			VAR _Cargo =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Transicion
+			            , "@Numero", Transicion[NumeroIncidente] & ""
+			            , "@Grupo", RELATED( Grupo[NombreGrupo] )
+			        )
+			        , REMOVEFILTERS( Transicion )
+			        , REMOVEFILTERS( Periodo )
+			        , TREATAS( _Vigentes, Transicion[NumeroIncidente], Transicion[OrdenEvento] )
+			    )
 			
-			VAR _ColorSuave =
-			    [CO Cabecera Suave]
+			VAR _PorGrupo =
+			    ADDCOLUMNS(
+			        GROUPBY(
+			            NATURALINNERJOIN( _Cargo, _Abiertos )
+			            , [@Grupo]
+			            , "@T1", SUMX( CURRENTGROUP(), IF( [@Dias] <= 1, 1, 0 ) )
+			            , "@T2", SUMX( CURRENTGROUP(), IF( [@Dias] >= 2 && [@Dias] <= 7, 1, 0 ) )
+			            , "@T3", SUMX( CURRENTGROUP(), IF( [@Dias] >= 8 && [@Dias] <= 30, 1, 0 ) )
+			            , "@T4", SUMX( CURRENTGROUP(), IF( [@Dias] > 30, 1, 0 ) )
+			        )
+			        , "@Total", [@T1] + [@T2] + [@T3] + [@T4]
+			    )
 			
-			VAR _Titular =
-			    [LA Titular Backlog]
+			VAR _Primeros =
+			    TOPN( 10, _PorGrupo, [@T4], DESC, [@Total], DESC, [@Grupo], ASC )
 			
-			VAR _AperturaResalte =
-			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
+			VAR _Resto =
+			    FILTER( _PorGrupo, NOT [@Grupo] IN SELECTCOLUMNS( _Primeros, "@Visible", [@Grupo] ) )
 			
-			// Las cifras resaltadas son el backlog y los abiertos del tramo más viejo, como en el prototipo.
-			// Las anclas sirven en singular y en plural: «queda 1 incidente abierto; 1 lleva» o «quedan 30 incidentes abiertos; 18 llevan».
-			VAR _AnclaQueda =
-			    SEARCH( " queda", _Titular, 1, 0 )
+			VAR _NumResto =
+			    COUNTROWS( _Resto )
 			
-			VAR _InicioBacklog =
-			    SEARCH( " ", _Titular, _AnclaQueda + 1, 0 ) + 1
+			VAR _Mayor =
+			    MAX( MAXX( _Primeros, [@Total] ), 1 )
 			
-			VAR _FinBacklog =
-			    SEARCH( " incidente", _Titular, 1, 0 )
-			
-			VAR _InicioViejos =
-			    SEARCH( "; ", _Titular, 1, 0 ) + 2
-			
-			VAR _FinViejos =
-			    SEARCH( " lleva", _Titular, 1, 0 )
-			
-			VAR _Lead =
+			VAR _Tabla =
 			    IF(
-			        _AnclaQueda > 0 && _FinBacklog > _InicioBacklog && _InicioViejos > 2 && _FinViejos > _InicioViejos
-			        , LEFT( _Titular, _InicioBacklog - 1 )
-			            & _AperturaResalte & MID( _Titular, _InicioBacklog, _FinBacklog - _InicioBacklog ) & "</b>"
-			            & MID( _Titular, _FinBacklog, _InicioViejos - _FinBacklog )
-			            & _AperturaResalte & MID( _Titular, _InicioViejos, _FinViejos - _InicioViejos ) & "</b>"
-			            & MID( _Titular, _FinViejos, 500 )
-			        , _Titular
+			        NOT ISEMPTY( _PorGrupo )
+			        , "<div style='display:grid;grid-template-columns:132px 1fr 84px 116px 128px;column-gap:16px;align-items:center;height:32px;margin-top:4px;font-size:12.5px;color:" & [CO Tinta Suave] & "'><i></i><i></i><span style='text-align:right'>Abiertos</span><span style='text-align:right'>Más de 30 días</span><span style='text-align:right'>% de sus abiertos</span></div>"
+			        & CONCATENATEX(
+			            _Primeros
+			            , "<div style='display:grid;grid-template-columns:132px 1fr 84px 116px 128px;column-gap:16px;align-items:center;height:41px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span style='white-space:nowrap'>" & ( [@Grupo] ) & "</span><span style='display:flex;gap:1px;height:16px'><i style='display:block;height:100%;border-radius:2px;background:" & [CO Principal] & ";opacity:1;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@T4] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%'></i><i style='display:block;height:100%;border-radius:2px;background:" & [CO Filtro Borde] & ";opacity:1;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@T3] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%'></i><i style='display:block;height:100%;border-radius:2px;background:" & [CO Filtro Borde] & ";opacity:0.58;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@T2] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%'></i><i style='display:block;height:100%;border-radius:2px;background:" & [CO Filtro Borde] & ";opacity:0.28;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@T1] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%'></i></span><span style='text-align:right'>" & ( FORMAT( COALESCE( [@Total], 0 ), "#,0", [PA Locale] ) ) & "</span><b style='text-align:right'>" & ( FORMAT( COALESCE( [@T4], 0 ), "#,0", [PA Locale] ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( [@T4], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@T4] ), [@Total] ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@T4] ), [@Total] ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@T4] ), [@Total] ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@T4] ), [@Total] ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			            , ""
+			            , [@T4], DESC, [@Total], DESC, [@Grupo], ASC
+			        )
+			        & IF( _NumResto > 0, "<div style='display:grid;grid-template-columns:132px 1fr 84px 116px 128px;column-gap:16px;align-items:center;height:41px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><span style='white-space:nowrap'>" & ( IF( _NumResto = 1, "Otro grupo", "Otros " & FORMAT( COALESCE( _NumResto, 0 ), "#,0", [PA Locale] ) & " grupos" ) ) & "</span><span style='display:flex;gap:1px;height:16px'></span><span style='text-align:right'>" & ( FORMAT( COALESCE( SUMX( _Resto, [@Total] ), 0 ), "#,0", [PA Locale] ) ) & "</span><b style='text-align:right'>" & ( FORMAT( COALESCE( SUMX( _Resto, [@T4] ), 0 ), "#,0", [PA Locale] ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( SUMX( _Resto, [@T4] ), 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Resto, [@T4] ) ), SUMX( _Resto, [@Total] ) ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Resto, [@T4] ) ), SUMX( _Resto, [@Total] ) ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Resto, [@T4] ) ), SUMX( _Resto, [@Total] ) ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Resto, [@T4] ) ), SUMX( _Resto, [@Total] ) ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>" )
+			    )
+			
+			VAR _Viejos =
+			    COALESCE( SUMX( _PorGrupo, [@T4] ), 0 )
+			
+			VAR _Cabeza =
+			    TOPN( 1, _PorGrupo, [@T4], DESC, [@Total], DESC, [@Grupo], ASC )
+			
+			VAR _Primero =
+			    MAXX( _Cabeza, [@Grupo] )
+			
+			VAR _Propios =
+			    MAXX( _Cabeza, [@T4] )
+			
+			VAR _Parte =
+			    SWITCH(
+			        TRUE()
+			        , _Viejos = 1, "el único incidente"
+			        , _Propios = _Viejos, "todos los incidentes"
+			        , IF( COALESCE( _Propios, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Propios ), _Viejos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Propios ), _Viejos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Propios ), _Viejos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Propios ), _Viejos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de los incidentes"
+			    )
+			
+			VAR _Casos =
+			    IF( _Propios = 1, "el caso", "los " & FORMAT( COALESCE( _Propios, 0 ), "#,0", [PA Locale] ) & " casos" )
+			
+			VAR _Lectura =
+			    SWITCH(
+			        TRUE()
+			        , ISEMPTY( _PorGrupo ), "Sin incidentes abiertos"
+			        , _Viejos = 0, "Ningún incidente abierto pasa de 30 días"
+			        , _Primero = "Sin grupo", "Sin grupo a cargo " & IF( _Propios = 1, "está", "están" )
+			            & " " & _Parte & " de más de 30 días"
+			        , "El " & _Primero & " tiene " & _Parte & " de más de 30 días"
+			    )
+			
+			VAR _Accion =
+			    SWITCH(
+			        TRUE()
+			        , _Viejos = 0, BLANK()
+			        , _Primero = "Sin grupo", "Asignar un grupo a " & _Casos & " de más de 30 días"
+			        , "Revisar " & _Casos & " de más de 30 días del " & _Primero
 			    )
 			
 			VAR _Html =
-			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
-			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
-			        & _Lead & "</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-			        & "color:" & _ColorSuave & "'>" & [LA Contexto Backlog] & "</div></div>"
+			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:668px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Backlog por grupo a cargo</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>El grupo que tenía cada incidente ese día, con los colores de arriba</div>"
+			        & ( _Tabla )
+			        & "<div style='padding-top:16px'><div style='margin-top:0px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>" & ( IF( NOT ISBLANK( _Accion ), "<div style='margin-top:8px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>" ) ) & "</div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Backlog
+		lineageTag: afb38670-645f-53d8-a6ce-47229770560a
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : titular de Backlog con los abiertos de más de 30 días según los filtros.
+	measure 'HTML Titular Backlog' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _DiaSiguiente =
+			    _Fecha + 1
+			
+			VAR _Dias =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Incidente
+			            , "@Dias", INT( _Fecha ) - INT( Incidente[FechaApertura] )
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			            )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _DiaSiguiente
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                    )
+			            )
+			        )
+			    )
+			
+			VAR _Abiertos =
+			    COALESCE( [Backlog], 0 )
+			
+			VAR _Viejos =
+			    COALESCE( COUNTROWS( FILTER( _Dias, [@Dias] > 30 ) ), 0 )
+			
+			VAR _Adjetivo =
+			    IF( NOT ISBLANK( _Prioridad ), " " & LEFT( _Prioridad, LEN( _Prioridad ) - 1 ) & "os" )
+			
+			VAR _Al =
+			    "Al " & FORMAT( DAY( _Fecha ), "0" ) & " de " & LOWER( FORMAT( _Fecha, "MMMM", [PA Locale Fecha] ) )
+			
+			VAR _Unico =
+			    "el único incidente abierto" & _Complemento
+			        & IF( _Viejos > 0, " lleva más de 30 días", " no pasa de 30 días" )
+			
+			VAR _Completa =
+			    _Al & ", " & SWITCH(
+			        TRUE()
+			        , _Viejos = 0, "ninguno de los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes abiertos" & _Complemento & " pasa de 30 días"
+			        , _Viejos = _Abiertos, "los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes abiertos" & _Complemento & " llevan más de 30 días"
+			        , FORMAT( COALESCE( _Viejos, 0 ), "#,0", [PA Locale] ) & " de los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes abiertos" & _Complemento & " "
+			            & IF( _Viejos = 1, "lleva", "llevan" ) & " más de 30 días"
+			    )
+			
+			VAR _Breve =
+			    SWITCH(
+			        TRUE()
+			        , _Viejos = 0, "ninguno de los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes" & _Adjetivo & " abiertos" & _DeGrupo & " pasa de 30 días"
+			        , _Viejos = _Abiertos, "los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes" & _Adjetivo & " abiertos" & _DeGrupo & " llevan más de 30 días"
+			        , FORMAT( COALESCE( _Viejos, 0 ), "#,0", [PA Locale] ) & " de los " & FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) & " " & "incidentes" & _Adjetivo & " abiertos" & _DeGrupo & " "
+			            & IF( _Viejos = 1, "lleva", "llevan" ) & " más de 30 días"
+			    )
+			
+			VAR _ConFecha =
+			    _Al & ", " & _Breve
+			
+			VAR _Titular =
+			    SWITCH(
+			        TRUE()
+			        , _Abiertos = 0, _Al & " no quedaban incidentes abiertos" & _Complemento
+			        , _Abiertos = 1 && LEN( _Al & ", " & _Unico ) <= 90, _Al & ", " & _Unico
+			        , _Abiertos = 1, UPPER( LEFT( _Unico, 1 ) ) & MID( _Unico, 2, LEN( _Unico ) )
+			        , LEN( _Completa ) <= 90, _Completa
+			        , LEN( _ConFecha ) <= 90, _ConFecha
+			        , UPPER( LEFT( _Breve, 1 ) ) & MID( _Breve, 2, LEN( _Breve ) )
+			    )
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:1118.8px;height:40px;font-family:Segoe UI,sans-serif;font-size:22px;font-weight:600;line-height:40px;color:" & [CO Cabecera Texto] & ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ( _Titular ) & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Titular Backlog
 		lineageTag: 14ef18ce-6174-59e9-848c-6fd1ba035527
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : panel «¿Cómo leer esta página?» de Backlog, con sus entradas numeradas y la nota de la fecha de corte.
 	measure 'HTML Ayuda Backlog' =
@@ -6062,6 +5558,253 @@ table Medidas
 		isHidden
 		displayFolder: Cumplimiento de SLA
 		lineageTag: f0484062-3083-5df7-8754-313c47931d17
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : fecha de corte de Backlog y la unidad de la antigüedad.
+	measure 'HTML Contexto Backlog' =
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _Contexto =
+			    "Abiertos al cierre del " & FORMAT( DAY( _Fecha ), "0" ) & " de " & LOWER( FORMAT( _Fecha, "MMMM", [PA Locale Fecha] ) ) & " de " & FORMAT( YEAR( _Fecha ), "0" )
+			        & ". Antigüedad en días calendario."
+			
+			VAR _Html =
+			    "<div style='box-sizing:border-box;width:646.9px;height:32px;font-family:Segoe UI,sans-serif;font-size:13px;line-height:32px;color:" & [CO Tinta Suave] & ";text-align:right;white-space:nowrap;overflow:hidden'>" & ( _Contexto ) & "</div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Titular Backlog
+		lineageTag: e24cd2bf-3ddf-504f-8f49-6c1377b636e9
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : incidentes abiertos por antigüedad, con la variación de los de más de 30 días.
+	measure 'HTML Panel Antiguedad' =
+			VAR _Periodo =
+			    SELECTEDVALUE( Periodo[NombrePeriodo], [PA Periodo Por Defecto] )
+			
+			VAR _HayMes =
+			    _Periodo <> [PA Periodo Por Defecto]
+			
+			VAR _Mes =
+			    LOWER( _Periodo )
+			
+			VAR _Previo =
+			    SWITCH( _Periodo, "Abril", "Marzo", "Mayo", "Abril" )
+			
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Fecha =
+			    [PA Fecha Backlog]
+			
+			VAR _DiaSiguiente =
+			    _Fecha + 1
+			
+			VAR _Dias =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Incidente
+			            , "@Dias", INT( _Fecha ) - INT( Incidente[FechaApertura] )
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
+			            )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _DiaSiguiente
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
+			                    )
+			            )
+			        )
+			    )
+			
+			VAR _Abiertos =
+			    COALESCE( [Backlog], 0 )
+			
+			VAR _N1 =
+			    COALESCE( COUNTROWS( FILTER( _Dias, [@Dias] <= 1 ) ), 0 )
+			
+			VAR _N2 =
+			    COALESCE( COUNTROWS( FILTER( _Dias, [@Dias] >= 2 && [@Dias] <= 7 ) ), 0 )
+			
+			VAR _N3 =
+			    COALESCE( COUNTROWS( FILTER( _Dias, [@Dias] >= 8 && [@Dias] <= 30 ) ), 0 )
+			
+			VAR _N4 =
+			    COALESCE( COUNTROWS( FILTER( _Dias, [@Dias] > 30 ) ), 0 )
+			
+			VAR _CortePrevio =
+			    EOMONTH( _Fecha, -1 )
+			
+			VAR _SiguientePrevio =
+			    _CortePrevio + 1
+			
+			VAR _DiasPrevio =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Incidente
+			            , "@Dias", INT( _CortePrevio ) - INT( Incidente[FechaApertura] )
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaApertura] )
+			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _SiguientePrevio
+			            )
+			        )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
+			                , Incidente[FechaResolucion] >= _SiguientePrevio
+			                    || (
+			                        ISBLANK( Incidente[FechaResolucion] )
+			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _SiguientePrevio )
+			                    )
+			            )
+			        )
+			    )
+			
+			VAR _Delta =
+			    _N4 - COALESCE( COUNTROWS( FILTER( _DiasPrevio, [@Dias] > 30 ) ), 0 )
+			
+			VAR _Cambio =
+			    IF(
+			        _Delta = 0
+			        , "Igual que el " & FORMAT( DAY( _CortePrevio ), "0" ) & " de " & LOWER( FORMAT( _CortePrevio, "MMMM", [PA Locale Fecha] ) )
+			        , IF( _Delta > 0, "+", UNICHAR( 8722 ) ) & FORMAT( COALESCE( ABS( _Delta ), 0 ), "#,0", [PA Locale] ) & " vs " & FORMAT( DAY( _CortePrevio ), "0" ) & " de " & LOWER( FORMAT( _CortePrevio, "MMMM", [PA Locale Fecha] ) )
+			    )
+			
+			VAR _Chip =
+			    IF(
+			        _Periodo <> "Marzo"
+			        , SWITCH(
+			            TRUE()
+			            , _Delta = 0, "<div style='margin:2px 0'><span style='display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;font-size:12.5px;font-weight:600;white-space:nowrap;background:" & [CO Lienzo] & ";color:" & [CO Tinta Suave] & "'><span>" & ( _Cambio ) & "</span></span></div>"
+			            , _Delta > 0, "<div style='margin:2px 0'><span style='display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;font-size:12.5px;font-weight:600;white-space:nowrap;background:" & [CO Falla Suave] & ";color:" & [CO Falla] & "'><svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='" & [CO Falla] & "' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M12 4v10M12 19v.5'/></svg><span>" & ( _Cambio ) & "</span></span></div>"
+			            , "<div style='margin:2px 0'><span style='display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;font-size:12.5px;font-weight:600;white-space:nowrap;background:" & [CO Bien Suave] & ";color:" & [CO Bien] & "'><svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='" & [CO Bien] & "' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' style='flex:none'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg><span>" & ( _Cambio ) & "</span></span></div>"
+			        )
+			    )
+			
+			VAR _Titulo =
+			    "Backlog por antigüedad"
+			        & IF( NOT ISBLANK( _Grupo ), ": " & _Grupo )
+			        & IF( NOT ISBLANK( _Prioridad ), IF( ISBLANK( _Grupo ), ": ", ", " ) & "prioridad " & _Prioridad )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1784px;height:236px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>" & ( _Titulo ) & "</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>Incidentes abiertos: " & ( FORMAT( COALESCE( _Abiertos, 0 ), "#,0", [PA Locale] ) ) & "</div>"
+			        & "<div style='display:flex;gap:2px;height:44px;margin:12px 0 14px;border-radius:4px;overflow:hidden;background:" & [CO Lienzo] & "'>" & ( IF( _N1 > 0, "<i style='display:block;min-width:3px;background:" & [CO Filtro Borde] & ";opacity:0.28;flex-grow:" & ( FORMAT( _N1, "0" ) ) & "'></i>" ) ) & ( IF( _N2 > 0, "<i style='display:block;min-width:3px;background:" & [CO Filtro Borde] & ";opacity:0.58;flex-grow:" & ( FORMAT( _N2, "0" ) ) & "'></i>" ) ) & ( IF( _N3 > 0, "<i style='display:block;min-width:3px;background:" & [CO Filtro Borde] & ";opacity:1;flex-grow:" & ( FORMAT( _N3, "0" ) ) & "'></i>" ) ) & ( IF( _N4 > 0, "<i style='display:block;min-width:3px;background:" & [CO Principal] & ";opacity:1;flex-grow:" & ( FORMAT( _N4, "0" ) ) & "'></i>" ) ) & "</div>"
+			        & "<div style='display:grid;grid-template-columns:repeat(4,1fr)'><div style='display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:12px'><span style='width:100%;font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Filtro Borde] & ";opacity:0.28'></i>Hasta 1 día</span><b style='font-size:26px;line-height:38px'>" & ( FORMAT( COALESCE( _N1, 0 ), "#,0", [PA Locale] ) ) & "</b><span style='font-size:13px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _N1, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _N1 ), _Abiertos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _N1 ), _Abiertos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N1 ), _Abiertos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N1 ), _Abiertos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div style='display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:12px'><span style='width:100%;font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Filtro Borde] & ";opacity:0.58'></i>De 2 a 7 días</span><b style='font-size:26px;line-height:38px'>" & ( FORMAT( COALESCE( _N2, 0 ), "#,0", [PA Locale] ) ) & "</b><span style='font-size:13px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _N2, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _N2 ), _Abiertos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _N2 ), _Abiertos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N2 ), _Abiertos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N2 ), _Abiertos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div style='display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:12px'><span style='width:100%;font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Filtro Borde] & ";opacity:1'></i>De 8 a 30 días</span><b style='font-size:26px;line-height:38px'>" & ( FORMAT( COALESCE( _N3, 0 ), "#,0", [PA Locale] ) ) & "</b><span style='font-size:13px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _N3, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _N3 ), _Abiertos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _N3 ), _Abiertos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N3 ), _Abiertos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N3 ), _Abiertos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div style='display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:12px'><span style='width:100%;font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Principal] & ";opacity:1'></i>Más de 30 días</span><b style='font-size:26px;line-height:38px'>" & ( FORMAT( COALESCE( _N4, 0 ), "#,0", [PA Locale] ) ) & "</b><span style='font-size:13px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _N4, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _N4 ), _Abiertos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _N4 ), _Abiertos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N4 ), _Abiertos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _N4 ), _Abiertos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span>" & ( _Chip ) & "</div></div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Backlog
+		lineageTag: 3ecb6645-0a95-50e3-96a3-d8181c545465
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : incidentes abiertos y resueltos por semana del período.
+	measure 'HTML Panel Flujo Semanal' =
+			VAR _Dias =
+			    CALCULATETABLE(
+			        ADDCOLUMNS( VALUES( Fecha[Fecha] ), "@Lunes", Fecha[Fecha] - WEEKDAY( Fecha[Fecha], 3 ) )
+			        , KEEPFILTERS( Fecha[EsPeriodoRepresentativo] = TRUE() )
+			    )
+			
+			VAR _Semanas =
+			    GROUPBY(
+			        _Dias
+			        , [@Lunes]
+			        , "@Desde", MINX( CURRENTGROUP(), Fecha[Fecha] )
+			        , "@Hasta", MAXX( CURRENTGROUP(), Fecha[Fecha] )
+			    )
+			
+			VAR _Filas =
+			    ADDCOLUMNS(
+			        _Semanas
+			        , "@Abiertos", COALESCE(
+			                CALCULATE( [Incidentes], REMOVEFILTERS( Fecha ), DATESBETWEEN( Fecha[Fecha], [@Desde], [@Hasta] ) )
+			                , 0
+			            )
+			        , "@Resueltos", COALESCE(
+			                CALCULATE( [Incidentes Resueltos], REMOVEFILTERS( Fecha ), DATESBETWEEN( Fecha[Fecha], [@Desde], [@Hasta] ) )
+			                , 0
+			            )
+			    )
+			
+			VAR _Mayor =
+			    MAX( MAX( MAXX( _Filas, [@Abiertos] ), MAXX( _Filas, [@Resueltos] ) ), 1 )
+			
+			VAR _Suben =
+			    COALESCE( COUNTROWS( FILTER( _Filas, [@Abiertos] > [@Resueltos] ) ), 0 )
+			
+			VAR _Lectura =
+			    IF(
+			        _Suben = 0
+			        , "En ninguna semana entraron más de los que se resolvieron"
+			        , "En " & FORMAT( COALESCE( _Suben, 0 ), "#,0", [PA Locale] ) & " de " & FORMAT( COALESCE( COUNTROWS( _Filas ), 0 ), "#,0", [PA Locale] )
+			            & " semanas entraron más de los que se resolvieron"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:676px;height:668px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Abiertos y resueltos por semana</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( _Lectura ) & "</div>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:flex-end;height:32px;font-size:12.5px;color:" & [CO Tinta Suave] & "'><span>Abiertos</span><span>Resueltos</span></div>"
+			        & "<div style='display:grid;grid-auto-rows:1fr;height:500px;margin-top:6px'>" & ( CONCATENATEX(
+			            _Filas
+			            , "<div style='display:grid;grid-template-columns:48px 1fr 132px 1fr 48px;column-gap:10px;align-items:center;max-height:64px;border-top:1px solid " & [CO Borde] & ";font-size:14px'><b>" & ( FORMAT( COALESCE( [@Abiertos], 0 ), "#,0", [PA Locale] ) ) & "</b><span style='display:block;transform:scaleX(-1)'><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Abiertos] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( [@Abiertos] > [@Resueltos], [CO Principal], [CO Filtro Borde] ) ) & "'></i></span></span><span style='text-align:center;font-size:13px;white-space:nowrap'>" & ( IF(
+			                    [@Desde] = [@Hasta], ""
+			                    , FORMAT( DAY( [@Desde] ), "0" )
+			                        & IF( MONTH( [@Desde] ) <> MONTH( [@Hasta] ), " " & SWITCH( MONTH( [@Desde] ), 3, "mar.", 4, "abr.", 5, "may." ) )
+			                        & " al "
+			                )
+			                & FORMAT( DAY( [@Hasta] ), "0" ) & " " & SWITCH( MONTH( [@Hasta] ), 3, "mar.", 4, "abr.", 5, "may." ) ) & "</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Resueltos] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & ";opacity:0.45'></i></span><span style='text-align:right'>" & ( FORMAT( COALESCE( [@Resueltos], 0 ), "#,0", [PA Locale] ) ) & "</span></div>"
+			            , ""
+			            , [@Lunes], ASC
+			        ) ) & "</div>"
+			        & "<div style='margin-top:8px;font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & "'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Principal] & "'></i>Semanas en que el backlog subió</div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Backlog
+		lineageTag: 19d02195-c389-5f94-bdd9-b0a7c27a4d60
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
