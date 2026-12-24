@@ -95,13 +95,15 @@ function titular(corte, estado, filas) {
   }
   const suma = filas[0].fuera + filas[1].fuera;
   const inicio = `Entre ${nombrarCasos(filas[0].nombre)} y ${nombrarCasos(filas[1].nombre)} suman`;
-  const parte = suma === fuera ? "todos" : porcentaje(suma, fuera);
+  const sonTodos = suma === fuera;
   if (!estado.prioridad) {
-    return `${inicio} ${parte} de los ${entero(fuera)} incumplimientos`;
+    const total = `${entero(fuera)} incumplimientos`;
+    return sonTodos ? `${inicio} los ${total}` : `${inicio} ${porcentaje(suma, fuera)} de los ${total}`;
   }
   const quienes = enPlural(estado.prioridad);
-  const completo = `${inicio} ${parte} de los incidentes ${quienes} que incumplieron`;
-  return completo.length <= MAXIMO_TITULAR ? completo : `${inicio} ${parte} de los ${quienes} que incumplieron`;
+  const cuales = sonTodos ? "todos los" : `${porcentaje(suma, fuera)} de los`;
+  const completo = `${inicio} ${cuales} incidentes ${quienes} que incumplieron`;
+  return completo.length <= MAXIMO_TITULAR ? completo : `${inicio} ${cuales} ${quienes} que incumplieron`;
 }
 
 /**

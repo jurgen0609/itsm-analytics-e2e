@@ -124,9 +124,10 @@ function dibujarAntiguedad(tramos, previo, estado) {
  * La lectura y la acción sobre el grupo con más incidentes viejos.
  * @param {object[]} grupos - los grupos, primero el que tiene más viejos.
  * @param {number} viejos - los incidentes de más de 30 días.
+ * @param {object} estado - estado de la URL.
  * @returns {{lectura: string, consejo: string}} los 2 textos; la acción puede ir vacía.
  */
-function leerGrupos(grupos, viejos) {
+function leerGrupos(grupos, viejos, estado) {
   if (!viejos) {
     return {
       lectura: grupos.length ? "Ningún incidente abierto pasa de 30 días" : "Sin incidentes abiertos",
@@ -142,25 +143,59 @@ function leerGrupos(grupos, viejos) {
   } else if (propios === viejos) {
     cuantos = "todos los incidentes";
   }
+  const cierre = cerrarLectura(grupo, estado);
   if (grupo === SIN_GRUPO) {
     return {
-      lectura: `Sin grupo a cargo ${propios === 1 ? "está" : "están"} ${cuantos} de más de 30 días`,
+      lectura: `Sin grupo a cargo ${propios === 1 ? "está" : "están"} ${cuantos} de más de 30 días${cierre}`,
       consejo: `Asignar un grupo a ${casos} de más de 30 días`,
     };
   }
   return {
-    lectura: `El ${nombrar(grupo)} tiene ${cuantos} de más de 30 días`,
-    consejo: `Revisar ${casos} de más de 30 días del ${nombrar(grupo)}`,
+    lectura: `El ${nombrar(grupo)} tiene ${cuantos} de más de 30 días${cierre}`,
+    consejo: estado.grupo
+      ? `Revisar con el ${nombrar(grupo)} ${casos} de más de 30 días`
+      : `Revisar ${casos} de más de 30 días del ${nombrar(grupo)}`,
   };
+}
+
+/**
+ * Con un grupo elegido, de quiénes son los incidentes que cuenta la lectura: el filtro es el grupo final y la tabla va
+ * por grupo a cargo.
+ * @param {string} primero - el primer grupo de la tabla.
+ * @param {object} estado - estado de la URL.
+ * @returns {string} el cierre de la lectura, o vacío sin grupo elegido.
+ */
+function cerrarLectura(primero, estado) {
+  if (!estado.grupo) {
+    return "";
+  }
+  if (estado.grupo === SIN_GRUPO) {
+    return " que quedaron sin grupo";
+  }
+  return primero === estado.grupo ? " que quedaron en él" : ` que quedaron en el ${nombrar(estado.grupo)}`;
+}
+
+/**
+ * El subtítulo del reparto por grupo a cargo.
+ * @param {object} estado - estado de la URL.
+ * @returns {string} el subtítulo; con un grupo elegido, dice de qué incidentes es la tabla.
+ */
+function subtitularGrupos(estado) {
+  if (!estado.grupo) {
+    return "El grupo que tenía cada incidente ese día, con los colores de arriba";
+  }
+  const destino = estado.grupo === SIN_GRUPO ? "sin grupo" : `en el ${nombrar(estado.grupo)}`;
+  return `De los incidentes que quedaron ${destino}, el grupo que tenía cada uno ese día, con los colores de arriba`;
 }
 
 /**
  * El panel en foco: el backlog de cada grupo a cargo, partido por antigüedad.
  * @param {object[]} grupos - los grupos, primero el que tiene más viejos.
  * @param {number} viejos - los incidentes de más de 30 días.
+ * @param {object} estado - estado de la URL.
  * @returns {string} el marcado.
  */
-function dibujarGrupos(grupos, viejos) {
+function dibujarGrupos(grupos, viejos, estado) {
   const filas = grupos.slice(0, FILAS_GRUPOS).map(({ grupo, tramos }) => ({ nombre: nombrar(grupo), tramos }));
   const resto = grupos.slice(FILAS_GRUPOS);
   // El resto junta decenas de grupos: su barra no entra en la escala de los demás.
@@ -193,10 +228,10 @@ function dibujarGrupos(grupos, viejos) {
   const cabeza = filas.length
     ? `<div class="cabeza-backlog"><i></i><i></i><span>Abiertos</span><span>Más de 30 días</span><span>% de sus abiertos</span></div>`
     : "";
-  const { lectura, consejo } = leerGrupos(grupos, viejos);
+  const { lectura, consejo } = leerGrupos(grupos, viejos, estado);
   return caja(
     ZONAS.grupos,
-    `<h2>Backlog por grupo a cargo</h2><p class="sub">El grupo que tenía cada incidente ese día, con los colores de arriba</p>${cabeza}${renglones}` +
+    `<h2>Backlog por grupo a cargo</h2><p class="sub">${escapar(subtitularGrupos(estado))}</p>${cabeza}${renglones}` +
       `<div class="cierre-panel junto"><p class="lectura texto-backlog" data-prosa>${escapar(lectura)}</p>` +
       `${consejo ? accion(consejo, "texto-backlog") : ""}</div>`,
     "superficie panel",
@@ -245,6 +280,8 @@ export function dibujarBacklogs(corte, estado) {
   return {
     titular: titular(sumar(tramos), viejos, estado),
     contenido:
-      dibujarAntiguedad(tramos, viejosPrevio, estado) + dibujarGrupos(grupos, viejos) + dibujarFlujo(corte.flujo),
+      dibujarAntiguedad(tramos, viejosPrevio, estado) +
+      dibujarGrupos(grupos, viejos, estado) +
+      dibujarFlujo(corte.flujo),
   };
 }
