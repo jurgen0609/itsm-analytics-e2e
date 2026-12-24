@@ -30,7 +30,7 @@ las medidas que referencia el reporte y da NO-GO solo si una no aparece en ning�
 | Remove redundant columns in related tables | 7 | Quitadas del modelo con `Table.RemoveColumns`; las vistas de gold no cambian |
 | Use the DIVIDE function for division | 6 | `DIVIDE` en las minilíneas y en las conversiones a días y a semanas |
 | Remove unnecessary columns | 2 de 3 | `Transicion[IdEvento]` e `[IdLotePublicacion]` quitadas, también del refresco incremental |
-| Inactive relationships that are never activated | 2 | Quitadas las relaciones de `Incidente[IdFechaCierre]` (con su columna) y `Transicion[IdEstadoAnterior]` (la columna queda: la usa una medida) |
+| Inactive relationships that are never activated | 2 | Quitadas las relaciones de `Incidente[IdFechaCierre]` (con su columna) y `Transicion[IdEstadoAnterior]` (la columna queda como excepción) |
 | Hide foreign keys | 1 de 2 | `CalidadLote[IdLote]` oculta |
 | Avoid using '1-(x/y)' syntax | 1 | `HTML Ayuda Espera` calcula la parte sin huecos con `DIVIDE( fuente - sinHuecos, fuente )` |
 
@@ -63,7 +63,7 @@ comandos.
 | `MINIMIZE_POWER_QUERY_TRANSFORMATIONS` | 1 | partición de `Grupo` | El orden por número es de presentación: no se lleva al almacén |
 | `AVOID_DUPLICATE_MEASURES` | 8 | `PA Decimales Cuadre`, `PA Nivel Prioridad Alta Maximo`, `PA Grupos Visibles Flujo`, `PA Rutas Visibles Flujo`, `PA Grupos Visibles Espera`, `PA Minimo Casos`, `PA Percentil Alto`, `PA Casi Todos` | Parámetros distintos que hoy coinciden en valor (2, 10 y 0.9) |
 | `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE` | 7 | `IdRegla` en `Regla`, `CalidadRegla` y `CalidadCuarentena`; `NumeroIncidente` en `Incidente` y `Tramo`; `AnioMes` en `Fecha` y `Periodo` | Son los códigos naturales (`FR01`, `INC0000131`, `2016-03`), los mismos en el almacén |
-| `UNNECESSARY_COLUMNS` | 1 | `Medidas[Columna1]` | Ancla de la tabla de medidas, que no puede quedar sin columnas |
+| `UNNECESSARY_COLUMNS` | 2 | `Medidas[Columna1]`, `Transicion[IdEstadoAnterior]` | La primera es el ancla de la tabla de medidas, que no puede quedar sin columnas. La segunda no la usa ninguna medida desde el rediseño de «Traspasos entre grupos»: es temporal y sale con la limpieza del modelo, que cambia la partición y pide refrescar |
 | `HIDE_FOREIGN_KEYS` | 2 | `Regla[IdRegla]`, `Incidente[NumeroIncidente]` | Son la clave primaria de su tabla y se muestran como código; la regla las toma por clave foránea por su nombre |
 | `SNOWFLAKE_SCHEMA_ARCHITECTURE` | 2 | `Fecha`, `Incidente` | `Periodo` filtra `Fecha` para elegir el período, y los tramos cuelgan del incidente, de donde heredan sus filtros |
 | `CHECK_IF_BI-DIRECTIONAL_AND_MANY-TO-MANY_RELATIONSHIPS_ARE_VALID` | 1 | relación `Fecha[AnioMes]` con `Periodo[AnioMes]` | Muchos a muchos a propósito y en un solo sentido: una opción del segmentador cubre varios meses |

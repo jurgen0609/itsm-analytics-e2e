@@ -94,12 +94,6 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
-	/// Propósito : nombre del estado resuelto en la fuente.
-	measure 'PA Estado Resuelto' = "Resolved"
-		isHidden
-		displayFolder: Parámetros
-		lineageTag: 7e3465b7-5677-509a-ae96-e29355bf5340
-
 	/// Propósito : nivel más bajo que cuenta como prioridad alta.
 	measure 'PA Nivel Prioridad Alta Maximo' = 2
 		formatString: 0
@@ -548,50 +542,6 @@ table Medidas
 		displayFolder: Base\Flujo
 		lineageTag: 229824ed-a348-58a5-bc85-49de7a261587
 
-	/// Propósito : incidentes que vuelven a trabajo desde Resolved en el log (control RA01).
-	measure 'Incidentes Con Vuelta Desde Resuelto' =
-			VAR _EsSoloRepresentativo =
-			    [PA Es Periodo Representativo]
-			
-			// El estado anterior se lee por su id: activar la relación inactiva choca con la activa sobre Estado.
-			VAR _IdEstadoResuelto =
-			    CALCULATE(
-			        LOOKUPVALUE( Estado[IdEstado], Estado[NombreEstado], [PA Estado Resuelto] )
-			        , REMOVEFILTERS( Estado )
-			    )
-			
-			// Volver es pasar de Resolved a un estado que no es resuelto ni cerrado (clases de dim_estado).
-			VAR _ClasesTerminales =
-			    { "resuelto", "cerrado" }
-			
-			// Transicion no tiene relación con Incidente: Prioridad, Canal y Categoría llegan por el número de incidente.
-			VAR _Incidentes =
-			    CALCULATETABLE(
-			        VALUES( Incidente[NumeroIncidente] )
-			        , REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo )
-			        , REMOVEFILTERS( Grupo )
-			        , REMOVEFILTERS( Estado )
-			    )
-			
-			VAR _Cantidad =
-			    CALCULATE(
-			        DISTINCTCOUNT( Transicion[NumeroIncidente] )
-			        , KEEPFILTERS( Transicion[IdEstadoAnterior] = _IdEstadoResuelto )
-			        , KEEPFILTERS( NOT Estado[ClaseEstado] IN _ClasesTerminales )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Fecha[EsPeriodoRepresentativo] )
-			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
-			            )
-			        )
-			        , KEEPFILTERS( TREATAS( _Incidentes, Transicion[NumeroIncidente] ) )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Flujo
-		lineageTag: 4c443197-8f00-56aa-bb17-c92a424e7851
-
 	/// Propósito : fecha D del backlog: el día del eje, o el último día del período fuera de una serie diaria.
 	measure 'PA Fecha Backlog' =
 			VAR _FechaCorte =
@@ -799,123 +749,6 @@ table Medidas
 		isHidden
 		displayFolder: Base\Calidad
 		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
-
-	/// Propósito : titular de Flujo: traspasos del período y el grupo que más recibe, o el que más entrega con Grupo filtrado.
-	measure 'LA Titular Flujo' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _Total =
-			    [Traspasos] + 0
-			
-			VAR _TextoTotal =
-			    FORMAT( _Total, _FormatoEntero, _Locale ) & IF( _Total = 1, " traspaso", " traspasos" )
-			
-			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el titular nombra al que más entrega.
-			VAR _HayFiltroGrupo =
-			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
-			
-			VAR _GruposRecibe =
-			    COUNTROWS( VALUES( Grupo[NombreGrupo] ) )
-			
-			VAR _Destino =
-			    IF(
-			        _GruposRecibe = 1
-			        , SELECTEDVALUE( Grupo[NombreGrupo] )
-			        , FORMAT( _GruposRecibe, _FormatoEntero, _Locale ) & " grupos"
-			    )
-			
-			// El grupo destino del traspaso es el grupo del evento; un empate se resuelve por nombre.
-			VAR _MayorRecibe =
-			    TOPN(
-			        1
-			        , ADDCOLUMNS( VALUES( Grupo[NombreGrupo] ), "@Traspasos", [Traspasos] )
-			        , [@Traspasos], DESC
-			        , Grupo[NombreGrupo], ASC
-			    )
-			
-			VAR _MayorEntrega =
-			    TOPN(
-			        1
-			        , ADDCOLUMNS( VALUES( GrupoOrigen[NombreGrupo] ), "@Traspasos", [Traspasos] )
-			        , [@Traspasos], DESC
-			        , GrupoOrigen[NombreGrupo], ASC
-			    )
-			
-			VAR _ParteRecibe =
-			    DIVIDE( MAXX( _MayorRecibe, [@Traspasos] ), _Total ) * 100
-			
-			VAR _ParteEntrega =
-			    DIVIDE( MAXX( _MayorEntrega, [@Traspasos] ), _Total ) * 100
-			
-			VAR _Texto =
-			    SWITCH(
-			        TRUE()
-			        , _Total = 0
-			            , "Sin traspasos entre grupos con los filtros de la página"
-			        , _HayFiltroGrupo
-			            , _TextoTotal & " hacia " & _Destino & "; " & MAXX( _MayorEntrega, GrupoOrigen[NombreGrupo] )
-			                & " entrega " & FORMAT( _ParteEntrega, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        , _TextoTotal & " entre grupos; " & MAXX( _MayorRecibe, Grupo[NombreGrupo] )
-			            & " recibe " & FORMAT( _ParteRecibe, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			    )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Flujo
-		lineageTag: 88681229-fa87-5a8a-b963-02ee3c0225b5
-
-	/// Propósito : contexto del titular de Flujo: reasignaciones y reaperturas del período.
-	measure 'LA Contexto Flujo' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _Reasignaciones =
-			    [Reasignaciones Promedio]
-			
-			VAR _TextoReasignaciones =
-			    IF(
-			        ISBLANK( _Reasignaciones )
-			        , "sin incidentes abiertos"
-			        , FORMAT( _Reasignaciones, [PA Formato Dos Decimales], _Locale ) & " reasignaciones por incidente"
-			    )
-			
-			VAR _Reabiertos =
-			    [Incidentes Reabiertos] + 0
-			
-			VAR _TextoReabiertos =
-			    IF(
-			        ISBLANK( [Incidentes Resueltos] )
-			        , "sin incidentes resueltos"
-			        , FORMAT( _Reabiertos, _FormatoEntero, _Locale ) & IF( _Reabiertos = 1, " reabierto (", " reabiertos (" )
-			            & FORMAT( ( [Tasa Reapertura] + 0 ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & ")"
-			    )
-			
-			VAR _Texto =
-			    [LA Periodo] & ": " & _TextoReasignaciones & "; " & _TextoReabiertos
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Flujo
-		lineageTag: 8b1a37cd-af38-5185-b306-c95be75b7b47
 
 	/// Propósito : titular de Tiempo en espera: cola y espera contra trabajo, en % de las horas a resolución.
 	measure 'LA Titular Espera' =
@@ -1156,26 +989,6 @@ table Medidas
 		isHidden
 		displayFolder: Avisos
 		lineageTag: 0660ab94-2a22-5c51-b8c5-acac156ad32b
-
-	/// Propósito : insignia corta D4 para una tarjeta, vacía con el período representativo.
-	measure 'HTML Insignia D4' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			// Con el período representativo no hay aviso: la insignia D4 solo aparece fuera de marzo a mayo de 2016.
-			VAR _Html =
-			    IF(
-			        [PA Es Periodo Representativo]
-			        , ""
-			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4</span>"
-			    )
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: ba0e49d3-b303-5914-8ea1-758ff97c10dc
 
 	/// Propósito : insignia larga D4 para la cabecera de un gráfico, vacía con el período representativo.
 	measure 'HTML Insignia D4 Larga' =
@@ -2276,537 +2089,150 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
-	/// Propósito : titular de Flujo con las dos cifras resaltadas, y su contexto.
+	/// Propósito : titular de Traspasos entre grupos según los filtros.
 	measure 'HTML Titular Flujo' =
-			VAR _ColorTexto =
-			    [CO Cabecera Texto]
-			
-			VAR _ColorSuave =
-			    [CO Cabecera Suave]
-			
-			VAR _Titular =
-			    [LA Titular Flujo]
-			
-			VAR _AperturaResalte =
-			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
-			
-			// Las cifras resaltadas son el total de traspasos y el porcentaje final, como en el prototipo.
-			// Las anclas sirven en singular y en plural y con Grupo filtrado: «1 traspaso hacia» o «16.817 traspasos entre».
-			VAR _FinTotal =
-			    SEARCH( " traspaso", _Titular, 1, 0 )
-			
-			VAR _AnclaRecibe =
-			    SEARCH( " recibe ", _Titular, 1, 0 )
-			
-			VAR _AnclaEntrega =
-			    SEARCH( " entrega ", _Titular, 1, 0 )
-			
-			VAR _InicioPorcentaje =
-			    SWITCH(
-			        TRUE()
-			        , _AnclaRecibe > 0, _AnclaRecibe + LEN( " recibe " )
-			        , _AnclaEntrega > 0, _AnclaEntrega + LEN( " entrega " )
-			        , 0
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
 			    )
 			
-			VAR _Lead =
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _Cumplen =
+			    COALESCE( [Incidentes En Sla], 0 )
+			
+			VAR _SinTotal =
+			    COALESCE( CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CambiosAgrupados] = 0 ) ), 0 )
+			
+			VAR _SinCumplen =
+			    COALESCE( CALCULATE( [Incidentes En Sla], KEEPFILTERS( Incidente[CambiosAgrupados] = 0 ) ), 0 )
+			
+			VAR _ConTotal =
+			    _Resueltos - _SinTotal
+			
+			VAR _ConCumplen =
+			    _Cumplen - _SinCumplen
+			
+			VAR _Sin =
+			    IF( COALESCE( _SinCumplen, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _SinCumplen ), _SinTotal ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _SinCumplen ), _SinTotal ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _SinCumplen ), _SinTotal ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _SinCumplen ), _SinTotal ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
+			
+			VAR _Con =
+			    IF( COALESCE( _ConCumplen, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _ConCumplen ), _ConTotal ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _ConCumplen ), _ConTotal ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConCumplen ), _ConTotal ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConCumplen ), _ConTotal ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
+			
+			VAR _Adjetivo =
+			    IF( NOT ISBLANK( _Prioridad ), " " & LEFT( _Prioridad, LEN( _Prioridad ) - 1 ) & "os" )
+			
+			VAR _ComplementoBreve =
+			    IF( ISBLANK( _Prioridad ), _Complemento, _Adjetivo & _DeGrupo )
+			
+			VAR _Dueno =
+			    SWITCH(
+			        TRUE()
+			        , NOT ISBLANK( _Prioridad ), " de la prioridad " & _Prioridad & _DeGrupo
+			        , _SinGrupo, " de los incidentes sin grupo"
+			        , _DeGrupo
+			    )
+			
+			VAR _DuenoBreve =
 			    IF(
-			        _FinTotal > 1 && _InicioPorcentaje > _FinTotal
-			        , _AperturaResalte & LEFT( _Titular, _FinTotal - 1 ) & "</b>"
-			            & MID( _Titular, _FinTotal, _InicioPorcentaje - _FinTotal )
-			            & _AperturaResalte & MID( _Titular, _InicioPorcentaje, 500 ) & "</b>"
-			        , _Titular
+			        NOT ISBLANK( _Grupo ) && NOT ISBLANK( _Prioridad )
+			        , " de los" & _Adjetivo & _DeGrupo
+			        , _Dueno
+			    )
+			
+			VAR _Unico =
+			    "El único incidente" & _Complemento
+			        & IF(
+			            _ConTotal = 0
+			            , " no cambió de grupo"
+			            , " cambió de grupo " & IF( _Cumplen = 0, "e incumplió", "y cumplió" ) & " el SLA"
+			        )
+			
+			VAR _Cambiaron =
+			    " cambiaron de grupo y " & _Con & " cumplió el SLA"
+			
+			VAR _TodosCompleto =
+			    "Todos los incidentes" & _Complemento & _Cambiaron
+			
+			VAR _Todos =
+			    IF( LEN( _TodosCompleto ) <= 90, _TodosCompleto, "Todos los incidentes" & _ComplementoBreve & _Cambiaron )
+			
+			VAR _Mismo =
+			    " es de " & _Sin & " con o sin cambios de grupo"
+			
+			VAR _IgualCompleto =
+			    "El cumplimiento" & _Dueno & _Mismo
+			
+			VAR _Igual =
+			    IF( LEN( _IgualCompleto ) <= 90, _IgualCompleto, "El cumplimiento" & _DuenoBreve & _Mismo )
+			
+			VAR _Verbo =
+			    IF( DIVIDE( _ConCumplen, _ConTotal ) < DIVIDE( _SinCumplen, _SinTotal ), "cae", "sube" )
+			
+			VAR _RestoCompleto =
+			    "El cumplimiento" & _Dueno & " " & _Verbo
+			        & " de " & _Sin & " sin cambios de grupo a " & _Con & " con al menos uno"
+			
+			VAR _Cierre =
+			    " de " & _Sin & " a " & _Con & " con cambios de grupo"
+			
+			VAR _RestoBreve =
+			    "El cumplimiento" & _Dueno & " " & _Verbo & _Cierre
+			
+			VAR _RestoSinCierre =
+			    "El cumplimiento" & _DuenoBreve & " " & _Verbo & _Cierre
+			
+			VAR _Resto =
+			    SWITCH(
+			        TRUE()
+			        , LEN( _RestoCompleto ) <= 90, _RestoCompleto
+			        , LEN( _RestoBreve ) <= 90, _RestoBreve
+			        , _RestoSinCierre
+			    )
+			
+			VAR _Titular =
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "Sin incidentes resueltos"
+			            & IF( _Complemento = "", " con este filtro", _Complemento )
+			        , _Resueltos = 1, _Unico
+			        , _ConTotal = 0, "Ningún incidente" & _Complemento & " cambió de grupo"
+			        , _SinTotal = 0, _Todos
+			        , _Sin = _Con, _Igual
+			        , _Resto
 			    )
 			
 			VAR _Html =
-			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
-			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
-			        & _Lead & "</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-			        & "color:" & _ColorSuave & "'>" & [LA Contexto Flujo] & "</div></div>"
+			    "<div style='box-sizing:border-box;width:1118.8px;height:40px;font-family:Segoe UI,sans-serif;font-size:22px;font-weight:600;line-height:40px;color:" & [CO Cabecera Texto] & ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ( _Titular ) & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Titular Flujo
 		lineageTag: 4aeb4db2-4765-4a7e-a424-b12d02863d87
 
-	/// Propósito : colores del modo para los specs del Sankey y del mapa de calor, separados por punto y coma; vacío sin traspasos.
-	measure 'LA Colores Flujo' =
-			VAR _Texto =
-			    IF(
-			        NOT ISBLANK( [Traspasos] )
-			        , [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Chip] & ";" & [CO Tinta Suave] & ";" & [CO Tinta] & ";" & [CO Panel]
-			    )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Sankey Flujo
-		lineageTag: bacd5190-12a1-4900-a6a8-3a7546577e58
-
-	/// Propósito : fondo y cabecera del Sankey de Flujo: qué es, insignia D4, qué dice el dato, leyenda y el rebote más frecuente.
-	measure 'HTML Panel Sankey Flujo' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			// Pares con traspasos por grupo que entrega y grupo que recibe; el resto del cálculo sale de esta tabla.
-			VAR _Pares =
-			    FILTER(
-			        ADDCOLUMNS(
-			            CALCULATETABLE(
-			                SUMMARIZE( Transicion, GrupoOrigen[NombreGrupo], Grupo[NombreGrupo] )
-			                , Transicion[EsTraspasoGrupo] = TRUE()
-			            )
-			            , "@Traspasos", [Traspasos]
-			        )
-			        , [@Traspasos] > 0
-			    )
-			
-			VAR _Total =
-			    SUMX( _Pares, [@Traspasos] ) + 0
-			
-			// El movimiento de un grupo suma lo que entrega y lo que recibe; los grupos visibles son los de más movimiento.
-			VAR _Lados =
-			    UNION(
-			        SELECTCOLUMNS( _Pares, "@Grupo", GrupoOrigen[NombreGrupo], "@Cantidad", [@Traspasos] )
-			        , SELECTCOLUMNS( _Pares, "@Grupo", Grupo[NombreGrupo], "@Cantidad", [@Traspasos] )
-			    )
-			
-			VAR _Movimiento =
-			    GROUPBY( _Lados, [@Grupo], "@Movimiento", SUMX( CURRENTGROUP(), [@Cantidad] ) )
-			
-			VAR _Visibles =
-			    SELECTCOLUMNS(
-			        TOPN( [PA Grupos Visibles Flujo], _Movimiento, [@Movimiento], DESC, [@Grupo], ASC )
-			        , "@Grupo", [@Grupo]
-			    )
-			
-			VAR _Recibidos =
-			    GROUPBY( _Pares, Grupo[NombreGrupo], "@Recibidos", SUMX( CURRENTGROUP(), [@Traspasos] ) )
-			
-			// El grupo que más recibe es el principal de los dos gráficos; un empate se resuelve por nombre.
-			VAR _Principal =
-			    TOPN( 1, _Recibidos, [@Recibidos], DESC, Grupo[NombreGrupo], ASC )
-			
-			VAR _NombrePrincipal =
-			    MAXX( _Principal, Grupo[NombreGrupo] )
-			
-			VAR _Entregados =
-			    GROUPBY( _Pares, GrupoOrigen[NombreGrupo], "@Entregados", SUMX( CURRENTGROUP(), [@Traspasos] ) )
-			
-			VAR _MayorEntrega =
-			    TOPN( 1, _Entregados, [@Entregados], DESC, GrupoOrigen[NombreGrupo], ASC )
-			
-			VAR _NombreMayorEntrega =
-			    MAXX( _MayorEntrega, GrupoOrigen[NombreGrupo] )
-			
-			VAR _CantidadMayorEntrega =
-			    MAXX( _MayorEntrega, [@Entregados] )
-			
-			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el dato nombra al que más entrega.
-			VAR _HayFiltroGrupo =
-			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
-			
-			VAR _Candidatas =
-			    FILTER(
-			        _Pares
-			        , GrupoOrigen[NombreGrupo] IN _Visibles && Grupo[NombreGrupo] IN _Visibles
-			    )
-			
-			VAR _Rutas =
-			    TOPN(
-			        [PA Rutas Visibles Flujo]
-			        , _Candidatas
-			        , [@Traspasos], DESC
-			        , GrupoOrigen[NombreGrupo], ASC
-			        , Grupo[NombreGrupo], ASC
-			    )
-			
-			VAR _CantidadRutas =
-			    COUNTROWS( _Rutas ) + 0
-			
-			VAR _RutasAlPrincipal =
-			    COUNTROWS( FILTER( _Rutas, Grupo[NombreGrupo] = _NombrePrincipal ) ) + 0
-			
-			VAR _RecibePrincipal =
-			    MAXX( _Principal, [@Recibidos] )
-			
-			// El rebote es el par de grupos visibles que más se pasa tickets en las dos direcciones.
-			VAR _Rebotes =
-			    FILTER(
-			        ADDCOLUMNS(
-			            FILTER( _Candidatas, GrupoOrigen[NombreGrupo] < Grupo[NombreGrupo] )
-			            , "@Vuelta"
-			                , VAR _Origen = GrupoOrigen[NombreGrupo]
-			                VAR _Destino = Grupo[NombreGrupo]
-			                RETURN
-			                    SUMX(
-			                        FILTER( _Candidatas, GrupoOrigen[NombreGrupo] = _Destino && Grupo[NombreGrupo] = _Origen )
-			                        , [@Traspasos]
-			                    )
-			        )
-			        , [@Vuelta] > 0
-			    )
-			
-			VAR _Rebote =
-			    TOPN(
-			        1
-			        , ADDCOLUMNS( _Rebotes, "@Ambos", [@Traspasos] + [@Vuelta] )
-			        , [@Ambos], DESC
-			        , GrupoOrigen[NombreGrupo], ASC
-			        , Grupo[NombreGrupo], ASC
-			    )
-			
-			VAR _TextoTotal =
-			    FORMAT( _Total, _FormatoEntero, _Locale )
-			
-			VAR _Que =
-			    IF( _CantidadRutas = 1, "La única ruta de traspaso", "Las " & _CantidadRutas & " rutas de traspaso más frecuentes" )
-			        & IF( _HayFiltroGrupo, " hacia los grupos filtrados", " entre grupos" )
-			        & " (K8)"
-			
-			VAR _DiceRecibe =
-			    SWITCH(
-			        TRUE()
-			        , _Total = 1, " recibe el único traspaso"
-			        , _RecibePrincipal = _Total, " recibe los " & _TextoTotal & " traspasos"
-			        , " recibe " & FORMAT( _RecibePrincipal, _FormatoEntero, _Locale ) & " de los " & _TextoTotal & " traspasos"
-			    )
-			
-			VAR _DiceRutas =
-			    SWITCH(
-			        TRUE()
-			        , _CantidadRutas = 1 && _RutasAlPrincipal = 1, " y es destino de la única ruta"
-			        , _CantidadRutas = 1, " y no es destino de la única ruta"
-			        , _RutasAlPrincipal = 0, " y no es destino de ninguna de estas " & _CantidadRutas & " rutas"
-			        , _RutasAlPrincipal = _CantidadRutas, " y es destino de las " & _CantidadRutas & " rutas"
-			        , " y es destino de " & _RutasAlPrincipal & " de estas " & _CantidadRutas & " rutas"
-			    )
-			
-			VAR _DiceEntrega =
-			    _NombreMayorEntrega & " es el grupo que más les entrega: "
-			        & IF(
-			            _Total = 1
-			            , "el único traspaso"
-			            , FORMAT( _CantidadMayorEntrega, _FormatoEntero, _Locale ) & " de los " & _TextoTotal & " traspasos"
-			        )
-			
-			VAR _Dice =
-			    SWITCH(
-			        TRUE()
-			        , _Total = 0, "Sin traspasos entre grupos con los filtros de la página"
-			        , _HayFiltroGrupo, _DiceEntrega
-			        , _NombrePrincipal & _DiceRecibe & _DiceRutas
-			    )
-			
-			VAR _EstiloChip =
-			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
-			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
-			
-			VAR _Leyenda =
-			    IF(
-			        _Total = 0
-			        , ""
-			        , "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
-			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Principal] & "' fill-opacity='0.5'/></svg>Hacia " & _NombrePrincipal & "</span>"
-			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'><rect x='0.5' y='0.5' width='11' height='11' rx='3' fill='" & [CO Filtro Borde] & "' fill-opacity='0.4'/></svg>Otras rutas</span>"
-			            & "</div>"
-			    )
-			
-			VAR _Pastilla =
-			    IF(
-			        ISEMPTY( _Rebote )
-			        , ""
-			        , "<div style='position:absolute;left:24px;bottom:20px;height:32px;line-height:32px;padding:0 16px;border-radius:16px;"
-			            & "font-size:13px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>"
-			            & "<b style='color:" & _ColorTinta & "'>" & MAXX( _Rebote, GrupoOrigen[NombreGrupo] ) & " y " & MAXX( _Rebote, Grupo[NombreGrupo] ) & "</b>"
-			            & " se pasan " & FORMAT( MAXX( _Rebote, [@Ambos] ), _FormatoEntero, _Locale )
-			            & " traspasos en las dos direcciones: el rebote más frecuente</div>"
-			    )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:876px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "color:" & _ColorTintaSuave & "'>" & _Que & [HTML Insignia D4 Larga] & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _Leyenda
-			        & _Pastilla
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Sankey Flujo
-		lineageTag: fdd16b81-cef2-48f3-a3b5-35cf20cf6292
-
-	/// Propósito : tarjeta de las reasignaciones por incidente abierto en el período (K7), con la insignia D4.
-	measure 'HTML Tarjeta Reasignaciones' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _Promedio =
-			    [Reasignaciones Promedio]
-			
-			VAR _Valor =
-			    IF( ISBLANK( _Promedio ), "s/d", FORMAT( _Promedio, [PA Formato Dos Decimales], _Locale ) )
-			
-			VAR _Nota =
-			    IF( ISBLANK( _Promedio ), "sin incidentes abiertos con los filtros de la página", "promedio sobre los abiertos en el período (K7)" )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:294px;height:156px;padding:16px 20px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
-			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
-			        & "Reasignaciones por incidente" & [HTML Insignia D4] & "</div>"
-			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;color:" & _ColorTinta & "'>" & _Valor & "</div>"
-			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Tarjetas Flujo
-		lineageTag: b65c802e-91f5-45eb-b624-33cb4c9ae09f
-
-	/// Propósito : tarjeta de los reabiertos y su tasa (K9), con las vueltas desde Resolved del control RA01.
-	measure 'HTML Tarjeta Reabiertos' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorAviso =
-			    [CO Aviso]
-			
-			VAR _CodigoRegla =
-			    "RA01"
-			
-			VAR _Resueltos =
-			    [Incidentes Resueltos]
-			
-			VAR _Reabiertos =
-			    [Incidentes Reabiertos] + 0
-			
-			VAR _Vueltas =
-			    [Incidentes Con Vuelta Desde Resuelto] + 0
-			
-			// RA01 mide la diferencia relativa a los reabiertos, como ctrl.EvaluarReglas en el DW, con el umbral de la regla.
-			VAR _Diferencia =
-			    SWITCH(
-			        TRUE()
-			        , _Reabiertos = 0 && _Vueltas = 0, 0
-			        , _Reabiertos = 0, 100
-			        , ABS( _Reabiertos - _Vueltas ) * 100 / _Reabiertos
-			    )
-			
-			VAR _Umbral =
-			    CALCULATE(
-			        LOOKUPVALUE( Regla[UmbralAviso], Regla[IdRegla], _CodigoRegla )
-			        , REMOVEFILTERS( Regla )
-			    )
-			
-			VAR _InsigniaRegla =
-			    IF(
-			        NOT ISBLANK( _Resueltos ) && _Diferencia > _Umbral
-			        , "<span title='Los reabiertos y las vueltas desde Resolved difieren en "
-			            & FORMAT( _Diferencia, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & "; el umbral de "
-			            & _CodigoRegla & " es " & FORMAT( _Umbral, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			            & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			            & "border:1px solid " & _ColorAviso & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			            & "color:" & _ColorAviso & ";white-space:nowrap;vertical-align:middle'>" & _CodigoRegla & " avisa</span>"
-			        , ""
-			    )
-			
-			VAR _Valor =
-			    IF(
-			        ISBLANK( _Resueltos )
-			        , "s/d"
-			        , FORMAT( _Reabiertos, _FormatoEntero, _Locale )
-			            & "<span style='margin-left:10px;font-size:16px;font-weight:600;color:" & _ColorTintaSuave & "'>"
-			            & FORMAT( ( [Tasa Reapertura] + 0 ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & " de los resueltos</span>"
-			    )
-			
-			VAR _Nota =
-			    IF(
-			        ISBLANK( _Resueltos )
-			        , "sin incidentes resueltos con los filtros de la página"
-			        , FORMAT( _Vueltas, _FormatoEntero, _Locale )
-			            & IF( _Vueltas = 1, " vuelve", " vuelven" ) & " desde Resolved en el log (" & _CodigoRegla & ")"
-			    )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:294px;height:156px;padding:16px 20px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";overflow:hidden;font-family:Segoe UI,sans-serif'>"
-			        & "<div style='height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;color:" & _ColorTintaSuave & "'>"
-			        & "Reabiertos" & [HTML Insignia D4] & _InsigniaRegla & "</div>"
-			        & "<div style='margin-top:6px;font-size:40px;font-weight:700;line-height:46px;white-space:nowrap;color:" & _ColorTinta & "'>" & _Valor & "</div>"
-			        & "<div style='margin-top:4px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>" & _Nota & "</div>"
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Tarjetas Flujo
-		lineageTag: 80e90087-767c-4f9f-9e81-d859e4cabe54
-
-	/// Propósito : fondo y cabecera del mapa de calor de Flujo: qué es y qué parte de los traspasos toca el grupo principal.
-	measure 'HTML Panel Mapa Flujo' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoEntero =
-			    [PA Formato Entero]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			// Pares con traspasos por grupo que entrega y grupo que recibe; el resto del cálculo sale de esta tabla.
-			VAR _Pares =
-			    FILTER(
-			        ADDCOLUMNS(
-			            CALCULATETABLE(
-			                SUMMARIZE( Transicion, GrupoOrigen[NombreGrupo], Grupo[NombreGrupo] )
-			                , Transicion[EsTraspasoGrupo] = TRUE()
-			            )
-			            , "@Traspasos", [Traspasos]
-			        )
-			        , [@Traspasos] > 0
-			    )
-			
-			VAR _Total =
-			    SUMX( _Pares, [@Traspasos] ) + 0
-			
-			// El movimiento de un grupo suma lo que entrega y lo que recibe; los grupos visibles son los de más movimiento.
-			VAR _Lados =
-			    UNION(
-			        SELECTCOLUMNS( _Pares, "@Grupo", GrupoOrigen[NombreGrupo], "@Cantidad", [@Traspasos] )
-			        , SELECTCOLUMNS( _Pares, "@Grupo", Grupo[NombreGrupo], "@Cantidad", [@Traspasos] )
-			    )
-			
-			VAR _Movimiento =
-			    GROUPBY( _Lados, [@Grupo], "@Movimiento", SUMX( CURRENTGROUP(), [@Cantidad] ) )
-			
-			VAR _Visibles =
-			    SELECTCOLUMNS(
-			        TOPN( [PA Grupos Visibles Flujo], _Movimiento, [@Movimiento], DESC, [@Grupo], ASC )
-			        , "@Grupo", [@Grupo]
-			    )
-			
-			VAR _Recibidos =
-			    GROUPBY( _Pares, Grupo[NombreGrupo], "@Recibidos", SUMX( CURRENTGROUP(), [@Traspasos] ) )
-			
-			// El grupo que más recibe es el principal de los dos gráficos; un empate se resuelve por nombre.
-			VAR _Principal =
-			    TOPN( 1, _Recibidos, [@Recibidos], DESC, Grupo[NombreGrupo], ASC )
-			
-			VAR _NombrePrincipal =
-			    MAXX( _Principal, Grupo[NombreGrupo] )
-			
-			VAR _Entregados =
-			    GROUPBY( _Pares, GrupoOrigen[NombreGrupo], "@Entregados", SUMX( CURRENTGROUP(), [@Traspasos] ) )
-			
-			VAR _MayorEntrega =
-			    TOPN( 1, _Entregados, [@Entregados], DESC, GrupoOrigen[NombreGrupo], ASC )
-			
-			VAR _NombreMayorEntrega =
-			    MAXX( _MayorEntrega, GrupoOrigen[NombreGrupo] )
-			
-			VAR _CantidadMayorEntrega =
-			    MAXX( _MayorEntrega, [@Entregados] )
-			
-			// Grupo filtra el grupo que recibe el traspaso: con el filtro puesto, el dato nombra al que más entrega.
-			VAR _HayFiltroGrupo =
-			    ( ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ) )
-			
-			VAR _MovimientoPrincipal =
-			    MAXX( FILTER( _Movimiento, [@Grupo] = _NombrePrincipal ), [@Movimiento] )
-			
-			VAR _CantidadGrupos =
-			    COUNTROWS( _Movimiento ) + 0
-			
-			VAR _GruposOtros =
-			    _CantidadGrupos - COUNTROWS( _Visibles )
-			
-			VAR _Que =
-			    "Traspasos: entrega (filas) por recibe (columnas), con totales en los márgenes"
-			
-			VAR _Dice =
-			    SWITCH(
-			        TRUE()
-			        , _Total = 0, "Sin traspasos entre grupos con los filtros de la página"
-			        , _HayFiltroGrupo
-			            , _NombreMayorEntrega & " entrega "
-			                & FORMAT( DIVIDE( _CantidadMayorEntrega, _Total ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			                & " de los traspasos hacia los grupos filtrados"
-			        , _NombrePrincipal & " participa en "
-			            & FORMAT( DIVIDE( _MovimientoPrincipal, _Total ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			            & " de los traspasos, como origen o destino"
-			    )
-			
-			VAR _NotaOtros =
-			    IF(
-			        _GruposOtros > 0
-			        , "<div style='position:absolute;left:24px;right:24px;bottom:16px;font-size:12px;line-height:16px;color:" & _ColorTintaSuave & "'>"
-			            & "Otros suma " & IF( _GruposOtros = 1, "1 grupo", FORMAT( _GruposOtros, _FormatoEntero, _Locale ) & " grupos" )
-			            & " con menos movimiento.</div>"
-			        , ""
-			    )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:600px;height:708px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;"
-			        & "text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>" & _Que & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:48px;font-size:17px;line-height:24px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _NotaOtros
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Mapa Flujo
-		lineageTag: ef8224b3-defd-4fed-ac87-137ca05202e6
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : panel «¿Cómo leer esta página?» de Flujo, con sus entradas numeradas y la nota de los filtros.
 	measure 'HTML Ayuda Flujo' =
@@ -5771,6 +5197,258 @@ table Medidas
 		isHidden
 		displayFolder: Backlog
 		lineageTag: 19d02195-c389-5f94-bdd9-b0a7c27a4d60
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : cumplimiento de SLA, incidentes y mediana de horas por cantidad de cambios de grupo.
+	measure 'HTML Panel Cambios De Grupo' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Columnas =
+			    ADDCOLUMNS(
+			        SELECTCOLUMNS( GENERATESERIES( 0, 4 ), "@Cambios", [Value] )
+			        , "@Resueltos"
+			            , VAR _Cantidad = [@Cambios]
+			            RETURN CALCULATE( [Incidentes Resueltos], KEEPFILTERS( Incidente[CambiosAgrupados] = _Cantidad ) )
+			        , "@EnSla"
+			            , VAR _Cantidad = [@Cambios]
+			            RETURN CALCULATE( [Incidentes En Sla], KEEPFILTERS( Incidente[CambiosAgrupados] = _Cantidad ) )
+			        , "@Mediana"
+			            , VAR _Cantidad = [@Cambios]
+			            RETURN CALCULATE( [Mediana Horas A Resolucion], KEEPFILTERS( Incidente[CambiosAgrupados] = _Cantidad ) )
+			    )
+			
+			VAR _Titulo =
+			    "Cumplimiento de SLA por cambios de grupo"
+			        & IF( NOT ISBLANK( _Grupo ), ": " & _Grupo )
+			        & IF( NOT ISBLANK( _Prioridad ), IF( ISBLANK( _Grupo ), ": ", ", " ) & "prioridad " & _Prioridad )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:700px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>" & ( _Titulo ) & "</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>Parte de los incidentes que se resolvió a tiempo, según cuántas veces cambiaron de grupo</div>"
+			        & "<div style='display:grid;grid-template-columns:168px repeat(5,1fr);column-gap:20px;margin-top:20px'><div style='display:grid;grid-template-rows:44px 392px 40px 40px 40px;font-size:13px;color:" & [CO Tinta Suave] & "'><span style='line-height:44px'>A tiempo</span><span></span><span style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap'></span><span style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap'>Incidentes</span><span style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap'>La mitad tardó menos de</span></div>" & ( CONCATENATEX(
+			            _Columnas
+			            , "<div style='display:grid;grid-template-rows:44px 392px 40px 40px 40px;text-align:center;font-size:14px'><b style='font-size:24px;line-height:44px;white-space:nowrap'>" & ( IF( COALESCE( [@Resueltos], 0 ) = 0, "Sin casos", IF( COALESCE( [@EnSla], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@EnSla] ), [@Resueltos] ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@EnSla] ), [@Resueltos] ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@EnSla] ), [@Resueltos] ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@EnSla] ), [@Resueltos] ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) ) & "</b><div style='align-self:end;justify-self:center;display:flex;flex-direction:column;justify-content:flex-end;width:116px;height:380px;border-radius:4px 4px 0 0;overflow:hidden;background:" & [CO Lienzo] & "'><i style='display:block;height:" & ( FORMAT( ROUND( COALESCE( DIVIDE( 380 * [@EnSla], [@Resueltos] ), 0 ), 0 ), "0" ) ) & "px;background:" & ( IF( [@Cambios] = 0, [CO Filtro Borde], [CO Principal] ) ) & "'></i></div><b style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap;font-weight:600'>" & ( SWITCH( [@Cambios], 0, "Sin cambios", 1, "1 cambio", 2, "2 cambios", 3, "3 cambios", "4 o más" ) ) & "</b><span style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap'>" & ( FORMAT( COALESCE( [@Resueltos], 0 ), "#,0", [PA Locale] ) ) & "</span><span style='box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";line-height:39px;white-space:nowrap'>" & ( IF( NOT ( COALESCE( [@Resueltos], 0 ) = 0 ), IF( COALESCE( [@Mediana], 0 ) = 0, "0 h", IF( ROUND( ROUND( [@Mediana], 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( [@Mediana], 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( [@Mediana], 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( [@Mediana], 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) ) & "</span></div>"
+			            , ""
+			            , [@Cambios], ASC
+			        ) ) & "</div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Traspasos entre grupos
+		lineageTag: e8a5dc1d-aa94-5975-bc0d-487de9bd7200
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : incidentes con cambio de grupo, cambios por incidente y reabiertos.
+	measure 'HTML Panel Indicadores Traspasos' =
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _ConCambio =
+			    COALESCE( [Incidentes Con Cambio De Grupo], 0 )
+			
+			VAR _Cambios =
+			    COALESCE( [Cambios De Grupo Resueltos], 0 )
+			
+			VAR _Reabiertos =
+			    COALESCE( [Incidentes Reabiertos], 0 )
+			
+			VAR _PorIncidente =
+			    IF( _Cambios = 0, "0", IF( ROUND( ROUND( DIVIDE( _Cambios, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _Cambios, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _Cambios, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _Cambios, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:204px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='display:grid;grid-template-columns:repeat(3,1fr);align-items:center;height:100%'>"
+			        & "<div><div style='font-size:14px;font-weight:600;line-height:20px'>Incidentes con cambio de grupo</div><div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( _Resueltos = 0, "Sin casos", FORMAT( COALESCE( _ConCambio, 0 ), "#,0", [PA Locale] ) ) ) & "</div>" & ( IF( _Resueltos > 0, "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _ConCambio, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _ConCambio ), _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _ConCambio ), _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConCambio ), _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConCambio ), _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & " de los resueltos</div>" ) ) & "</div><div style='border-left:1px solid " & [CO Borde] & ";padding-left:32px'><div style='font-size:14px;font-weight:600;line-height:20px'>Cambios de grupo por incidente</div><div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( _Resueltos = 0, "Sin casos", _PorIncidente ) ) & "</div>" & ( IF( _Resueltos > 0, "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( FORMAT( COALESCE( _Cambios, 0 ), "#,0", [PA Locale] ) ) & " en total</div>" ) ) & "</div><div style='border-left:1px solid " & [CO Borde] & ";padding-left:32px'><div style='font-size:14px;font-weight:600;line-height:20px'>Incidentes reabiertos</div><div style='font-size:40px;font-weight:700;line-height:48px;letter-spacing:-0.02em'>" & ( IF( _Resueltos = 0, "Sin casos", FORMAT( COALESCE( _Reabiertos, 0 ), "#,0", [PA Locale] ) ) ) & "</div>" & ( IF( _Resueltos > 0, "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF( COALESCE( _Reabiertos, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Reabiertos ), _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Reabiertos ), _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Reabiertos ), _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Reabiertos ), _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & " de los resueltos</div>" ) ) & "</div></div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Traspasos entre grupos
+		lineageTag: b6328116-c7bb-5e80-9a95-e1a10b47b8d6
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : pares de grupos con más traspasos y sus 2 sentidos, con la lectura y la acción.
+	measure 'HTML Panel Pares De Grupos' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			// El incidente se elige por su fecha de resolución, como el SLA.
+			VAR _EsSoloRepresentativo =
+			    [PA Es Periodo Representativo]
+			
+			VAR _Incidentes =
+			    CALCULATETABLE(
+			        VALUES( Incidente[NumeroIncidente] )
+			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
+			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
+			        , KEEPFILTERS(
+			            FILTER(
+			                ALL( Fecha[EsPeriodoRepresentativo] )
+			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
+			            )
+			        )
+			    )
+			
+			// El filtro Grupo es el grupo final del incidente: no limita los grupos del traspaso.
+			VAR _Eventos =
+			    CALCULATETABLE(
+			        SELECTCOLUMNS(
+			            Transicion
+			            , "@De", RELATED( GrupoOrigen[NombreGrupo] ) & ""
+			            , "@A", RELATED( Grupo[NombreGrupo] ) & ""
+			        )
+			        , REMOVEFILTERS( Fecha )
+			        , REMOVEFILTERS( Periodo )
+			        , REMOVEFILTERS( Grupo )
+			        , REMOVEFILTERS( Estado )
+			        , KEEPFILTERS( Transicion[EsTraspasoGrupo] = TRUE() )
+			        , KEEPFILTERS( TREATAS( _Incidentes, Transicion[NumeroIncidente] ) )
+			    )
+			
+			// Los 2 sentidos caen en la misma fila: el par se nombra por orden de texto.
+			VAR _Parejas =
+			    GROUPBY(
+			        SELECTCOLUMNS(
+			            _Eventos
+			            , "@Menor", IF( [@De] < [@A], [@De], [@A] )
+			            , "@Mayor", IF( [@De] < [@A], [@A], [@De] )
+			            , "@Directo", IF( [@De] < [@A], 1, 0 )
+			        )
+			        , [@Menor]
+			        , [@Mayor]
+			        , "@Directos", SUMX( CURRENTGROUP(), [@Directo] )
+			        , "@Total", SUMX( CURRENTGROUP(), 1 )
+			    )
+			
+			// Origen es el sentido con más traspasos; si empatan, el menor por texto.
+			VAR _Pares =
+			    SELECTCOLUMNS(
+			        _Parejas
+			        , "@Origen", IF( 2 * [@Directos] >= [@Total], [@Menor], [@Mayor] )
+			        , "@Destino", IF( 2 * [@Directos] >= [@Total], [@Mayor], [@Menor] )
+			        , "@Ida", MAX( [@Directos], [@Total] - [@Directos] )
+			        , "@Total", [@Total]
+			    )
+			
+			VAR _Filas =
+			    TOPN( 7, _Pares, [@Total], DESC, [@Origen], ASC, [@Destino], ASC )
+			
+			VAR _Primera =
+			    TOPN( 1, _Filas, [@Total], DESC, [@Origen], ASC, [@Destino], ASC )
+			
+			VAR _PrimerOrigen =
+			    MAXX( _Primera, [@Origen] )
+			
+			VAR _PrimerDestino =
+			    MAXX( _Primera, [@Destino] )
+			
+			VAR _PrimerTotal =
+			    MAXX( _Primera, [@Total] )
+			
+			VAR _Mayor =
+			    MAX( MAXX( _Filas, [@Ida] ), 1 )
+			
+			VAR _Total =
+			    COALESCE( SUMX( _Pares, [@Total] ), 0 )
+			
+			VAR _NumeroOrigen =
+			    IF( _Total > 0, VALUE( SUBSTITUTE( _PrimerOrigen, "Grupo ", "" ) ) )
+			
+			VAR _NumeroDestino =
+			    IF( _Total > 0, VALUE( SUBSTITUTE( _PrimerDestino, "Grupo ", "" ) ) )
+			
+			VAR _Subtitulo =
+			    IF(
+			        ISBLANK( _Grupo )
+			        , "Veces que un incidente pasó de un grupo a otro"
+			        , "De los incidentes que quedaron " & IF( _SinGrupo, "sin grupo", "en el " & _Grupo )
+			            & ", las veces que pasaron de un grupo a otro"
+			    )
+			
+			VAR _Numeros =
+			    MIN( _NumeroOrigen, _NumeroDestino ) & " y " & MAX( _NumeroOrigen, _NumeroDestino )
+			
+			VAR _Lectura =
+			    SWITCH(
+			        TRUE()
+			        , _Total = 0, "Sin traspasos entre grupos"
+			        , _Total = 1, "Hubo 1 traspaso, entre los grupos " & _Numeros
+			        , "Los grupos " & _Numeros & " suman " & IF( COALESCE( _PrimerTotal, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _PrimerTotal ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _PrimerTotal ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _PrimerTotal ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _PrimerTotal ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
+			            & " de los " & FORMAT( COALESCE( _Total, 0 ), "#,0", [PA Locale] ) & " traspasos"
+			    )
+			
+			VAR _Accion =
+			    IF( _PrimerTotal >= [PA Minimo Casos], "Acordar qué casos atiende cada uno" )
+			
+			VAR _Tabla =
+			    CONCATENATEX(
+			        _Filas
+			        , "<div style='padding:10px 0;border-top:1px solid " & [CO Borde] & "'><div style='display:flex;justify-content:space-between;font-size:14px;line-height:20px'><b>" & ( [@Origen] & " y " & [@Destino] ) & "</b><b>" & ( FORMAT( COALESCE( [@Total], 0 ), "#,0", [PA Locale] ) ) & "</b></div><div style='display:grid;grid-template-columns:164px 1fr 48px;column-gap:12px;height:26px;align-items:center;font-size:13px'><span>" & ( [@Origen] & " a " & [@Destino] ) & "</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Ida] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( [@Origen] = _PrimerOrigen && [@Destino] = _PrimerDestino, [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><span style='text-align:right'>" & ( FORMAT( COALESCE( [@Ida], 0 ), "#,0", [PA Locale] ) ) & "</span></div><div style='display:grid;grid-template-columns:164px 1fr 48px;column-gap:12px;height:26px;align-items:center;font-size:13px'><span>" & ( [@Destino] & " a " & [@Origen] ) & "</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Total] - [@Ida] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( [@Origen] = _PrimerOrigen && [@Destino] = _PrimerDestino, [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><span style='text-align:right'>" & ( FORMAT( COALESCE( [@Total] - [@Ida], 0 ), "#,0", [PA Locale] ) ) & "</span></div></div>"
+			        , ""
+			        , [@Total], DESC, [@Origen], ASC, [@Destino], ASC
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:676px;height:916px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Traspasos entre pares de grupos</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( _Subtitulo ) & "</div>"
+			        & "<div style='margin-top:14px'>" & ( _Tabla ) & "</div>"
+			        & "<div style='border-top:1px solid " & [CO Borde] & ";padding-top:24px'><div style='margin-top:0px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>" & ( IF( NOT ISBLANK( _Accion ), "<div style='margin-top:8px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>" ) ) & "</div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Traspasos entre grupos
+		lineageTag: d98a6c9d-9dad-58c0-8c6d-14d24c7f423f
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 

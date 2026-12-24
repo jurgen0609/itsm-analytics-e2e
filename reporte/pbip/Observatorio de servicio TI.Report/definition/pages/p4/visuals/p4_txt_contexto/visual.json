@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "p4_kpi_reasignaciones",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "p4_txt_contexto",
   "position": {
-    "x": 1296,
-    "y": 168,
-    "z": 1020,
-    "height": 156,
-    "width": 294,
-    "tabOrder": 1020
+    "x": 1249.1,
+    "y": 80.0,
+    "z": 1001,
+    "height": 32.0,
+    "width": 646.9,
+    "tabOrder": 1001
   },
   "visual": {
     "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
@@ -23,30 +23,15 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "HTML Tarjeta Reasignaciones"
+                  "Property": "HTML Contexto Resumen"
                 }
               },
-              "queryRef": "Medidas.HTML Tarjeta Reasignaciones",
-              "nativeQueryRef": "HTML Tarjeta Reasignaciones"
+              "queryRef": "Medidas.HTML Contexto Resumen",
+              "nativeQueryRef": "HTML Contexto Resumen"
             }
           ]
         }
       }
-    },
-    "objects": {
-      "compatibility": [
-        {
-          "properties": {
-            "legacyRendering": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ]
     },
     "visualContainerObjects": {
       "background": [
@@ -148,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'KPI Reasignaciones'"
+                  "Value": "'Contexto Resumen'"
                 }
               }
             }

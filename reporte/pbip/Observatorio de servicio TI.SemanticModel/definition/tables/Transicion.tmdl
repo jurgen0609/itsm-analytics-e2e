@@ -108,6 +108,8 @@ table Transicion
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
 	column IdGrupo
 		dataType: int64
 		isHidden
