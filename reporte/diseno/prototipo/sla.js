@@ -322,9 +322,11 @@ function dibujarTiempo({ cumplieron, incumplieron }) {
     .filter(({ medida }) => medida)
     .map(({ medida, clase, y }) => {
       const [desde, hasta] = [medida.mediana, medida.p90].map((valor) => ubicarHoras(valor).toFixed(1));
+      // Si las dos cifras caen en el mismo punto, un aro relleno taparía la mediana.
+      const aro = desde === hasta ? 'r="12" style="fill:none"' : 'r="7"';
       return (
         `<g class="tramo-${clase}"><line x1="${desde}" x2="${hasta}" y1="${y}" y2="${y}"/>` +
-        `<circle cx="${desde}" cy="${y}" r="8"/><circle class="hueco" cx="${hasta}" cy="${y}" r="7"/></g>`
+        `<circle cx="${desde}" cy="${y}" r="8"/><circle class="hueco" cx="${hasta}" cy="${y}" ${aro}/></g>`
       );
     })
     .join("");

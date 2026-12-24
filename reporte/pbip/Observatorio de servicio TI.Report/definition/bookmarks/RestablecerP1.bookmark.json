@@ -56,6 +56,26 @@
                       }
                     }
                   ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
+                            }
+                          }
+                        },
+                        "strictSingleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
                   "general": [
                     {
                       "properties": {
@@ -152,6 +172,26 @@
                           "expr": {
                             "Literal": {
                               "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
+                            }
+                          }
+                        },
+                        "strictSingleSelect": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "true"
                             }
                           }
                         }
@@ -256,8 +296,14 @@
                               "Value": "'Dropdown'"
                             }
                           }
-                        },
-                        "isInvertedSelectionMode": {
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
                           "expr": {
                             "Literal": {
                               "Value": "true"
@@ -267,7 +313,13 @@
                       }
                     }
                   ]
-                }
+                },
+                "remove": [
+                  {
+                    "object": "general",
+                    "property": "filter"
+                  }
+                ]
               },
               "activeProjections": {
                 "Values": [
@@ -318,8 +370,14 @@
                               "Value": "'Dropdown'"
                             }
                           }
-                        },
-                        "isInvertedSelectionMode": {
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
                           "expr": {
                             "Literal": {
                               "Value": "true"
@@ -329,7 +387,13 @@
                       }
                     }
                   ]
-                }
+                },
+                "remove": [
+                  {
+                    "object": "general",
+                    "property": "filter"
+                  }
+                ]
               },
               "activeProjections": {
                 "Values": [
@@ -380,8 +444,14 @@
                               "Value": "'Dropdown'"
                             }
                           }
-                        },
-                        "isInvertedSelectionMode": {
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
                           "expr": {
                             "Literal": {
                               "Value": "true"
@@ -391,7 +461,13 @@
                       }
                     }
                   ]
-                }
+                },
+                "remove": [
+                  {
+                    "object": "general",
+                    "property": "filter"
+                  }
+                ]
               },
               "activeProjections": {
                 "Values": [
@@ -445,8 +521,14 @@
                               "Value": "'Dropdown'"
                             }
                           }
-                        },
-                        "isInvertedSelectionMode": {
+                        }
+                      }
+                    }
+                  ],
+                  "selection": [
+                    {
+                      "properties": {
+                        "singleSelect": {
                           "expr": {
                             "Literal": {
                               "Value": "true"
@@ -456,7 +538,13 @@
                       }
                     }
                   ]
-                }
+                },
+                "remove": [
+                  {
+                    "object": "general",
+                    "property": "filter"
+                  }
+                ]
               },
               "activeProjections": {
                 "Values": [
