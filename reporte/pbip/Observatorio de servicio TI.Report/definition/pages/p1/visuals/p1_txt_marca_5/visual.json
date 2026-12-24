@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p1_txt_marca_5",
   "position": {
-    "x": 1279,
-    "y": 631,
+    "x": 1247.0,
+    "y": 79.0,
     "z": 40505,
-    "height": 34,
-    "width": 34,
+    "height": 34.0,
+    "width": 34.0,
     "tabOrder": 40505
   },
   "visual": {

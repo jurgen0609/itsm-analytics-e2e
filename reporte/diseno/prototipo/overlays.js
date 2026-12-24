@@ -11,7 +11,7 @@ const CREDITO =
   "Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, " +
   "UCI, CC BY 4.0. La empresa no existe.";
 const ENTRADA_FILTROS = {
-  bloque: { x: 128, y: 96 },
+  bloque: { x: 1264, y: 96 },
   titulo: "Filtros y período",
   texto:
     "Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el " +

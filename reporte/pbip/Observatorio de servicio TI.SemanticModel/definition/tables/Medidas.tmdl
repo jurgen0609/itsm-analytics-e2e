@@ -878,17 +878,6 @@ table Medidas
 		displayFolder: Base\Calidad
 		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
 
-	/// Propósito : primer día del último mes del período representativo (D4).
-	measure 'PA Ultimo Mes D4' =
-			VAR _Mes =
-			    CALCULATE( MAX( Fecha[PrimerDiaMes] ), REMOVEFILTERS( Fecha ), REMOVEFILTERS( Periodo ), Fecha[EsPeriodoRepresentativo] = TRUE() )
-			
-			RETURN _Mes
-		formatString: Short Date
-		isHidden
-		displayFolder: Titular Resumen
-		lineageTag: 1fa89f77-6733-514f-90fc-7d2a7fcfecc6
-
 	/// Propósito : titular de SLA y resolución: % en SLA de las prioridades altas contra la de referencia.
 	measure 'LA Titular Sla' =
 			VAR _Locale =
@@ -1861,143 +1850,86 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : marcador 1 de la ayuda sobre la página, con el borde del color del lienzo.
+	/// Propósito : marcador 1 de la ayuda sobre la página, con el anillo del color del panel.
 	measure 'HTML Marcador Ayuda 1' =
 			VAR _Html =
-			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
-			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>1</div>"
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Panel] & "'>1</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: a9be705f-3a80-5e7d-aea8-f5b9b1b40ce1
 
-	/// Propósito : marcador 2 de la ayuda sobre la página, con el borde del color del lienzo.
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : marcador 2 de la ayuda sobre la página, con el anillo del color del panel.
 	measure 'HTML Marcador Ayuda 2' =
 			VAR _Html =
-			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
-			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>2</div>"
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Panel] & "'>2</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: ea1d15bb-19df-5ab8-8d7f-4a2a69873a4a
 
-	/// Propósito : marcador 3 de la ayuda sobre la página, con el borde del color del lienzo.
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : marcador 3 de la ayuda sobre la página, con el anillo del color del panel.
 	measure 'HTML Marcador Ayuda 3' =
 			VAR _Html =
-			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
-			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>3</div>"
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Panel] & "'>3</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: cd938852-ead3-57ca-84f5-bfd314e9c02e
 
-	/// Propósito : marcador 4 de la ayuda sobre la página, con el borde del color del lienzo.
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : marcador 4 de la ayuda sobre la página, con el anillo del color del panel.
 	measure 'HTML Marcador Ayuda 4' =
 			VAR _Html =
-			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
-			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>4</div>"
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Panel] & "'>4</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6e28df6f-000c-5907-8d50-15e0e0f8e851
 
-	/// Propósito : marcador 5 de la ayuda sobre la página, con el borde del color del lienzo.
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : marcador 5 de la ayuda sobre la página, con el anillo del color del panel.
 	measure 'HTML Marcador Ayuda 5' =
 			VAR _Html =
-			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;"
-			        & "text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;"
-			        & "background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Lienzo] & "'>5</div>"
+			    "<div style='box-sizing:border-box;margin:3px;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-family:Segoe UI,sans-serif;font-size:14px;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & ";box-shadow:0 0 0 3px " & [CO Panel] & "'>5</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 3af27f87-3ed5-5241-aca6-160304f04605
 
-	/// Propósito : panel «¿Cómo leer esta página?» de Resumen, con sus entradas numeradas y la nota del período.
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : panel «¿Cómo leer?» de Resumen del servicio, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Resumen' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _MesUltimo =
-			    SUBSTITUTE( LOWER( FORMAT( [PA Ultimo Mes D4], "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
-			
-			VAR _MesAnterior =
-			    SUBSTITUTE( LOWER( FORMAT( EDATE( [PA Ultimo Mes D4], -1 ), "MMMM", [PA Locale Fecha] ) ), "septiembre", "setiembre" )
-			
-			VAR _Entradas =
-			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tarjetas</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cifra del período filtrado. La variación compara " & _MesUltimo & " con " & _MesAnterior
-			        & ", el último mes de D4 contra el anterior: verde si mejora, rojo si empeora y gris si no es bueno ni malo. "
-			        & "La minilínea va por semana completa de D4." & "</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>% en SLA (K1)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Incidentes con CumpleSla = 1 entre los que tienen fecha de resolución. D1: la meta de SLA de la fuente no es pública; el dato es made_sla del último evento." & "</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Curva principal</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cada punto es una semana de resolución, de lunes a domingo, recortada a marzo y mayo; con Todo el registro, un mes. El área gris es el backlog a cada fecha (K5), en el eje derecho. Pase el cursor por un punto para ver el desglose." & "</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>4</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Fuera de SLA (K2)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Incidentes resueltos con CumpleSla = 0 por prioridad. El azul marca la prioridad que más pesa; el resto va en gris." & "</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>5</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Historias</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>" & "Cada tarjeta resume el hallazgo de otra página y lleva a ella." & "</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Período: SLA y tiempos se cuentan por fecha de "
-			        & "resolución; el volumen, por fecha de apertura. Fuera de marzo a mayo de 2016 aparece la insignia D4.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Cumplimiento de SLA y backlog</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>La curva de arriba dice cuántos de cada 100 incidentes de la semana se resolvieron a tiempo. La de abajo cuenta los que seguían abiertos cada día. Al pasar el mouse por un punto se ven sus cantidades.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Tiempo medio de resolución</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Unos pocos casos muy largos suben el promedio. Por eso al lado va el tiempo en que se resolvió la mitad. Al pasar el mouse se ve en qué fase se va ese tiempo.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Espera por respuesta de usuarios</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Son las horas en que el incidente estuvo detenido hasta que el usuario respondió. Las barras comparan cuántas esperas pasaron de 5 días con las horas que sumaron.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Primero van los grupos con más incumplimientos. El porcentaje dice qué parte de sus casos incumplió. Si eliges un grupo, la lista muestra sus prioridades.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: aab3df5a-8c9c-56d8-8790-470c0b16aed4
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : 1 si la prioridad de la fila es alta (Critical o High), 0 si no; vacío sin resueltos.
 	measure 'PA Es Prioridad Alta' =
@@ -6250,8 +6182,18 @@ table Medidas
 			VAR _PorPrioridad =
 			    NOT ISBLANK( _Grupo )
 			
+			VAR _Cruce =
+			    _PorPrioridad && NOT ISBLANK( _Prioridad )
+			
 			VAR _Fuera =
-			    COALESCE( [Incidentes Fuera De Sla], 0 )
+			    COALESCE(
+			        IF(
+			            _PorPrioridad
+			            , CALCULATE( [Incidentes Fuera De Sla], REMOVEFILTERS( Prioridad ) )
+			            , [Incidentes Fuera De Sla]
+			        )
+			        , 0
+			    )
 			
 			VAR _Filas =
 			    UNION(
@@ -6265,15 +6207,18 @@ table Medidas
 			            )
 			            , NOT _PorPrioridad && [@Fuera] > 0
 			        )
-			        , FILTER(
-			            SELECTCOLUMNS(
-			                VALUES( Prioridad[NombrePrioridad] )
-			                , "@Nombre", Prioridad[NombrePrioridad]
-			                , "@Clave", FORMAT( CALCULATE( SELECTEDVALUE( Prioridad[NivelPrioridad] ) ), "0" )
-			                , "@Fuera", [Incidentes Fuera De Sla]
-			                , "@Total", [Incidentes Resueltos]
+			        , CALCULATETABLE(
+			            FILTER(
+			                SELECTCOLUMNS(
+			                    VALUES( Prioridad[NombrePrioridad] )
+			                    , "@Nombre", Prioridad[NombrePrioridad]
+			                    , "@Clave", FORMAT( CALCULATE( SELECTEDVALUE( Prioridad[NivelPrioridad] ) ), "0" )
+			                    , "@Fuera", [Incidentes Fuera De Sla]
+			                    , "@Total", [Incidentes Resueltos]
+			                )
+			                , _PorPrioridad && [@Fuera] > 0
 			            )
-			            , _PorPrioridad && [@Fuera] > 0
+			            , REMOVEFILTERS( Prioridad )
 			        )
 			    )
 			
@@ -6281,7 +6226,11 @@ table Medidas
 			    TOPN( 4, _Filas, [@Fuera], DESC, [@Clave], ASC )
 			
 			VAR _Primeros =
-			    TOPN( IF( _PorPrioridad, 1, 2 ), _Top, [@Fuera], DESC, [@Clave], ASC )
+			    TOPN(
+			        IF( _PorPrioridad, 1, 2 )
+			        , FILTER( _Top, NOT _Cruce || [@Nombre] = _Prioridad )
+			        , [@Fuera], DESC, [@Clave], ASC
+			    )
 			
 			VAR _Elegidos =
 			    SELECTCOLUMNS( _Primeros, "@Elegido", [@Nombre] )
@@ -6295,17 +6244,22 @@ table Medidas
 			VAR _Segundo =
 			    MAXX( FILTER( _Primeros, [@Nombre] <> _Primero ), [@Nombre] )
 			
+			VAR _Casos =
+			    SUMX( _Primeros, [@Fuera] )
+			
 			VAR _Parte =
-			    IF( COALESCE( SUMX( _Primeros, [@Fuera] ), 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Fuera] ) ), _Fuera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Fuera] ) ), _Fuera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Fuera] ) ), _Fuera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Fuera] ) ), _Fuera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
+			    IF( COALESCE( _Casos, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Casos ), _Fuera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Casos ), _Fuera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Casos ), _Fuera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Casos ), _Fuera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
 			
 			VAR _Sujeto =
 			    IF( _Primero = "Sin grupo", "los incidentes sin grupo", "el " & _Primero )
 			        & IF( NOT ISBLANK( _Segundo ), " y " & IF( _Segundo = "Sin grupo", "los incidentes sin grupo", "el " & _Segundo ) )
 			
 			VAR _Lectura =
-			    IF(
-			        _PorPrioridad
-			        , "La prioridad " & LOWER( _Primero ) & " suma " & _Parte & " del total"
+			    SWITCH(
+			        TRUE()
+			        , ISEMPTY( _Primeros ), "Ningún incidente de prioridad " & _Prioridad & " incumplió el SLA"
+			        , _Cruce, "La prioridad " & _Prioridad & " suma " & _Parte & " de los incumplimientos" & _DeGrupo
+			        , _PorPrioridad, "La prioridad " & LOWER( _Primero ) & " suma " & _Parte & " del total"
 			        , UPPER( LEFT( _Sujeto, 1 ) ) & MID( _Sujeto, 2, 200 )
 			            & IF( COUNTROWS( _Primeros ) > 1 || _Primero = "Sin grupo", " suman ", " suma " )
 			            & _Parte & " del total"
@@ -6315,6 +6269,8 @@ table Medidas
 			    SWITCH(
 			        TRUE()
 			        , _SinGrupo || "Sin grupo" IN _Elegidos, "Asignar un grupo al abrir el incidente"
+			        , _Cruce && _Casos = 1, "Revisar el caso de prioridad " & _Prioridad
+			        , _Cruce, "Revisar los " & FORMAT( COALESCE( _Casos, 0 ), "#,0", [PA Locale] ) & " casos de prioridad " & _Prioridad
 			        , _PorPrioridad, "Revisar los casos de prioridad " & LOWER( _Primero )
 			        , "Revisar los " & FORMAT( COALESCE( _Mayor, 0 ), "#,0", [PA Locale] ) & " casos del " & _Primero
 			    )
@@ -6333,7 +6289,7 @@ table Medidas
 			            , [@Clave], ASC
 			        ) )
 			        & "<div style='margin-top:20px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>"
-			        & "<div style='margin-top:16px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>"
+			        & ( IF( NOT ISEMPTY( _Primeros ), "<div style='margin-top:16px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>" ) )
 			    )
 			
 			VAR _Html =
