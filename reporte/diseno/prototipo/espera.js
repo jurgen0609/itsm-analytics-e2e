@@ -21,6 +21,7 @@ import {
   nombrar,
   porcentaje,
   titularBloque,
+  ubicarFinal,
 } from "./comun.js";
 
 const FILAS_RANKING = 10;
@@ -85,17 +86,21 @@ function titular(corte, estado) {
  * El subtítulo del ranking: cuánto suman los primeros o en cuántos grupos está la espera.
  * @param {object[]} grupos - la espera por grupo a cargo, de mayor a menor.
  * @param {number} total - las horas de espera.
- * @returns {string} el texto.
+ * @param {object} estado - estado de la URL.
+ * @returns {string} el texto; con un grupo elegido dice de qué incidentes es la espera.
  */
-function leerRanking(grupos, total) {
+function leerRanking(grupos, total, estado) {
   if (!grupos.length) {
     return "Sin horas de espera";
   }
+  // La tabla va por grupo a cargo y el filtro es el grupo final: con un grupo elegido se dice.
+  const deQuienes = estado.grupo ? ` de los incidentes${ubicarFinal(estado.grupo)}` : "";
   if (grupos.length <= PRIMEROS) {
-    return `Toda la espera ocurrió en ${grupos.length === 1 ? "un grupo" : `${grupos.length} grupos`}`;
+    const cuantos = grupos.length === 1 ? "un grupo" : `${grupos.length} grupos`;
+    return `Toda la espera${deQuienes} ocurrió en ${cuantos}`;
   }
   const suma = grupos.slice(0, PRIMEROS).reduce((horasGrupo, grupo) => horasGrupo + grupo.horas, 0);
-  return `Los ${PRIMEROS} primeros suman ${porcentaje(suma, total)} de la espera`;
+  return `Los ${PRIMEROS} primeros suman ${porcentaje(suma, total)} de la espera${deQuienes}`;
 }
 
 /**
@@ -153,7 +158,7 @@ function dibujarRanking({ espera }, estado) {
   return caja(
     ZONAS.ranking,
     `<h2>${escapar(titularBloque("Horas de espera por grupo a cargo", estado))}</h2>` +
-      `<p class="sub lectura-ranking" data-prosa>${leerRanking(espera.grupos, total)}</p>${cabeza}${renglones}`,
+      `<p class="sub lectura-ranking" data-prosa>${leerRanking(espera.grupos, total, estado)}</p>${cabeza}${renglones}`,
     "superficie panel",
   );
 }

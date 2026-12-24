@@ -232,6 +232,15 @@ export function nombrarDueno(estado) {
 }
 
 /**
+ * Dónde quedaron los incidentes de un grupo elegido: el filtro es el grupo final.
+ * @param {string} grupo - el grupo en los datos.
+ * @returns {string} « que quedaron en el Grupo 9» o « que quedaron sin grupo».
+ */
+export function ubicarFinal(grupo) {
+  return ` que quedaron ${grupo === SIN_GRUPO ? "sin grupo" : `en el ${nombrar(grupo)}`}`;
+}
+
+/**
  * Una prioridad como adjetivo de «incidentes», para acortar un titular.
  * @param {string} prioridad - la prioridad en los datos.
  * @returns {string} «críticos», «altos», «moderados» o «bajos».

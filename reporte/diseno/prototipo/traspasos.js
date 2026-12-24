@@ -18,6 +18,7 @@ import {
   nombrarDueno,
   porcentaje,
   titularBloque,
+  ubicarFinal,
 } from "./comun.js";
 
 const COLUMNAS = ["Sin cambios", "1 cambio", "2 cambios", "3 cambios", "4 o más"];
@@ -143,9 +144,14 @@ function leerRutas({ total, pares }) {
 /**
  * Los pares de grupos que más se pasan casos, con sus 2 sentidos.
  * @param {{total: number, pares: object[]}} rutas - los traspasos del estado.
+ * @param {object} estado - estado de la URL.
  * @returns {string} el marcado.
  */
-function dibujarRutas(rutas) {
+function dibujarRutas(rutas, estado) {
+  // El filtro es el grupo final y los pares incluyen otros grupos: con un grupo elegido se dice.
+  const subtitulo = estado.grupo
+    ? `De los incidentes${ubicarFinal(estado.grupo)}, las veces que pasaron de un grupo a otro`
+    : "Veces que un incidente pasó de un grupo a otro";
   const mayor = Math.max(...rutas.pares.map(({ ida }) => ida), 1);
   const filas = rutas.pares
     .map(({ origen, destino, ida, vuelta }, indice) => {
@@ -161,7 +167,7 @@ function dibujarRutas(rutas) {
   const { lectura, consejo } = leerRutas(rutas);
   return caja(
     ZONAS.rutas,
-    `<h2>Traspasos entre pares de grupos</h2><p class="sub">Veces que un incidente pasó de un grupo a otro</p>${filas}` +
+    `<h2>Traspasos entre pares de grupos</h2><p class="sub subtitulo-rutas">${escapar(subtitulo)}</p>${filas}` +
       `<div class="cierre-panel"><p class="lectura texto-ruta" data-prosa>${escapar(lectura)}</p>` +
       `${consejo ? accion(consejo, "texto-ruta") : ""}</div>`,
     "superficie panel",
@@ -177,6 +183,6 @@ function dibujarRutas(rutas) {
 export function dibujarTraspasos(corte, estado) {
   return {
     titular: titular(corte, estado),
-    contenido: dibujarCambios(corte, estado) + dibujarIndicadores(corte) + dibujarRutas(corte.rutas),
+    contenido: dibujarCambios(corte, estado) + dibujarIndicadores(corte) + dibujarRutas(corte.rutas, estado),
   };
 }
