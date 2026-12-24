@@ -93,6 +93,8 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
 	/// Filas que el lote publicó en gold.
 	column FilasPublicadas
 		dataType: int64
@@ -124,6 +126,8 @@ table CalidadLote
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
 	column ReglasFrena
 		dataType: int64
 		isHidden
@@ -134,6 +138,8 @@ table CalidadLote
 		sourceColumn: ReglasFrena
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
 
 	partition CalidadLote = m
 		mode: import

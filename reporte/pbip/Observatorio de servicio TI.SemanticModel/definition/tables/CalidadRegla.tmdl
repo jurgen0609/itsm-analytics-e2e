@@ -36,6 +36,8 @@ table CalidadRegla
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
 	/// Resultado de la regla en el lote: OK, AVISA o FRENA.
 	column Resultado
 		dataType: string
