@@ -14,6 +14,7 @@ Resultado: **cumple**.
 | `tintaSuave` | `lienzo` | #555B69 sobre #F4F6FB | 6.29 | 4.5 | AA | Pie sobre el lienzo |
 | `accion` | `panel` | #415796 sobre #FFFFFF | 6.93 | 4.5 | AA | Enlace y cifra en foco |
 | `sobreAccion` | `accion` | #FFFFFF sobre #415796 | 6.93 | 4.5 | AA | Letra del monograma y botón lleno |
+| `tintaSuave` | `accionSuave` | #555B69 sobre #E3EBFF | 5.70 | 4.5 | AA | «Sin casos» en la prioridad elegida |
 | `marcaTinta` | `accionSuave` | #223059 sobre #E3EBFF | 10.76 | 4.5 | AA | Marca sobre su fondo suave |
 | `bien` | `bienSuave` | #1C7355 sobre #E0F7E9 | 5.13 | 4.5 | AA | Chip de variación favorable |
 | `falla` | `fallaSuave` | #B83A28 sobre #FEEBE8 | 4.97 | 4.5 | AA | Chip de variación desfavorable |

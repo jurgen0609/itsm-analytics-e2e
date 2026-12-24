@@ -16,8 +16,6 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: c2c981cd-9caa-5dd6-8a02-e271419b4563
 
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : color principal según el modo, de tokens.json.
 	measure 'CO Principal' = "#415796"
 		isHidden
@@ -59,16 +57,12 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: fe6cea9b-0a7c-5ac9-b898-23c5b2dd91c9
 
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : nivel más bajo que cuenta como prioridad alta.
 	measure 'PA Nivel Prioridad Alta Maximo' = 2
 		formatString: 0
 		isHidden
 		displayFolder: Parámetros
 		lineageTag: b80092d4-9660-5360-8d4e-9187d7534466
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : verdadero si hay un período elegido: las medidas se limitan entonces a marzo a mayo (D4).
 	measure 'PA Es Periodo Representativo' =
@@ -347,16 +341,6 @@ table Medidas
 		displayFolder: Base\Espera
 		lineageTag: fa6a5cc6-9768-5822-a2ef-ce9404f1e118
 
-	/// Propósito : porcentaje de las horas a resolución en espera (K10).
-	measure '% Tiempo En Espera' =
-			VAR _Porcentaje =
-			    DIVIDE( [Horas En Espera], [Horas A Resolucion] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\Espera
-		lineageTag: 8f75897c-5616-50cf-b08d-0d118f5b7560
-
 	/// Propósito : reasignaciones de los incidentes abiertos en el período.
 	measure 'Suma Reasignaciones' =
 			VAR _EsSoloRepresentativo =
@@ -379,52 +363,6 @@ table Medidas
 		displayFolder: Base\Flujo
 		lineageTag: 28f23cde-f9d0-5979-bf03-294c99d67038
 
-	/// Propósito : reasignaciones por incidente abierto en el período (K7).
-	measure 'Reasignaciones Promedio' =
-			VAR _Promedio =
-			    DIVIDE( [Suma Reasignaciones], [Incidentes] )
-			
-			RETURN _Promedio
-		formatString: #,0.00
-		displayFolder: Base\Flujo
-		lineageTag: f1ba0ec7-d420-51e4-bf27-2d9f2b08886b
-
-	/// Propósito : traspasos entre grupos conocidos de los incidentes resueltos en el período (K8, E9).
-	measure Traspasos =
-			VAR _EsSoloRepresentativo =
-			    [PA Es Periodo Representativo]
-			
-			// El incidente se elige por su fecha de resolución, como el SLA.
-			VAR _Incidentes =
-			    CALCULATETABLE(
-			        VALUES( Incidente[NumeroIncidente] )
-			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
-			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Fecha[EsPeriodoRepresentativo] )
-			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
-			            )
-			        )
-			    )
-			
-			// El filtro Grupo es el grupo final del incidente: no limita el grupo que recibe.
-			VAR _Cantidad =
-			    CALCULATE(
-			        COUNTROWS( Transicion )
-			        , REMOVEFILTERS( Fecha )
-			        , REMOVEFILTERS( Periodo )
-			        , REMOVEFILTERS( Grupo )
-			        , REMOVEFILTERS( Estado )
-			        , KEEPFILTERS( Transicion[EsTraspasoGrupo] = TRUE() )
-			        , KEEPFILTERS( TREATAS( _Incidentes, Transicion[NumeroIncidente] ) )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Flujo
-		lineageTag: f90b4b07-7a55-5019-9f49-08321b50763b
-
 	/// Propósito : incidentes resueltos en el período con alguna reapertura.
 	measure 'Incidentes Reabiertos' =
 			VAR _Cantidad =
@@ -434,16 +372,6 @@ table Medidas
 		formatString: #,0
 		displayFolder: Base\Flujo
 		lineageTag: 2e53e2ae-5590-54a9-a746-cb0aaff08d7e
-
-	/// Propósito : porcentaje de resueltos con alguna reapertura (K9).
-	measure 'Tasa Reapertura' =
-			VAR _Porcentaje =
-			    DIVIDE( [Incidentes Reabiertos], [Incidentes Resueltos] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\Flujo
-		lineageTag: 229824ed-a348-58a5-bc85-49de7a261587
 
 	/// Propósito : fecha D del backlog: el día del eje, o el último día del período fuera de una serie diaria.
 	measure 'PA Fecha Backlog' =
@@ -500,62 +428,11 @@ table Medidas
 		displayFolder: Base\Backlog
 		lineageTag: c0b610da-ed07-5273-88a3-e33453036040
 
-	/// Propósito : backlog a la fecha D en los tramos de antigüedad en contexto (K6).
-	measure 'Backlog Por Antiguedad' =
-			VAR _Fecha =
-			    [PA Fecha Backlog]
-			
-			VAR _Tramos =
-			    SUMMARIZE( TramoAntiguedad, TramoAntiguedad[DiasDesde], TramoAntiguedad[DiasHasta] )
-			
-			// La antigüedad son los días desde el día de apertura hasta D; el tramo abierto no tiene tope.
-			VAR _Cantidad =
-			    CALCULATE(
-			        [Backlog]
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaApertura] )
-			                , VAR _Dias = INT( _Fecha ) - INT( Incidente[FechaApertura] )
-			                RETURN
-			                    NOT ISEMPTY(
-			                        FILTER(
-			                            _Tramos
-			                            , TramoAntiguedad[DiasDesde] <= _Dias
-			                                && (
-			                                    ISBLANK( TramoAntiguedad[DiasHasta] )
-			                                    || _Dias <= TramoAntiguedad[DiasHasta]
-			                                )
-			                        )
-			                    )
-			            )
-			        )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 4967bf04-26a7-5d55-a872-f362af20bd69
-
-	/// Propósito : backlog a la fecha D en el tramo abierto de antigüedad.
-	measure 'Backlog Mas De 30 Dias' =
-			VAR _Cantidad =
-			    CALCULATE(
-			        [Backlog Por Antiguedad]
-			        , FILTER( ALL( TramoAntiguedad ), ISBLANK( TramoAntiguedad[DiasHasta] ) )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 9e63c7e4-3181-5dda-89ce-11f118adad98
-
 	/// Propósito : color lienzo según el modo, de tokens.json.
 	measure 'CO Lienzo' = "#F4F6FB"
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 251f3bc1-36ae-574e-bfcb-e05ff178a6b7
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : color panel según el modo, de tokens.json.
 	measure 'CO Panel' = "#FFFFFF"
@@ -570,8 +447,6 @@ table Medidas
 		isHidden
 		displayFolder: Diseño
 		lineageTag: 9635efa6-a9c0-5040-a7f7-7ffed1896477
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
 	/// Propósito : color borde de filtro y serie secundaria según el modo, de tokens.json.
 	measure 'CO Filtro Borde' = "#8690AA"
@@ -1046,7 +921,7 @@ table Medidas
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Tiempo medio de resolución</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Unos pocos casos muy largos suben el promedio. Por eso al lado va el tiempo en que se resolvió la mitad. Al pasar el mouse se ve en qué fase se va ese tiempo.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Espera por respuesta de usuarios</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Son las horas en que el incidente estuvo detenido hasta que el usuario respondió. Las barras comparan cuántas esperas pasaron de 5 días con las horas que sumaron.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Primero van los grupos con más incumplimientos. El porcentaje dice qué parte de sus casos incumplió. Si eliges un grupo, la lista muestra sus prioridades.</div></div></div>"
-			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
 			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
@@ -1321,7 +1196,7 @@ table Medidas
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>El grupo es el último que tuvo el incidente. Van primero los que suman más incumplimientos. Un mes con el fondo más oscuro incumplió en más casos.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por prioridad</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>La barra llena serían todos los casos de esa prioridad. Se ven siempre las 4: elegir una la resalta y no quita a las demás.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Tiempo de resolución según SLA</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>El punto lleno marca en cuánto se resolvió la mitad de los casos y el vacío, 9 de cada 10. El eje no es parejo: de una marca a la otra el tiempo se multiplica.</div></div></div>"
-			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
 			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
@@ -1663,7 +1538,7 @@ table Medidas
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Backlog por antigüedad</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Son los días entre la apertura del incidente y el último día del período elegido. El registro empieza el 29 de febrero, así que en marzo casi nada pasa de 30 días.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Backlog por grupo a cargo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Cuenta al grupo que tenía el incidente ese día, aunque después lo resolviera otro. Va primero el que tiene más casos de más de 30 días.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Abiertos y resueltos por semana</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>A la izquierda van los que entraron y a la derecha, los que se resolvieron. La primera y la última semana pueden tener menos de 7 días.</div></div></div>"
-			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
 			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
@@ -1828,7 +1703,7 @@ table Medidas
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Cumplimiento de SLA por cambios de grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Que bajen juntos no prueba que el cambio de grupo sea la causa: un caso difícil también suele pasar por más grupos. Abajo va el tiempo en que se resolvió la mitad de los casos.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Cifras de cambios y reaperturas</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Los cambios de grupo los cuenta el sistema en cada incidente. Un incidente reabierto se dio por resuelto y volvió a trabajarse.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Traspasos entre pares de grupos</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Salen del historial y solo cuentan pasos entre 2 grupos con nombre, por eso suman menos que los cambios. Se ven los 7 pares con más traspasos.</div></div></div>"
-			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
 			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
@@ -1992,7 +1867,7 @@ table Medidas
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Esperas de usuarios por duración</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Compara cuántas esperas hay en cada tramo con las horas que suman. El tope cuenta solo las horas después del quinto día, y es un máximo: algunos usuarios sí responden más tarde.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Tiempo medio por fase</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Un incidente está en cola hasta que alguien lo toma, y en espera cuando depende de otra persona. Si se reabre, el tiempo que pasó resuelto va aparte. Son tiempos aproximados: a algunos les faltan pasos en el historial.</div></div></div>"
 			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Motivo de la espera</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Dice qué faltaba para seguir: la respuesta del usuario, la solución de un problema de fondo o la del proveedor.</div></div></div>"
-			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>5</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
 			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
@@ -2067,16 +1942,6 @@ table Medidas
 		displayFolder: Parámetros
 		lineageTag: ff58531b-4c08-571c-8bed-c6f1782cdafa
 
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
-	/// Propósito : parte de incumplimientos desde la que se cuestiona el plazo del SLA.
-	measure 'PA Casi Todos' = 0.9
-		formatString: 0.0 %
-		displayFolder: Parámetros
-		lineageTag: 02ca5b79-c912-5906-b6e5-385e017da1cd
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : clase de los estados de espera en dim_estado.
 	measure 'PA Clase Espera' = "espera"
 		isHidden
@@ -2094,198 +1959,6 @@ table Medidas
 		isHidden
 		displayFolder: Parámetros
 		lineageTag: e6841700-7a35-510c-a37a-1f90474a52ab
-
-	/// Propósito : primer día del mes anterior al último del período; vacío si marzo es el último.
-	measure 'PA Primer Dia Mes Anterior' =
-			VAR _Corte =
-			    [PA Fecha Corte Por Defecto]
-			
-			VAR _PrimerMes =
-			    CALCULATE(
-			        MIN( Fecha[PrimerDiaMes] )
-			        , REMOVEFILTERS( Fecha )
-			        , REMOVEFILTERS( Periodo )
-			        , Fecha[EsPeriodoRepresentativo] = TRUE()
-			    )
-			
-			VAR _Mes =
-			    EOMONTH( _Corte, -2 ) + 1
-			
-			VAR _Anterior =
-			    IF( _Mes >= _PrimerMes, _Mes )
-			
-			RETURN _Anterior
-		formatString: Short Date
-		isHidden
-		displayFolder: Base\Periodo
-		lineageTag: 86198c95-727d-5bb5-a0f4-bede7f3e54d4
-
-	/// Propósito : incidentes resueltos en el mes anterior al último del período.
-	measure 'Incidentes Resueltos Mes Anterior' =
-			VAR _Mes =
-			    [PA Primer Dia Mes Anterior]
-			
-			VAR _Cantidad =
-			    IF(
-			        NOT ISBLANK( _Mes )
-			        , CALCULATE(
-			            [Incidentes Resueltos]
-			            , REMOVEFILTERS( Fecha )
-			            , REMOVEFILTERS( Periodo )
-			            , Fecha[PrimerDiaMes] = _Mes
-			        )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\SLA
-		lineageTag: 92f03b2c-93ed-5bb4-b8c3-3f3a830d23d1
-
-	/// Propósito : incidentes que cumplieron el SLA en el mes anterior al último del período.
-	measure 'Incidentes En Sla Mes Anterior' =
-			VAR _Mes =
-			    [PA Primer Dia Mes Anterior]
-			
-			VAR _Cantidad =
-			    IF(
-			        NOT ISBLANK( _Mes )
-			        , CALCULATE(
-			            [Incidentes En Sla]
-			            , REMOVEFILTERS( Fecha )
-			            , REMOVEFILTERS( Periodo )
-			            , Fecha[PrimerDiaMes] = _Mes
-			        )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\SLA
-		lineageTag: e720fb25-84ff-54bc-9c6c-62983aaedbec
-
-	/// Propósito : porcentaje en SLA del mes anterior al último del período.
-	measure '% En Sla Mes Anterior' =
-			VAR _Porcentaje =
-			    DIVIDE( [Incidentes En Sla Mes Anterior], [Incidentes Resueltos Mes Anterior] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\SLA
-		lineageTag: a3d6305a-61e4-50e7-9a8e-27cb5ad3bbff
-
-	/// Propósito : incidentes abiertos a la fecha D por el grupo que los tenía ese día (K5, E9).
-	measure 'Backlog A Cargo' =
-			VAR _Fecha =
-			    [PA Fecha Backlog]
-			
-			VAR _DiaSiguiente =
-			    _Fecha + 1
-			
-			// El eje es el grupo a cargo: se captura antes de quitar los filtros de Transicion.
-			VAR _Grupos =
-			    VALUES( GrupoOrigen[IdGrupo] )
-			
-			// Las mismas condiciones de Backlog, para que la suma por grupo sea igual a su total.
-			VAR _Abiertos =
-			    CALCULATETABLE(
-			        VALUES( Incidente[NumeroIncidente] )
-			        , REMOVEFILTERS( Fecha )
-			        , REMOVEFILTERS( Periodo )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaApertura] )
-			                , NOT ISBLANK( Incidente[FechaApertura] ) && Incidente[FechaApertura] < _DiaSiguiente
-			            )
-			        )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaResolucion], Incidente[FechaCierre] )
-			                , Incidente[FechaResolucion] >= _DiaSiguiente
-			                    || (
-			                        ISBLANK( Incidente[FechaResolucion] )
-			                        && ( ISBLANK( Incidente[FechaCierre] ) || Incidente[FechaCierre] >= _DiaSiguiente )
-			                    )
-			            )
-			        )
-			    )
-			
-			VAR _Eventos =
-			    CALCULATETABLE(
-			        ADDCOLUMNS(
-			            VALUES( Transicion[NumeroIncidente] )
-			            , "@Hasta", CALCULATE( MAX( Transicion[OrdenEvento] ), Transicion[FechaEvento] < _DiaSiguiente )
-			            , "@Primero", CALCULATE( MIN( Transicion[OrdenEvento] ) )
-			        )
-			        , REMOVEFILTERS( Transicion )
-			        , REMOVEFILTERS( Periodo )
-			        , TREATAS( _Abiertos, Transicion[NumeroIncidente] )
-			    )
-			
-			// Vale el último evento hasta la fecha; si el primero llegó después, ese.
-			VAR _Vigentes =
-			    SELECTCOLUMNS(
-			        _Eventos
-			        , "Numero", Transicion[NumeroIncidente]
-			        , "Orden", COALESCE( [@Hasta], [@Primero] )
-			    )
-			
-			VAR _Cantidad =
-			    CALCULATE(
-			        COUNTROWS( Transicion )
-			        , REMOVEFILTERS( Transicion )
-			        , REMOVEFILTERS( Periodo )
-			        , TREATAS( _Vigentes, Transicion[NumeroIncidente], Transicion[OrdenEvento] )
-			        , TREATAS( _Grupos, Transicion[IdGrupo] )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 8e7cb060-3fee-50a6-b9fd-bb74ff792405
-
-	/// Propósito : abiertos a cargo de cada grupo en el tramo abierto de antigüedad.
-	measure 'Backlog A Cargo Mas De 30 Dias' =
-			VAR _Fecha =
-			    [PA Fecha Backlog]
-			
-			VAR _DiasDesde =
-			    CALCULATE( MAX( TramoAntiguedad[DiasDesde] ), REMOVEFILTERS( TramoAntiguedad ) )
-			
-			VAR _Cantidad =
-			    CALCULATE(
-			        [Backlog A Cargo]
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Incidente[FechaApertura] )
-			                , INT( _Fecha ) - INT( Incidente[FechaApertura] ) >= _DiasDesde
-			            )
-			        )
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 119c83e7-f279-5d55-a83e-f43b752683ae
-
-	/// Propósito : abiertos de más de 30 días al último día del mes anterior al del corte.
-	measure 'Backlog Mas De 30 Dias Mes Anterior' =
-			VAR _Mes =
-			    [PA Primer Dia Mes Anterior]
-			
-			VAR _Cantidad =
-			    IF(
-			        NOT ISBLANK( _Mes )
-			        , CALCULATE(
-			            [Backlog Mas De 30 Dias]
-			            , REMOVEFILTERS( Fecha )
-			            , REMOVEFILTERS( Periodo )
-			            , TREATAS( { EOMONTH( _Mes, 0 ) }, Fecha[Fecha] )
-			        ) + 0
-			    )
-			
-			RETURN _Cantidad
-		formatString: #,0
-		displayFolder: Base\Backlog
-		lineageTag: 8363a7e9-c2ed-5ee3-87ed-667f24d7f686
 
 	/// Propósito : horas en que cada grupo tuvo a cargo los incidentes resueltos en el período.
 	measure 'Horas A Cargo' =
@@ -2434,19 +2107,6 @@ table Medidas
 		displayFolder: Base\Espera
 		lineageTag: 9ef7a340-f63c-585b-8a35-ac49287c45ee
 
-	/// Propósito : horas de espera del usuario que un cierre al llegar al tope habría evitado.
-	measure 'Horas De Espera Sobre El Tope' =
-			VAR _Tope =
-			    [PA Tope Espera Horas]
-			
-			VAR _Horas =
-			    [Horas De Esperas Largas Del Usuario] - _Tope * [Esperas Largas Del Usuario]
-			
-			RETURN _Horas
-		formatString: #,0.00
-		displayFolder: Base\Espera
-		lineageTag: 01e040a9-fb8f-5ffd-b7ae-6330c19c5492
-
 	/// Propósito : suma de cambios de grupo de los incidentes resueltos en el período.
 	measure 'Cambios De Grupo Resueltos' =
 			VAR _EsSoloRepresentativo =
@@ -2479,16 +2139,6 @@ table Medidas
 		formatString: #,0
 		displayFolder: Base\Flujo
 		lineageTag: 22de33ea-9588-5c0d-b0c7-dc8e245a93f9
-
-	/// Propósito : cambios de grupo por incidente resuelto en el período.
-	measure 'Cambios De Grupo Por Incidente' =
-			VAR _Promedio =
-			    DIVIDE( [Cambios De Grupo Resueltos], [Incidentes Resueltos] )
-			
-			RETURN _Promedio
-		formatString: #,0.00
-		displayFolder: Base\Flujo
-		lineageTag: 67c0551b-7c75-5981-bd25-7f30f23d41a8
 
 	/// Propósito : días de marzo a mayo.
 	measure 'Dias Del Periodo Representativo' =

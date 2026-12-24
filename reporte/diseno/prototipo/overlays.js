@@ -14,7 +14,7 @@ const ENTRADA_FILTROS = {
   bloque: { x: 1264, y: 96 },
   titulo: "Filtros y período",
   texto:
-    "Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el " +
+    "Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian las páginas 1 a 5. El grupo es el " +
     "último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.",
 };
 // Cada entrada lleva la esquina de su bloque: ahí va su marcador. Los textos no citan cifras que cambien al filtrar.

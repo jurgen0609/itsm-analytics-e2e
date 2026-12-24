@@ -23,34 +23,8 @@
         },
         {
           "location": {
-            "x": 1643.0598558273996,
-            "y": 202.20081448019056
-          },
-          "nodeIndex": "CalidadLote",
-          "nodeLineageTag": "23020a85-8f14-4324-80b2-c1b9f2e9a969",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 1393.283209643748,
-            "y": 555.87503635023972
-          },
-          "nodeIndex": "CalidadRegla",
-          "nodeLineageTag": "55ab3016-9573-48e6-9ea3-5b2147fddad5",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 1109.2832096437478,
-            "y": -46.437898915763981
+            "y": -46.43789891576398
           },
           "nodeIndex": "Canal",
           "nodeLineageTag": "f79a2242-f808-4206-b7f1-8ccd592f3a2b",
@@ -62,7 +36,7 @@
         },
         {
           "location": {
-            "x": 691.15770387777593,
+            "x": 691.1577038777759,
             "y": 932.187164515177
           },
           "nodeIndex": "Categoria",
@@ -76,7 +50,7 @@
         {
           "location": {
             "x": 2163.6566407980595,
-            "y": 479.09358225758842
+            "y": 479.0935822575884
           },
           "nodeIndex": "CifraControl",
           "nodeLineageTag": "deb493ce-e259-466b-bf9b-57e352b7c15d",
@@ -101,7 +75,7 @@
         },
         {
           "location": {
-            "x": 538.44035631993643,
+            "x": 538.4403563199364,
             "y": 179.00607634133985
           },
           "nodeIndex": "Fecha",
@@ -114,8 +88,8 @@
         },
         {
           "location": {
-            "x": 297.50178680799741,
-            "y": 531.88211402580316
+            "x": 297.5017868079974,
+            "y": 531.8821140258032
           },
           "nodeIndex": "Grupo",
           "nodeLineageTag": "0c9b7057-8eb9-4d99-a0e1-5d3cb637034f",
@@ -127,8 +101,8 @@
         },
         {
           "location": {
-            "x": 824.49442708660592,
-            "y": -21.328136815031939
+            "x": 824.4944270866059,
+            "y": -21.32813681503194
           },
           "nodeIndex": "GrupoOrigen",
           "nodeLineageTag": "9a5966e4-29cb-478b-b4c5-749c1eb3e3b8",
@@ -140,8 +114,8 @@
         },
         {
           "location": {
-            "x": 691.11646924871889,
-            "y": 530.05717268498574
+            "x": 691.1164692487189,
+            "y": 530.0571726849857
           },
           "nodeIndex": "Incidente",
           "nodeLineageTag": "7882f1b4-98bd-440c-b191-6e81eeb8eb39",
@@ -154,7 +128,7 @@
         {
           "location": {
             "x": 2731.6566407980595,
-            "y": 527.09358225758842
+            "y": 527.0935822575884
           },
           "nodeIndex": "Medidas",
           "nodeLineageTag": "41433439-3085-44ba-acf4-5427adc65cfa",
@@ -167,7 +141,7 @@
         {
           "location": {
             "x": 3299.6566407980595,
-            "y": 515.09358225758842
+            "y": 515.0935822575884
           },
           "nodeIndex": "Periodo",
           "nodeLineageTag": "a0f78f4d-a035-45d7-bd54-745c4850f2df",
@@ -179,26 +153,13 @@
         },
         {
           "location": {
-            "x": 978.19429157610557,
-            "y": 789.60858846732083
+            "x": 978.1942915761056,
+            "y": 789.6085884673208
           },
           "nodeIndex": "Prioridad",
           "nodeLineageTag": "de9cc8a9-3c71-48fa-ad04-72f4d817fc74",
           "size": {
             "height": 152,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 1730.9876006900156,
-            "y": 555.98635003498612
-          },
-          "nodeIndex": "Regla",
-          "nodeLineageTag": "43eba3bf-28de-4909-af12-ed670114476d",
-          "size": {
-            "height": 300,
             "width": 234
           },
           "zIndex": 0
@@ -218,8 +179,8 @@
         },
         {
           "location": {
-            "x": 978.22756522902773,
-            "y": 525.54160465833547
+            "x": 978.2275652290277,
+            "y": 525.5416046583355
           },
           "nodeIndex": "Ubicacion",
           "nodeLineageTag": "c104f411-c424-46e1-b9ee-636bf4a3132f",
@@ -231,47 +192,8 @@
         },
         {
           "location": {
-            "x": 3533.6566407980595,
-            "y": 479.09358225758842
-          },
-          "nodeIndex": "BaldeSla",
-          "nodeLineageTag": "3f26fb5a-68f8-5341-94f9-b761b2336a7e",
-          "size": {
-            "height": 200,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 3817.6566407980595,
-            "y": 491.09358225758842
-          },
-          "nodeIndex": "TramoAntiguedad",
-          "nodeLineageTag": "0b6a3f0e-5d1c-5a8e-9b7d-3c2f1e0a9d41",
-          "size": {
-            "height": 176,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
-            "x": 4101.656640798059,
-            "y": 491.09358225758842
-          },
-          "nodeIndex": "TramoHoras",
-          "nodeLineageTag": "19b11f6b-c48d-5737-8084-11a3db82f571",
-          "size": {
-            "height": 176,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 4335.656640798059,
-            "y": 443.09358225758842
+            "y": 443.0935822575884
           },
           "nodeIndex": "Tramo",
           "nodeLineageTag": "de446680-8969-5429-83bb-586c7c6861bb",
@@ -284,7 +206,7 @@
         {
           "location": {
             "x": 4619.656640798059,
-            "y": 491.09358225758842
+            "y": 491.0935822575884
           },
           "nodeIndex": "TramoEspera",
           "nodeLineageTag": "4072ad83-6921-5b7f-9517-b420fef31264",

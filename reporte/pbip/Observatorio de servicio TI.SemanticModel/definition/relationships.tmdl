@@ -47,22 +47,6 @@ relationship 9bcb4103-6dd9-422d-ab59-b784b55652bc
 	fromColumn: Transicion.IdEstado
 	toColumn: Estado.IdEstado
 
-relationship 2f736fbc-4a19-42a4-aa3a-401d67b78cfd
-	fromColumn: CalidadRegla.IdLote
-	toColumn: CalidadLote.IdLote
-
-relationship b6dca821-8d12-4d21-a343-906b08e98893
-	fromColumn: CalidadRegla.IdRegla
-	toColumn: Regla.IdRegla
-
-relationship 79d5aa0a-5609-4cd7-897b-e0828ddb8aaf
-	fromColumn: CalidadCuarentena.IdLote
-	toColumn: CalidadLote.IdLote
-
-relationship 3bd20fcb-78b7-41a9-912a-a932f71eddfb
-	fromColumn: CalidadCuarentena.IdRegla
-	toColumn: Regla.IdRegla
-
 relationship 5e629454-9014-56cd-be33-83de0aec9ce2
 	fromColumn: Tramo.NumeroIncidente
 	toColumn: Incidente.NumeroIncidente
