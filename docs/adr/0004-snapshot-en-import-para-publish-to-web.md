@@ -1,5 +1,10 @@
 # ADR 0004: snapshot en import para Publish to Web
 
+> **Nota (2026-12-24).** La decisión sigue vigente. Las pruebas de este ADR describen el reporte
+> anterior al [rediseño del 2026-12-23](../../reporte/diseno/wireframe.md#rediseño-del-2026-12-23): cambiaron
+> los nombres de página y los segmentadores, y salió el interruptor de modo
+> ([ADR 0019](0019-un-solo-modo-claro.md)).
+
 - Estado: aceptada
 - Fecha: 2026-12-04
 - Tramo: T7, paso 9 del [plan](../plan.md)

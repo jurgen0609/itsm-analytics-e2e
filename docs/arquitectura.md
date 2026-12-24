@@ -38,7 +38,7 @@ flowchart TB
     ctrl -.->|"reglas sobre el<br/>estado candidato"| silver
     lote -.->|"auditoría"| ctrl
     gold --> modelo
-    ctrl -->|"reglas y cifras"| modelo
+    ctrl -->|"cifras de control"| modelo
     modelo --> informe
     informe -->|"snapshot"| web
 ```
@@ -130,7 +130,7 @@ request que toca el pipeline; si no lo toca, `integracion` no corre
 | Ingesta | [0001](adr/0001-python-para-la-ingesta.md) Python, [0002](adr/0002-incremental-marca-refresco-barrido.md) incremental, [0006](adr/0006-publicacion-por-lote.md) publicación por lote |
 | Calidad | [0010](adr/0010-reglas-sobre-estado-candidato.md) reglas sobre el estado candidato |
 | Modelado | [0011](adr/0011-gold-en-la-transaccion-de-publicacion.md) gold en la transacción, [0012](adr/0012-gold-para-refresco-incremental.md) refresco incremental, [0014](adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md) cuadre del modelo, [0016](adr/0016-gold-como-producto-de-datos.md) gold como producto de datos, [0020](adr/0020-espera-en-una-vista-de-gold.md) espera por grupo a cargo |
-| Reporte | [0013](adr/0013-interruptor-de-modo-con-chrome-en-visuales.md) modo claro y oscuro, reemplazado por [0019](adr/0019-un-solo-modo-claro.md), [0015](adr/0015-bpa-en-el-gate-local.md) BPA, [0004](adr/0004-snapshot-en-import-para-publish-to-web.md) Publish to Web |
+| Reporte | [0013](adr/0013-interruptor-de-modo-con-chrome-en-visuales.md) modo claro y oscuro, reemplazado por [0019](adr/0019-un-solo-modo-claro.md), [0015](adr/0015-bpa-en-el-gate-local.md) BPA, [0004](adr/0004-snapshot-en-import-para-publish-to-web.md) Publish to Web, [0018](adr/0018-un-solo-formato-de-cifras.md) un solo formato de cifras |
 | Ingeniería | [0007](adr/0007-linters-publicos-y-propios.md) linters públicos y propios, [0017](adr/0017-ci-por-niveles.md) CI por niveles |
 
 ## Camino de crecimiento
