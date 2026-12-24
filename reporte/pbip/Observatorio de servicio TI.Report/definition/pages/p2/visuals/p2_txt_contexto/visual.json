@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
-  "name": "p2_pnl_tendencia",
+  "name": "p2_txt_contexto",
   "position": {
-    "x": 1296,
-    "y": 168,
-    "z": 1030,
-    "height": 300,
-    "width": 600,
-    "tabOrder": 1030
+    "x": 1249.1,
+    "y": 80.0,
+    "z": 1001,
+    "height": 32.0,
+    "width": 646.9,
+    "tabOrder": 1001
   },
   "visual": {
     "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
@@ -23,11 +23,11 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "HTML Panel Tendencia"
+                  "Property": "HTML Contexto Resumen"
                 }
               },
-              "queryRef": "Medidas.HTML Panel Tendencia",
-              "nativeQueryRef": "HTML Panel Tendencia"
+              "queryRef": "Medidas.HTML Contexto Resumen",
+              "nativeQueryRef": "HTML Contexto Resumen"
             }
           ]
         }
@@ -133,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'PNL Tendencia'"
+                  "Value": "'Contexto Resumen'"
                 }
               }
             }
