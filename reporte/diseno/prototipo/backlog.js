@@ -143,7 +143,9 @@ function leerGrupos(grupos, viejos, estado) {
   } else if (propios === viejos) {
     cuantos = "todos los incidentes";
   }
-  const cierre = cerrarLectura(grupo, estado);
+  const cierre = cerrarLectura(grupo, viejos, estado);
+  // Con un grupo elegido la acción es corta: la lectura de encima ya dice que son los de más de 30 días.
+  const esos = propios === 1 ? "ese caso" : `esos ${entero(propios)} casos`;
   if (grupo === SIN_GRUPO) {
     return {
       lectura: `Sin grupo a cargo ${propios === 1 ? "está" : "están"} ${cuantos} de más de 30 días${cierre}`,
@@ -153,7 +155,7 @@ function leerGrupos(grupos, viejos, estado) {
   return {
     lectura: `El ${nombrar(grupo)} tiene ${cuantos} de más de 30 días${cierre}`,
     consejo: estado.grupo
-      ? `Revisar con el ${nombrar(grupo)} ${casos} de más de 30 días`
+      ? `Revisar con el ${nombrar(grupo)} ${esos}`
       : `Revisar ${casos} de más de 30 días del ${nombrar(grupo)}`,
   };
 }
@@ -162,17 +164,19 @@ function leerGrupos(grupos, viejos, estado) {
  * Con un grupo elegido, de quiénes son los incidentes que cuenta la lectura: el filtro es el grupo final y la tabla va
  * por grupo a cargo.
  * @param {string} primero - el primer grupo de la tabla.
+ * @param {number} viejos - los incidentes de más de 30 días.
  * @param {object} estado - estado de la URL.
  * @returns {string} el cierre de la lectura, o vacío sin grupo elegido.
  */
-function cerrarLectura(primero, estado) {
+function cerrarLectura(primero, viejos, estado) {
   if (!estado.grupo) {
     return "";
   }
+  const verbo = viejos === 1 ? "quedó" : "quedaron";
   if (estado.grupo === SIN_GRUPO) {
-    return " que quedaron sin grupo";
+    return ` que ${verbo} sin grupo`;
   }
-  return primero === estado.grupo ? " que quedaron en él" : ` que quedaron en el ${nombrar(estado.grupo)}`;
+  return primero === estado.grupo ? ` que ${verbo} en él` : ` que ${verbo} en el ${nombrar(estado.grupo)}`;
 }
 
 /**

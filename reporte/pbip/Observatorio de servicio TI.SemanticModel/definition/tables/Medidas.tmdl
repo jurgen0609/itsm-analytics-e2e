@@ -1853,27 +1853,32 @@ table Medidas
 			    "Todos los incumplimientos son "
 			        & IF( _Primero = "Sin grupo", "de los casos sin grupo", "del " & _Primero )
 			
+			VAR _SonTodos =
+			    _Suma = _Fuera
+			
 			VAR _Parte =
-			    IF( _Suma = _Fuera, "todos", IF( COALESCE( _Suma, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) )
+			    IF( _SonTodos, "todos los", IF( COALESCE( _Suma, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Suma ), _Fuera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de los" )
 			
 			VAR _Entre =
-			    "Entre " & IF( _Primero = "Sin grupo", "los casos sin grupo", "el " & _Primero ) & " y " & IF( _Segundo = "Sin grupo", "los casos sin grupo", "el " & _Segundo ) & " suman " & _Parte
+			    "Entre " & IF( _Primero = "Sin grupo", "los casos sin grupo", "el " & _Primero ) & " y " & IF( _Segundo = "Sin grupo", "los casos sin grupo", "el " & _Segundo ) & " suman "
 			
 			VAR _EntreLargo =
-			    _Entre & " de los" & " incidentes" & _Adjetivo & " que incumplieron"
+			    _Entre & _Parte & " incidentes" & _Adjetivo & " que incumplieron"
 			
 			VAR _EntreGrupos =
 			    SWITCH(
 			        TRUE()
-			        , ISBLANK( _Prioridad ), _Entre & " de los" & " " & FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " incumplimientos"
+			        , ISBLANK( _Prioridad ), _Entre & IF( _SonTodos, "los", _Parte )
+			            & " " & FORMAT( COALESCE( _Fuera, 0 ), "#,0", [PA Locale] ) & " incumplimientos"
 			        , LEN( _EntreLargo ) <= 90, _EntreLargo
-			        , _Entre & " de los" & _Adjetivo & " que incumplieron"
+			        , _Entre & _Parte & _Adjetivo & " que incumplieron"
 			    )
 			
 			VAR _Titular =
 			    SWITCH(
 			        TRUE()
-			        , _Resueltos = 0, "Sin incidentes resueltos con este filtro"
+			        , _Resueltos = 0, "Sin incidentes resueltos"
+			            & IF( _Complemento = "", " con este filtro", _Complemento )
 			        , _Resueltos = 1, _Unico
 			        , _Fuera = 0, "Sin incumplimientos en los " & FORMAT( COALESCE( _Resueltos, 0 ), "#,0", [PA Locale] ) & " casos" & _DeQuien
 			        , NOT ISBLANK( _Grupo ), _ConGrupo
@@ -1913,6 +1918,32 @@ table Medidas
 
 	/// Propósito : abiertos de cada grupo a cargo por antigüedad, con la lectura y la acción recomendada.
 	measure 'HTML Panel Grupos Backlog' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
 			VAR _Fecha =
 			    [PA Fecha Backlog]
 			
@@ -2041,14 +2072,24 @@ table Medidas
 			VAR _Casos =
 			    IF( _Propios = 1, "el caso", "los " & FORMAT( COALESCE( _Propios, 0 ), "#,0", [PA Locale] ) & " casos" )
 			
+			VAR _Cierre =
+			    IF(
+			        NOT ISBLANK( _Grupo )
+			        , " que " & IF( _Viejos = 1, "quedó", "quedaron" )
+			            & SWITCH( TRUE(), _SinGrupo, " sin grupo", _Primero = _Grupo, " en él", " en el " & _Grupo )
+			    )
+			
+			VAR _Esos =
+			    IF( _Propios = 1, "ese caso", "esos " & FORMAT( COALESCE( _Propios, 0 ), "#,0", [PA Locale] ) & " casos" )
+			
 			VAR _Lectura =
 			    SWITCH(
 			        TRUE()
 			        , ISEMPTY( _PorGrupo ), "Sin incidentes abiertos"
 			        , _Viejos = 0, "Ningún incidente abierto pasa de 30 días"
 			        , _Primero = "Sin grupo", "Sin grupo a cargo " & IF( _Propios = 1, "está", "están" )
-			            & " " & _Parte & " de más de 30 días"
-			        , "El " & _Primero & " tiene " & _Parte & " de más de 30 días"
+			            & " " & _Parte & " de más de 30 días" & _Cierre
+			        , "El " & _Primero & " tiene " & _Parte & " de más de 30 días" & _Cierre
 			    )
 			
 			VAR _Accion =
@@ -2056,13 +2097,19 @@ table Medidas
 			        TRUE()
 			        , _Viejos = 0, BLANK()
 			        , _Primero = "Sin grupo", "Asignar un grupo a " & _Casos & " de más de 30 días"
+			        , NOT ISBLANK( _Grupo ), "Revisar con el " & _Primero & " " & _Esos
 			        , "Revisar " & _Casos & " de más de 30 días del " & _Primero
 			    )
 			
 			VAR _Html =
 			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:668px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
 			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Backlog por grupo a cargo</div>"
-			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>El grupo que tenía cada incidente ese día, con los colores de arriba</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( IF(
+			    ISBLANK( _Grupo )
+			    , "El grupo que tenía cada incidente ese día, con los colores de arriba"
+			    , "De los incidentes que quedaron " & IF( _SinGrupo, "sin grupo", "en el " & _Grupo )
+			        & ", el grupo que tenía cada uno ese día, con los colores de arriba"
+			) ) & "</div>"
 			        & ( _Tabla )
 			        & "<div style='padding-top:16px'><div style='margin-top:0px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>" & ( IF( NOT ISBLANK( _Accion ), "<div style='margin-top:8px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>" ) ) & "</div></div>"
 			
@@ -5388,7 +5435,8 @@ table Medidas
 			VAR _Lectura =
 			    SWITCH(
 			        TRUE()
-			        , _Resueltos = 0, "Sin casos"
+			        , _Resueltos = 0 && ISEMPTY( _Grupos ), "Sin casos"
+			        , _Resueltos = 0, "Sin casos con este filtro: la tabla muestra a los demás grupos"
 			        , _Fuera = 0, "Ningún incidente" & _Complemento & " incumplió el SLA"
 			        , _SinPeor, "Los casos sin grupo cumplieron " & IF( COALESCE( _SinTotal - _SinFuera, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _SinTotal - _SinFuera ), _SinTotal ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _SinTotal - _SinFuera ), _SinTotal ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _SinTotal - _SinFuera ), _SinTotal ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _SinTotal - _SinFuera ), _SinTotal ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
 			            & ", vs " & IF( COALESCE( _ConTotal - _ConFuera, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _ConTotal - _ConFuera ), _ConTotal ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _ConTotal - _ConFuera ), _ConTotal ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConTotal - _ConFuera ), _ConTotal ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _ConTotal - _ConFuera ), _ConTotal ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de los demás"
