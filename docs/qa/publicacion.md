@@ -61,3 +61,20 @@ de `1e050e5`. Resumen y Flujo en claro, Calidad en oscuro, recortadas al lienzo 
 | 1 | Lista negra (26 términos, sin distinguir mayúsculas) | 467 archivos del árbol | 0 coincidencias |
 | 2 | `gitleaks git` 8.30.1 | Historia completa, 60 commits | `no leaks found` |
 | 3 | Revisión visual de capturas | Las tres imágenes nuevas | Sin barra del navegador, rutas, correos, servidores, cuentas ni pestañas |
+
+## Corrida del 2026-12-24 (reporte reconstruido, antes del primer push de la rama)
+
+La rama `p1-rediseno` reconstruye las 6 páginas del reporte. Sus 3 capturas, `resumen.png`, `traspasos.png` y
+`confianza.png`, salen del servicio a 1600 x 900 y reemplazan a las 3 anteriores.
+
+| # | Revisión | Alcance | Resultado |
+|---|---|---|---|
+| 1 | Lista negra (26 términos, sin distinguir mayúsculas) | 425 archivos del árbol | 0 coincidencias en texto |
+| 1 | Lista negra | Todos los cambios de la rama (`git log -p origin/main..HEAD`, 28 commits) y de la historia (`--all`, 93) | 0 coincidencias |
+| 1 | Lista negra | Mensajes, nombres de archivo, y nombre y correo de autor y committer de la rama | 0 coincidencias |
+| 1 | Lista negra | Archivos binarios | Una sigla de 3 letras en los píxeles comprimidos (`IDAT`) de 2 capturas, que no llevan metadatos: es azar |
+| 2 | Correo personal y atribuciones | Autor, committer y mensajes de los 28 commits | 0: todos con el correo `noreply` |
+| 3 | `gitleaks git` 8.30.1 | Historia completa, 93 commits | `no leaks found` |
+| 3 | `gitleaks dir` 8.30.1 | Carpeta de trabajo | 7 hallazgos, en `.env` y `.venv`, que git ignora; ninguno en lo versionado |
+| 4 | Revisión visual de capturas | Las tres imágenes nuevas | Sin barra del navegador, rutas, correos, servidores, cuentas ni pestañas |
+| 5 | Archivos que no se versionan | `.pbix`, `cache.abf`, `localSettings.json`, `.env` | 0 versionados |
