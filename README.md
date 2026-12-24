@@ -17,7 +17,7 @@ Power BI de 6 páginas que se abre sin cuenta.
 **[Abrir el reporte en vivo](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)**
 (Publish to web, sin iniciar sesión).
 
-[![Página Resumen del reporte: SLA, tiempos de resolución y volumen de marzo a mayo de 2016](docs/img/resumen-claro.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
+[![Página Resumen del reporte: SLA, tiempos de resolución y volumen de marzo a mayo de 2016](docs/img/resumen.png)](https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9)
 
 ## El problema
 
