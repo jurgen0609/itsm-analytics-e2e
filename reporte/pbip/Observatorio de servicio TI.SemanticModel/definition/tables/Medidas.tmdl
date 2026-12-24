@@ -1891,69 +1891,25 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : panel «¿Cómo leer esta página?» de SLA y resolución, con sus entradas numeradas y la nota del período.
+	/// Propósito : panel «¿Cómo leer?» de Cumplimiento de SLA, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Sla' =
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _Entradas =
-			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>% en SLA por prioridad (K1)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes con CumpleSla = 1 entre los resueltos de cada prioridad. El punto crece con el volumen resuelto; la línea punteada es el total. Pase el cursor por una fila para ver tiempos y grupos.</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Distribución (K3, D5)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Cada barra es un tramo de horas que dobla al anterior, desde 15 minutos. Hay dos modas, una de horas y otra de semanas: por eso la mediana es la cifra principal y el promedio (MTTR) es secundario.</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tendencia</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Mediana y p90 por mes de resolución, en escala logarítmica para ver los dos en el mismo eje.</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>4</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Matriz (K2)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes fuera de SLA por grupo final y prioridad. El tono crece con la proporción fuera de SLA de la celda.</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Período: SLA y tiempos se cuentan por fecha de "
-			        & "resolución. Fuera de marzo a mayo de 2016 aparece la insignia D4. D1: la meta de SLA de la fuente no es "
-			        & "pública; el dato es made_sla del último evento.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por grupo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>El grupo es el último que tuvo el incidente. Van primero los que suman más incumplimientos. Un mes con el fondo más oscuro incumplió en más casos.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Incumplimientos por prioridad</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>La barra llena serían todos los casos de esa prioridad. Se ven siempre las 4: elegir una la resalta y no quita a las demás.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Tiempo de resolución según SLA</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>El punto lleno marca en cuánto se resolvió la mitad de los casos y el vacío, 9 de cada 10. El eje no es parejo: de una marca a la otra el tiempo se multiplica.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 16e7f9ea-8700-5b17-a799-0aba0d8429e5
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : abiertos de cada grupo a cargo por antigüedad, con la lectura y la acción recomendada.
 	measure 'HTML Panel Grupos Backlog' =
@@ -2235,63 +2191,25 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
-	/// Propósito : panel «¿Cómo leer esta página?» de Backlog, con sus entradas numeradas y la nota de la fecha de corte.
+	/// Propósito : panel «¿Cómo leer?» de Backlog, con sus entradas numeradas y el crédito de los datos.
 	measure 'HTML Ayuda Backlog' =
-			VAR _ColorPanelAlto =
-			    [CO Panel Alto]
-			
-			VAR _ColorBorde =
-			    [CO Borde]
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _ColorPrincipal =
-			    [CO Principal]
-			
-			VAR _ColorSobrePrincipal =
-			    [CO Sobre Principal]
-			
-			VAR _Entradas =
-			    "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>1</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Backlog a una fecha (K5)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Incidentes abiertos hasta el fin del día cuya resolución (o cierre, si no hay resolución) es posterior. Todos los incidentes terminan cerrados, por eso se reconstruye a cada fecha (H3). La banda marca el período D4. Pase el cursor por un día para ver su cifra y el máximo de su mes.</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>2</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Tarjetas</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Cifras a la fecha de corte, que reemplaza al Período en esta página. La barra parte el backlog por antigüedad.</div></div></div>"
-			        & "<div style='padding:14px 0;border-top:1px solid " & _ColorBorde & ";overflow:hidden'>"
-			        & "<div style='float:left;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;background:" & _ColorPrincipal & ";color:" & _ColorSobrePrincipal & "'>3</div>"
-			        & "<div style='margin-left:42px'><div style='font-size:14px;font-weight:600;line-height:20px;color:" & _ColorTinta & "'>Antigüedad (K6)</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>Días desde la apertura hasta la fecha de corte, en tramos de 0 a 1, 2 a 7, 8 a 30 y más de 30. Lo más viejo va en el color principal; el resto, en grises. Pase el cursor por un grupo para ver sus tramos.</div></div></div>"
-			
-			VAR _Nota =
-			    "<div style='margin-top:8px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:18px;"
-			        & "background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>Fecha de corte: esta página no filtra por Período. Si el corte cae fuera de marzo a mayo de 2016 aparece la insignia D4. La página no muestra cifras de SLA, por eso no lleva la insignia D1.</div>"
-			
-			// La sombra cae a la izquierda: el visual es 32 px más ancho que el panel para que se vea.
 			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:440px;height:984px;margin-left:32px;padding:28px 28px 24px;"
-			        & "background:" & _ColorPanelAlto & ";border-left:1px solid " & _ColorBorde & ";box-shadow:-12px 0 32px #00000012;"
-			        & "font-family:Segoe UI,sans-serif;overflow:hidden'>"
-			        & "<div style='height:44px;line-height:44px;font-size:20px;font-weight:600;color:" & _ColorTinta & "'>¿Cómo leer esta página?</div>"
-			        & "<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' "
-			        & "stroke-linecap='round' style='position:absolute;right:41px;top:41px;color:" & _ColorTintaSuave & "'>"
-			        & "<path d='M6 6l12 12M18 6L6 18'/></svg>"
-			        & "<div style='margin:8px 0 20px;font-size:13px;line-height:20px;color:" & _ColorTintaSuave & "'>"
-			        & "Los números coinciden con los marcadores sobre la página.</div>"
-			        & _Entradas
-			        & _Nota
+			    "<div style='box-sizing:border-box;width:440px;height:1080px;padding:28px;overflow:hidden;font-family:Segoe UI,sans-serif;font-size:14px;line-height:1.4;background:" & [CO Panel] & ";color:" & [CO Tinta] & "'>"
+			        & "<div style='display:flex;justify-content:space-between;align-items:center;height:36px'><div style='font-size:20px;line-height:24px;font-weight:600'>¿Cómo leer esta página?</div><div style='box-sizing:border-box;width:80px;height:36px;line-height:33px;text-align:center;border:1.5px solid " & [CO Borde] & ";border-radius:18px;font-weight:600'>Cerrar</div></div>"
+			        & "<div style='margin:8px 0 14px;font-size:13px;color:" & [CO Tinta Suave] & "'>Los números coinciden con los marcadores sobre la página.</div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>1</div><div><div style='font-size:15px;font-weight:600'>Backlog por antigüedad</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Son los días entre la apertura del incidente y el último día del período elegido. El registro empieza el 29 de febrero, así que en marzo casi nada pasa de 30 días.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>2</div><div><div style='font-size:15px;font-weight:600'>Backlog por grupo a cargo</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Cuenta al grupo que tenía el incidente ese día, aunque después lo resolviera otro. Va primero el que tiene más casos de más de 30 días.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>3</div><div><div style='font-size:15px;font-weight:600'>Abiertos y resueltos por semana</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>A la izquierda van los que entraron y a la derecha, los que se resolvieron. La primera y la última semana pueden tener menos de 7 días.</div></div></div>"
+			        & "<div style='display:flex;gap:14px;padding:14px 0;border-top:1px solid " & [CO Borde] & "'><div style='flex:none;width:28px;height:28px;line-height:28px;border-radius:14px;text-align:center;font-weight:700;background:" & [CO Principal] & ";color:" & [CO Sobre Principal] & "'>4</div><div><div style='font-size:15px;font-weight:600'>Filtros y período</div><div style='margin-top:4px;line-height:20px;color:" & [CO Tinta Suave] & "'>Al abrir se ven los 3 meses juntos. El mes, la prioridad y el grupo cambian todas las páginas. El grupo es el último que tuvo el incidente. «Restablecer filtros» vuelve al inicio.</div></div></div>"
+			        & "<div style='padding-top:14px;border-top:1px solid " & [CO Borde] & ";font-size:12px;color:" & [CO Tinta Suave] & "'>Registro de incidentes: Amaral, Fantinato y Peres (2018), Incident management process enriched event log, UCI, CC BY 4.0. La empresa no existe.</div>"
 			        & "</div>"
 			
 			RETURN _Html
 		isHidden
 		displayFolder: Ayuda
 		lineageTag: 6ef5aabf-d96e-501f-b4e5-02e87e63444f
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : cantidad de grupos con más movimiento que se muestran en el Sankey y el mapa de calor de Flujo.
 	measure 'PA Grupos Visibles Flujo' = 10

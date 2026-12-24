@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
   "displayName": "Cómo leer Backlog, cerrar",
   "name": "ComoLeerCerrarP3",
   "options": {
@@ -9,6 +9,7 @@
       "p3_txt_marca_1",
       "p3_txt_marca_2",
       "p3_txt_marca_3",
+      "p3_txt_marca_4",
       "p3_pnl_ayuda",
       "p3_btn_cerrar_ayuda"
     ],
@@ -20,6 +21,13 @@
     "sections": {
       "p3": {
         "visualContainers": {
+          "p3_btn_fondo_ayuda": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
           "p3_txt_marca_1": {
             "singleVisual": {
               "display": {
@@ -35,6 +43,13 @@
             }
           },
           "p3_txt_marca_3": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p3_txt_marca_4": {
             "singleVisual": {
               "display": {
                 "mode": "hidden"

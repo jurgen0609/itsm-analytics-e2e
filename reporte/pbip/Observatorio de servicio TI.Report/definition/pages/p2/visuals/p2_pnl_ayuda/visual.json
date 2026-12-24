@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p2_pnl_ayuda",
   "position": {
-    "x": 1448,
-    "y": 96,
+    "x": 1480.0,
+    "y": 0.0,
     "z": 41000,
-    "height": 984,
-    "width": 472,
+    "height": 1080.0,
+    "width": 440.0,
     "tabOrder": 41000
   },
   "visual": {
