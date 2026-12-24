@@ -103,16 +103,6 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
-	/// Propósito : período elegido, el por defecto si la página no lo filtra.
-	measure 'LA Periodo' =
-			VAR _Periodo =
-			    SELECTEDVALUE( Periodo[NombrePeriodo], [PA Periodo Por Defecto] )
-			
-			RETURN _Periodo
-		isHidden
-		displayFolder: Base\Periodo
-		lineageTag: 0489104d-4e52-568d-8a56-bf8cb91aa23d
-
 	/// Propósito : verdadero si hay un período elegido: las medidas se limitan entonces a marzo a mayo (D4).
 	measure 'PA Es Periodo Representativo' =
 			VAR _EsRepresentativo =
@@ -390,26 +380,6 @@ table Medidas
 		displayFolder: Base\Espera
 		lineageTag: fa6a5cc6-9768-5822-a2ef-ce9404f1e118
 
-	/// Propósito : porcentaje de las horas a resolución en cola.
-	measure '% Tiempo En Cola' =
-			VAR _Porcentaje =
-			    DIVIDE( [Horas En Cola], [Horas A Resolucion] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\Espera
-		lineageTag: 0044d3ec-9145-5874-b863-e0920213473e
-
-	/// Propósito : porcentaje de las horas a resolución en trabajo.
-	measure '% Tiempo En Trabajo' =
-			VAR _Porcentaje =
-			    DIVIDE( [Horas En Trabajo], [Horas A Resolucion] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\Espera
-		lineageTag: 9e5b8971-ed1a-5246-9d73-6134e756b47b
-
 	/// Propósito : porcentaje de las horas a resolución en espera (K10).
 	measure '% Tiempo En Espera' =
 			VAR _Porcentaje =
@@ -419,40 +389,6 @@ table Medidas
 		formatString: 0.0 %
 		displayFolder: Base\Espera
 		lineageTag: 8f75897c-5616-50cf-b08d-0d118f5b7560
-
-	/// Propósito : porcentaje de las horas a resolución en Resolved o Closed antes de la resolución final.
-	measure '% Tiempo En Resuelto Previo' =
-			VAR _Porcentaje =
-			    DIVIDE( [Horas En Resuelto Previo], [Horas A Resolucion] )
-			
-			RETURN _Porcentaje
-		formatString: 0.0 %
-		displayFolder: Base\Espera
-		lineageTag: d7aa9080-4255-5664-8c38-75de305ca413
-
-	/// Propósito : mediana de las horas en espera por incidente resuelto.
-	measure 'Mediana Horas En Espera' =
-			VAR _EsSoloRepresentativo =
-			    [PA Es Periodo Representativo]
-			
-			// SLA, tiempos, reapertura y espera van por fecha de resolución (relación inactiva) y solo con resolución.
-			VAR _Mediana =
-			    CALCULATE(
-			        MEDIAN( Incidente[HorasEnEspera] )
-			        , USERELATIONSHIP( Incidente[IdFechaResolucion], Fecha[IdFecha] )
-			        , KEEPFILTERS( NOT ISBLANK( Incidente[FechaResolucion] ) )
-			        , KEEPFILTERS(
-			            FILTER(
-			                ALL( Fecha[EsPeriodoRepresentativo] )
-			                , NOT _EsSoloRepresentativo || Fecha[EsPeriodoRepresentativo]
-			            )
-			        )
-			    )
-			
-			RETURN _Mediana
-		formatString: #,0.00
-		displayFolder: Base\Espera
-		lineageTag: c9f54f04-78c1-5137-861a-b0f7a073d08e
 
 	/// Propósito : reasignaciones de los incidentes abiertos en el período.
 	measure 'Suma Reasignaciones' =
@@ -750,65 +686,6 @@ table Medidas
 		displayFolder: Base\Calidad
 		lineageTag: 10f7e9f2-6a9e-544e-a7f0-862c4cfc785e
 
-	/// Propósito : titular de Tiempo en espera: cola y espera contra trabajo, en % de las horas a resolución.
-	measure 'LA Titular Espera' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _HayHoras =
-			    [Horas A Resolucion] > 0
-			
-			VAR _ColaYEspera =
-			    [% Tiempo En Cola] + [% Tiempo En Espera]
-			
-			VAR _Texto =
-			    IF(
-			        _HayHoras
-			        , "Cola y espera suman "
-			            & FORMAT( _ColaYEspera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			            & " de las horas a resolución; el trabajo, "
-			            & FORMAT( [% Tiempo En Trabajo] * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        , "Sin incidentes resueltos con los filtros de la página"
-			    )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Tiempo en espera
-		lineageTag: d035915b-2278-575d-b33e-1f8424a46799
-
-	/// Propósito : contexto del titular de Tiempo en espera: MTTR y mediana de espera del período.
-	measure 'LA Contexto Espera' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _HayHoras =
-			    [Horas A Resolucion] > 0
-			
-			VAR _Texto =
-			    [LA Periodo]
-			        & IF(
-			            _HayHoras
-			            , ": " & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
-			                & " h promedio por incidente resuelto; la mediana de espera es "
-			                & FORMAT( [Mediana Horas En Espera], _FormatoDecimal, _Locale )
-			                & " h"
-			            , ": sin incidentes resueltos"
-			        )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Titular Tiempo en espera
-		lineageTag: c9c07673-f356-57d4-a09a-03845de37659
-
 	/// Propósito : titular de Calidad de datos: estado del último lote, reglas en freno y cuadre.
 	measure 'LA Titular Calidad' =
 			VAR _Frena =
@@ -934,14 +811,6 @@ table Medidas
 		displayFolder: Diseño
 		lineageTag: 8346dbc0-df56-5e64-b674-3ae777faa8ca
 
-	/// Propósito : color gris tenue según el modo, de tokens.json.
-	measure 'CO Gris Tenue' = "#DCE0E8"
-		isHidden
-		displayFolder: Diseño
-		lineageTag: ad1792bf-e73b-59d3-ac70-165b0193c6ed
-
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
 	/// Propósito : color texto sobre el principal según el modo, de tokens.json.
 	measure 'CO Sobre Principal' = "#FFFFFF"
 		isHidden
@@ -983,32 +852,6 @@ table Medidas
 		lineageTag: cfb290b6-e4ae-5749-9797-fa79bad3e416
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
-
-	/// Propósito : explicación del aviso D4: fuera de marzo a mayo de 2016 los meses no son representativos.
-	measure 'LA Explicacion D4' = "Fuera de marzo a mayo de 2016 hay entre 5 y 94 incidentes por mes: esos meses no son representativos"
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 0660ab94-2a22-5c51-b8c5-acac156ad32b
-
-	/// Propósito : insignia larga D4 para la cabecera de un gráfico, vacía con el período representativo.
-	measure 'HTML Insignia D4 Larga' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			// Con el período representativo no hay aviso: la insignia D4 solo aparece fuera de marzo a mayo de 2016.
-			VAR _Html =
-			    IF(
-			        [PA Es Periodo Representativo]
-			        , ""
-			        , "<span title='" & [LA Explicacion D4] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			            & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			            & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>D4: fuera del período representativo</span>"
-			    )
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 92505863-6b16-5c6a-99fc-78533d02cef5
 
 	/// Propósito : día del eje de la curva en ISO 8601, solo dentro del período.
 	measure 'LA Dia Curva' =
@@ -2339,376 +2182,148 @@ table Medidas
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["AVOID_DUPLICATE_MEASURES"]}
 
-	/// Propósito : colores del modo para los specs de Tiempo en espera, separados por punto y coma; vacío sin horas.
-	measure 'LA Colores Espera' =
-			VAR _Colores =
-			    [CO Principal] & ";" & [CO Filtro Borde] & ";" & [CO Gris Tenue] & ";" & [CO Reja]
-			        & ";" & [CO Tinta] & ";" & [CO Tinta Suave] & ";" & [CO Panel]
-			
-			VAR _Texto =
-			    IF( [Horas A Resolucion] > 0, _Colores )
-			
-			RETURN _Texto
-		isHidden
-		displayFolder: Anatomía Espera
-		lineageTag: 353f59fb-e14f-4dea-a712-e7d35efc156c
-
-	/// Propósito : explicación del aviso H7: las horas por estado se miden entre eventos observados.
-	measure 'LA Explicacion H7' = "El log no trae todas las actualizaciones: las horas por estado se miden entre eventos observados"
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 35197305-9d7a-4c43-a645-d31274a53859
-
-	/// Propósito : insignia corta H7 para la cabecera de un panel angosto.
-	measure 'HTML Insignia H7' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			VAR _Html =
-			    "<span title='" & [LA Explicacion H7] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7</span>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: 916c2500-d085-4fd7-9396-fae2ba080344
-
-	/// Propósito : insignia larga H7 para la cabecera de un gráfico.
-	measure 'HTML Insignia H7 Larga' =
-			VAR _Color =
-			    [CO Aviso]
-			
-			VAR _Html =
-			    "<span title='" & [LA Explicacion H7] & "' style='display:inline-block;margin-left:8px;padding:0 7px;"
-			        & "border:1px solid " & _Color & ";border-radius:9px;font-size:12px;font-weight:600;line-height:18px;"
-			        & "color:" & _Color & ";white-space:nowrap;vertical-align:middle'>H7: aproximación</span>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Avisos
-		lineageTag: b426fe04-92e7-4126-a435-074dd0718445
-
-	/// Propósito : fondo y cabecera de la anatomía de un ticket: qué es, insignias, qué dice el dato, cola y espera, y MTTR.
-	measure 'HTML Panel Anatomia Espera' =
-			VAR _Locale =
-			    [PA Locale]
-			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
-			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
-			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _HayHoras =
-			    [Horas A Resolucion] > 0
-			
-			VAR _Cola =
-			    [% Tiempo En Cola]
-			
-			VAR _Trabajo =
-			    [% Tiempo En Trabajo]
-			
-			VAR _Espera =
-			    [% Tiempo En Espera]
-			
-			VAR _TextoSinTrabajo =
-			    FORMAT( ( _Cola + _Espera ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			
-			VAR _TextoTrabajo =
-			    FORMAT( _Trabajo * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			
-			VAR _TextoEspera =
-			    FORMAT( _Espera * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			
-			// Si la espera supera al trabajo, el dato lo dice primero; si no, compara cola y espera juntas contra el trabajo.
-			VAR _Dice =
-			    SWITCH(
-			        TRUE()
-			        , NOT _HayHoras, "Sin incidentes resueltos con los filtros de la página"
-			        , _Espera > _Trabajo
-			            , "La espera (" & _TextoEspera & ") supera al trabajo (" & _TextoTrabajo & "); con la cola, "
-			                & _TextoSinTrabajo & " de las horas pasan sin trabajo"
-			        , "Cola y espera suman " & _TextoSinTrabajo & " de las horas a resolución; el trabajo, " & _TextoTrabajo
+	/// Propósito : titular de Tiempo de espera según los filtros.
+	measure 'HTML Titular Espera' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
 			    )
 			
-			VAR _Pie =
-			    IF(
-			        _HayHoras
-			        , "<div style='position:absolute;left:24px;top:228px;height:32px;line-height:32px;padding:0 16px;border-radius:16px;"
-			            & "font-size:13px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave & "'>"
-			            & "<b style='color:" & _ColorTinta & "'>Cola y espera: " & _TextoSinTrabajo & "</b>"
-			            & " de las horas, sin nadie trabajando el ticket</div>"
-			            & "<div style='position:absolute;right:24px;top:234px;font-size:13px;line-height:20px;white-space:nowrap;"
-			            & "color:" & _ColorTintaSuave & "'>Total " & FORMAT( [MTTR Horas], _FormatoDecimal, _Locale )
-			            & " h por incidente resuelto (MTTR)</div>"
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
 			        , ""
 			    )
 			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:1800px;height:300px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "color:" & _ColorTintaSuave & "'>Anatomía de un ticket: horas promedio por incidente resuelto, por estado (K10, D2)"
-			        & [HTML Insignia H7 Larga] & [HTML Insignia D4 Larga] & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _Pie
-			        & "</div>"
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
 			
-			RETURN _Html
-		isHidden
-		displayFolder: Anatomía Espera
-		lineageTag: ba64483f-578e-42f3-a39d-a6a7b001537a
-
-	/// Propósito : fondo y cabecera de las pesas de trabajo contra espera por prioridad: qué es, qué dice el dato y leyenda.
-	measure 'HTML Panel Pesas Espera' =
-			VAR _Locale =
-			    [PA Locale]
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
 			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
+			VAR _Espera =
+			    COALESCE( [Horas De Espera A Cargo], 0 )
 			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
+			VAR _Usuario =
+			    COALESCE( [Horas De Espera Del Usuario], 0 )
 			
-			VAR _ColorTinta =
-			    [CO Tinta]
-			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
-			
-			VAR _Prioridades =
-			    FILTER(
-			        ADDCOLUMNS(
-			            CALCULATETABLE(
-			                SUMMARIZE( Prioridad, Prioridad[NivelPrioridad], Prioridad[NombrePrioridad] )
-			                , ALLSELECTED( Prioridad )
-			            )
-			            , "@Nombre"
-			                , VAR _Posicion = SEARCH( " - ", Prioridad[NombrePrioridad], 1, 0 )
-			                RETURN IF( _Posicion > 0, MID( Prioridad[NombrePrioridad], _Posicion + 3, 100 ), Prioridad[NombrePrioridad] )
-			            , "@Horas", [Horas A Resolucion]
-			            , "@Espera", [% Tiempo En Espera]
-			            , "@Trabajo", [% Tiempo En Trabajo]
-			        )
-			        , [@Horas] > 0
-			    )
-			
-			VAR _Cantidad =
-			    COUNTROWS( _Prioridades ) + 0
-			
-			VAR _CantidadEsperaMayor =
-			    COUNTROWS( FILTER( _Prioridades, [@Espera] > [@Trabajo] ) ) + 0
-			
-			// La brecha es espera menos trabajo: si en ninguna prioridad la espera es mayor, la de mayor brecha es la más cercana.
 			VAR _Mayor =
 			    TOPN(
 			        1
-			        , ADDCOLUMNS( _Prioridades, "@Brecha", [@Espera] - [@Trabajo] )
-			        , [@Brecha], DESC
-			        , Prioridad[NivelPrioridad], ASC
+			        , ADDCOLUMNS(
+			            SUMMARIZE( GrupoOrigen, GrupoOrigen[NombreGrupo], GrupoOrigen[EsSinDato] )
+			            , "@Horas", [Horas De Espera A Cargo]
+			        )
+			        , [@Horas], DESC, GrupoOrigen[NombreGrupo], ASC
 			    )
 			
-			VAR _NombreMayor =
-			    MAXX( _Mayor, [@Nombre] )
+			VAR _MayorNombre =
+			    MAXX( _Mayor, GrupoOrigen[NombreGrupo] )
 			
-			VAR _Comparacion =
-			    " la espera (" & FORMAT( MAXX( _Mayor, [@Espera] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        & ")" & IF( _CantidadEsperaMayor = 0, " no supera", " supera" )
-			        & " al trabajo (" & FORMAT( MAXX( _Mayor, [@Trabajo] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje & ")"
+			VAR _MayorTexto =
+			    IF( ABS( ROUND( ROUND( MAXX( _Mayor, [@Horas] ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( MAXX( _Mayor, [@Horas] ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( MAXX( _Mayor, [@Horas] ), 6 ), 0 ), "#,0", [PA Locale] ) )
 			
-			VAR _Dice =
+			VAR _EsMayorSinGrupo =
+			    NOT ISEMPTY( FILTER( _Mayor, GrupoOrigen[EsSinDato] ) )
+			
+			VAR _Adjetivo =
+			    IF( NOT ISBLANK( _Prioridad ), " " & LEFT( _Prioridad, LEN( _Prioridad ) - 1 ) & "os" )
+			
+			VAR _ComplementoBreve =
+			    IF( ISBLANK( _Prioridad ), _Complemento, _Adjetivo & _DeGrupo )
+			
+			VAR _Cuanto =
+			    IF( ABS( ROUND( ROUND( _Espera, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _Espera, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _Espera, 6 ), 0 ), "#,0", [PA Locale] ) ) & " horas"
+			
+			VAR _Parte =
+			    IF( COALESCE( _Usuario, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Usuario ), _Espera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Usuario ), _Espera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Usuario ), _Espera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Usuario ), _Espera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" )
+			
+			VAR _Causa =
 			    SWITCH(
 			        TRUE()
-			        , _Cantidad = 0, "Sin incidentes resueltos con los filtros de la página"
-			        , _Cantidad = 1, "En " & _NombreMayor & _Comparacion
-			        , _CantidadEsperaMayor = 0
-			            , "En ninguna de las " & _Cantidad & " prioridades la espera supera al trabajo; la más cercana, " & _NombreMayor
-			        , _CantidadEsperaMayor = 1, "Solo en " & _NombreMayor & _Comparacion
-			        , _CantidadEsperaMayor = _Cantidad
-			            , "En las " & _Cantidad & " prioridades la espera supera al trabajo; la mayor brecha, " & _NombreMayor
-			        , "En " & _CantidadEsperaMayor & " de " & _Cantidad & " prioridades la espera supera al trabajo; la mayor brecha, "
-			            & _NombreMayor
+			        , _Usuario = _Espera, ", todas"
+			        , _Parte = "100 %", ", casi todas"
+			        , ", " & _Parte
 			    )
+			        & " por respuesta del usuario"
 			
-			VAR _EstiloChip =
-			    "display:inline-block;height:28px;line-height:28px;margin-left:8px;padding:0 12px 0 10px;border-radius:14px;"
-			        & "font-size:12px;white-space:nowrap;background:" & [CO Chip] & ";color:" & _ColorTintaSuave
+			VAR _SinGrupoBase =
+			    "Sin grupo a cargo, los incidentes" & _DePrioridad & " esperaron " & _MayorTexto & " horas"
 			
-			VAR _Leyenda =
-			    IF(
-			        _Cantidad = 0
-			        , ""
-			        , "<div style='position:absolute;right:24px;top:16px;white-space:nowrap'>"
-			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
-			            & "<circle cx='6' cy='6' r='5' fill='" & [CO Principal] & "'/></svg>Espera</span>"
-			            & "<span style='" & _EstiloChip & "'><svg width='12' height='12' style='vertical-align:middle;margin-right:8px'>"
-			            & "<circle cx='6' cy='6' r='5' fill='" & [CO Filtro Borde] & "'/></svg>Trabajo</span>"
-			            & "</div>"
-			    )
+			VAR _SinGrupoMayorCompleto =
+			    _SinGrupoBase & ", más que con cualquier grupo"
 			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:1188px;height:564px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "color:" & _ColorTintaSuave & "'>% de las horas a resolución en trabajo y en espera, por prioridad (K10)</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:52px;font-size:19px;line-height:26px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & _Leyenda
-			        & "</div>"
+			VAR _SinGrupoMayor =
+			    IF( LEN( _SinGrupoMayorCompleto ) <= 90, _SinGrupoMayorCompleto, _SinGrupoBase )
 			
-			RETURN _Html
-		isHidden
-		displayFolder: Pesas Espera
-		lineageTag: 498875b3-ce13-4b66-8c8b-992ade6a4cb0
-
-	/// Propósito : fondo y cabecera del % en espera por grupo: qué es, insignia H7 y el grupo que más espera.
-	measure 'HTML Panel Grupos Espera' =
-			VAR _Locale =
-			    [PA Locale]
+			VAR _OtroBase =
+			    IF( ISBLANK( _Prioridad ), "El ", "En prioridad " & _Prioridad & ", el " )
+			        & _MayorNombre & " sumó " & _MayorTexto & " horas de espera"
 			
-			VAR _FormatoDecimal =
-			    [PA Formato Un Decimal]
+			VAR _OtroMayorCompleto =
+			    _OtroBase & ", más que ningún otro grupo"
 			
-			VAR _SufijoPorcentaje =
-			    UNICHAR( 160 ) & "%"
+			VAR _OtroMayor =
+			    IF( LEN( _OtroMayorCompleto ) <= 90, _OtroMayorCompleto, _OtroBase )
 			
-			VAR _ColorTinta =
-			    [CO Tinta]
+			VAR _UnicoCompleto =
+			    "El único incidente" & _Complemento & " esperó " & _Cuanto & _Causa
 			
-			VAR _ColorTintaSuave =
-			    [CO Tinta Suave]
+			VAR _Unico =
+			    IF( LEN( _UnicoCompleto ) <= 90, _UnicoCompleto, "El único incidente" & _Complemento & " esperó " & _Cuanto )
 			
-			VAR _Visibles =
-			    [PA Grupos Visibles Espera]
+			VAR _RestoCompleto =
+			    "Los incidentes" & _Complemento & " esperaron " & _Cuanto & _Causa
 			
-			VAR _Grupos =
-			    FILTER(
-			        ADDCOLUMNS(
-			            VALUES( Grupo[NombreGrupo] )
-			            , "@Horas", [Horas A Resolucion]
-			            , "@Espera", [% Tiempo En Espera]
-			        )
-			        , [@Horas] > 0
-			    )
+			VAR _RestoBreve =
+			    "Los incidentes" & _ComplementoBreve & " esperaron " & _Cuanto & _Causa
 			
-			VAR _CantidadTotal =
-			    COUNTROWS( _Grupos ) + 0
+			VAR _RestoSinCierre =
+			    "Los" & _ComplementoBreve & " esperaron " & _Cuanto & _Causa
 			
-			// El panel muestra los grupos con más horas a resolución; un empate se resuelve por nombre, como en el spec.
-			VAR _Top =
-			    TOPN( _Visibles, _Grupos, [@Horas], DESC, Grupo[NombreGrupo], ASC )
-			
-			VAR _Cantidad =
-			    COUNTROWS( _Top ) + 0
-			
-			VAR _Mayor =
-			    TOPN( 1, _Top, [@Espera], DESC, Grupo[NombreGrupo], ASC )
-			
-			VAR _TextoMayor =
-			    MAXX( _Mayor, Grupo[NombreGrupo] ) & " pasa "
-			        & FORMAT( MAXX( _Mayor, [@Espera] ) * 100, _FormatoDecimal, _Locale ) & _SufijoPorcentaje
-			        & " de sus horas en espera"
-			
-			VAR _Que =
-			    "% del tiempo en espera"
-			        & SWITCH(
-			            TRUE()
-			            , _Cantidad = 0, " por grupo"
-			            , _CantidadTotal = 1, ": el único grupo con horas a resolución"
-			            , _CantidadTotal <= _Visibles, ": los " & _Cantidad & " grupos con horas a resolución"
-			            , ": los " & _Cantidad & " grupos con más horas a resolución"
-			        )
-			
-			VAR _Dice =
+			VAR _Resto =
 			    SWITCH(
 			        TRUE()
-			        , _Cantidad = 0, "Sin incidentes resueltos con los filtros de la página"
-			        , _Cantidad = 1, _TextoMayor
-			        , _TextoMayor & ", el más alto"
+			        , LEN( _RestoCompleto ) <= 90, _RestoCompleto
+			        , LEN( _RestoBreve ) <= 90, _RestoBreve
+			        , _RestoSinCierre
 			    )
-			
-			VAR _Html =
-			    "<div style='position:relative;box-sizing:border-box;width:600px;height:564px;border-radius:12px;"
-			        & "background:" & [CO Panel] & ";border:1px solid " & [CO Borde Panel] & ";font-family:Segoe UI,sans-serif'>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:20px;font-size:13px;font-weight:600;white-space:nowrap;"
-			        & "overflow:hidden;text-overflow:ellipsis;color:" & _ColorTintaSuave & "'>" & _Que & [HTML Insignia H7] & "</div>"
-			        & "<div style='position:absolute;left:24px;right:24px;top:48px;font-size:17px;line-height:24px;font-weight:600;"
-			        & "color:" & _ColorTinta & "'>" & _Dice & "</div>"
-			        & "</div>"
-			
-			RETURN _Html
-		isHidden
-		displayFolder: Grupos Espera
-		lineageTag: c3c02d7b-a434-4d12-90aa-be4588dc58ef
-
-	/// Propósito : titular de Tiempo en espera con las dos cifras resaltadas, y su contexto.
-	measure 'HTML Titular Espera' =
-			VAR _ColorTexto =
-			    [CO Cabecera Texto]
-			
-			VAR _ColorSuave =
-			    [CO Cabecera Suave]
 			
 			VAR _Titular =
-			    [LA Titular Espera]
-			
-			VAR _AperturaResalte =
-			    "<b style='font-weight:700;color:" & _ColorSuave & "'>"
-			
-			VAR _AnclaUno =
-			    " suman "
-			
-			VAR _AnclaFinUno =
-			    " de las horas"
-			
-			VAR _AnclaDos =
-			    "el trabajo, "
-			
-			// Las cifras resaltadas son el % sin trabajo y el % de trabajo, como en el prototipo; sin resueltos no hay anclas.
-			VAR _PosicionUno =
-			    SEARCH( _AnclaUno, _Titular, 1, 0 )
-			
-			VAR _PosicionFinUno =
-			    SEARCH( _AnclaFinUno, _Titular, 1, 0 )
-			
-			VAR _PosicionDos =
-			    SEARCH( _AnclaDos, _Titular, 1, 0 )
-			
-			VAR _InicioUno =
-			    _PosicionUno + LEN( _AnclaUno )
-			
-			VAR _InicioDos =
-			    _PosicionDos + LEN( _AnclaDos )
-			
-			VAR _Lead =
-			    IF(
-			        _PosicionUno > 0 && _PosicionFinUno > _InicioUno && _PosicionDos > _PosicionFinUno
-			        , LEFT( _Titular, _InicioUno - 1 )
-			            & _AperturaResalte & MID( _Titular, _InicioUno, _PosicionFinUno - _InicioUno ) & "</b>"
-			            & MID( _Titular, _PosicionFinUno, _InicioDos - _PosicionFinUno )
-			            & _AperturaResalte & MID( _Titular, _InicioDos, 100 ) & "</b>"
-			        , _Titular
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "Sin incidentes resueltos"
+			            & IF( _Complemento = "", " con este filtro", _Complemento )
+			        , _Espera = 0 && _Resueltos = 1 && NOT ISBLANK( _Grupo )
+			            , "El único incidente" & _Complemento & " no tuvo horas de espera"
+			        , _Espera = 0, "Los incidentes" & _Complemento & " no tuvieron horas de espera"
+			        , ISBLANK( _Grupo ) && _EsMayorSinGrupo, _SinGrupoMayor
+			        , ISBLANK( _Grupo ), _OtroMayor
+			        , _Resueltos = 1, _Unico
+			        , _Resto
 			    )
 			
 			VAR _Html =
-			    "<div style='box-sizing:border-box;width:1109.8px;height:56px;padding-top:5px;font-family:Segoe UI,sans-serif;color:" & _ColorTexto & "'>"
-			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
-			        & _Lead & "</div>"
-			        & "<div style='margin-top:4px;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-			        & "color:" & _ColorSuave & "'>" & [LA Contexto Espera] & "</div></div>"
+			    "<div style='box-sizing:border-box;width:1118.8px;height:40px;font-family:Segoe UI,sans-serif;font-size:22px;font-weight:600;line-height:40px;color:" & [CO Cabecera Texto] & ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ( _Titular ) & "</div>"
 			
 			RETURN _Html
 		isHidden
-		displayFolder: Titular Tiempo en espera
+		displayFolder: Titular Espera
 		lineageTag: 2808b1d1-4edc-40c5-aa4c-91cee4966d4c
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 
 	/// Propósito : panel «¿Cómo leer esta página?» de Tiempo en espera, con sus entradas numeradas y la nota de los filtros.
 	measure 'HTML Ayuda Espera' =
@@ -5449,6 +5064,292 @@ table Medidas
 		isHidden
 		displayFolder: Traspasos entre grupos
 		lineageTag: d98a6c9d-9dad-58c0-8c6d-14d24c7f423f
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : horas de espera por grupo a cargo, con su parte de la espera y de su tiempo.
+	measure 'HTML Panel Espera Por Grupo' =
+			VAR _Grupo =
+			    IF(
+			        ISFILTERED( Grupo[NombreGrupo] ) || ISFILTERED( Grupo[FiltroGrupo] ),
+			        SELECTEDVALUE( Grupo[NombreGrupo] )
+			    )
+			
+			VAR _SinGrupo =
+			    NOT ISBLANK( _Grupo ) && SELECTEDVALUE( Grupo[EsSinDato] ) = TRUE()
+			
+			VAR _Prioridad =
+			    IF( ISFILTERED( Prioridad[NombrePrioridad] ), LOWER( SELECTEDVALUE( Prioridad[NombrePrioridad] ) ) )
+			
+			VAR _DePrioridad =
+			    IF( NOT ISBLANK( _Prioridad ), " de prioridad " & _Prioridad )
+			
+			VAR _DeGrupo =
+			    SWITCH(
+			        TRUE()
+			        , _SinGrupo, " sin grupo"
+			        , NOT ISBLANK( _Grupo ), " del " & _Grupo
+			        , ""
+			    )
+			
+			VAR _Complemento =
+			    _DePrioridad & _DeGrupo
+			
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _Espera =
+			    COALESCE( [Horas De Espera A Cargo], 0 )
+			
+			VAR _Grupos =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES( GrupoOrigen[NombreGrupo] )
+			            , "@Horas", [Horas De Espera A Cargo]
+			            , "@ACargo", [Horas A Cargo]
+			        )
+			        , [@Horas] > 0
+			    )
+			
+			VAR _Filas =
+			    TOPN( 10, _Grupos, [@Horas], DESC, GrupoOrigen[NombreGrupo], ASC )
+			
+			VAR _Primeros =
+			    TOPN( 3, _Grupos, [@Horas], DESC, GrupoOrigen[NombreGrupo], ASC )
+			
+			VAR _NombresPrimeros =
+			    SELECTCOLUMNS( _Primeros, "@Nombre", GrupoOrigen[NombreGrupo] )
+			
+			VAR _HorasResto =
+			    SUMX( _Grupos, [@Horas] ) - SUMX( _Filas, [@Horas] )
+			
+			VAR _ACargoResto =
+			    SUMX( _Grupos, [@ACargo] ) - SUMX( _Filas, [@ACargo] )
+			
+			VAR _Cuantos =
+			    COUNTROWS( _Grupos )
+			
+			VAR _Otros =
+			    _Cuantos - COUNTROWS( _Filas )
+			
+			VAR _NombreResto =
+			    IF( _Otros = 1, "Otro grupo", "Otros " & FORMAT( COALESCE( _Otros, 0 ), "#,0", [PA Locale] ) & " grupos" )
+			
+			VAR _Mayor =
+			    MAX( MAXX( _Filas, [@Horas] ), _HorasResto )
+			
+			VAR _DeQuienes =
+			    IF(
+			        NOT ISBLANK( _Grupo )
+			        , " de los incidentes que quedaron " & IF( _SinGrupo, "sin grupo", "en el " & _Grupo )
+			    )
+			
+			VAR _Lectura =
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "Sin casos"
+			        , ISEMPTY( _Grupos ), "Sin horas de espera"
+			        , _Cuantos <= 3
+			            , "Toda la espera" & _DeQuienes & " ocurrió en "
+			                & IF( _Cuantos = 1, "un grupo", _Cuantos & " grupos" )
+			        , "Los 3 primeros suman " & IF( COALESCE( SUMX( _Primeros, [@Horas] ), 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Horas] ) ), _Espera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Horas] ) ), _Espera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Horas] ) ), _Espera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( SUMX( _Primeros, [@Horas] ) ), _Espera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) & " de la espera" & _DeQuienes
+			    )
+			
+			VAR _Titulo =
+			    "Horas de espera por grupo a cargo"
+			        & IF( NOT ISBLANK( _Grupo ), ": " & _Grupo )
+			        & IF( NOT ISBLANK( _Prioridad ), IF( ISBLANK( _Grupo ), ": ", ", " ) & "prioridad " & _Prioridad )
+			
+			VAR _Tabla =
+			    IF(
+			        NOT ISEMPTY( _Filas )
+			        , "<div style='display:grid;grid-template-columns:132px 1fr 104px 112px 112px;column-gap:16px;align-items:center;height:32px;margin-top:6px;font-size:12.5px;color:" & [CO Tinta Suave] & ";text-align:right;white-space:nowrap'><i></i><i></i><span>Horas</span><span>% de la espera</span><span>% de su tiempo</span></div>"
+			            & CONCATENATEX(
+			            _Filas
+			            , "<div style='display:grid;grid-template-columns:132px 1fr 104px 112px 112px;column-gap:16px;align-items:center;box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";font-size:14px;height:44px'><span>" & ( GrupoOrigen[NombreGrupo] ) & "</span><span style='display:block;height:16px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Horas] ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( GrupoOrigen[NombreGrupo] IN _NombresPrimeros, [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( [@Horas], 0 ) = 0, "0 h", IF( ROUND( ROUND( [@Horas], 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( [@Horas], 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( [@Horas], 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( [@Horas], 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( [@Horas], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span><span style='text-align:right'>" & ( IF( COALESCE( [@Horas], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), [@ACargo] ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), [@ACargo] ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), [@ACargo] ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), [@ACargo] ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			            , ""
+			            , [@Horas], DESC, GrupoOrigen[NombreGrupo], ASC
+			        )
+			            & IF( _Otros > 0, "<div style='display:grid;grid-template-columns:132px 1fr 104px 112px 112px;column-gap:16px;align-items:center;box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";font-size:14px;height:44px'><span>" & ( _NombreResto ) & "</span><span style='display:block;height:16px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _HorasResto ), _Mayor ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & ";opacity:0.45'></i></span><b style='text-align:right'>" & ( IF( COALESCE( _HorasResto, 0 ) = 0, "0 h", IF( ROUND( ROUND( _HorasResto, 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( _HorasResto, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _HorasResto, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _HorasResto, 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( _HorasResto, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _Espera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _Espera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _Espera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _Espera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span><span style='text-align:right'>" & ( IF( COALESCE( _HorasResto, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _ACargoResto ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _ACargoResto ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _ACargoResto ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _HorasResto ), _ACargoResto ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>" )
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:620px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>" & ( _Titulo ) & "</div>"
+			        & "<div style='font-size:14px;line-height:20px'>" & ( _Lectura ) & "</div>"
+			        & ( _Tabla ) & "</div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Tiempo de espera
+		lineageTag: 6a866278-1e56-5f74-ba45-9d69f77cb08e
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : esperas por respuesta del usuario por duración, con la lectura y la acción.
+	measure 'HTML Panel Esperas Por Duracion' =
+			VAR _Tramos =
+			    SELECTCOLUMNS(
+			        TramoEspera
+			        , "@Nombre", TramoEspera[Tramo]
+			        , "@Orden", TramoEspera[Orden]
+			        , "@Hasta", TramoEspera[HorasHasta]
+			        , "@Esperas", [Esperas Del Usuario]
+			        , "@Suma", [Horas De Espera Del Usuario]
+			    )
+			
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _Usuario =
+			    COALESCE( SUMX( _Tramos, [@Suma] ), 0 )
+			
+			VAR _Esperas =
+			    COALESCE( SUMX( _Tramos, [@Esperas] ), 0 )
+			
+			// El tramo sin tope es el de las esperas largas.
+			VAR _Largas =
+			    COALESCE( SUMX( FILTER( _Tramos, ISBLANK( [@Hasta] ) ), [@Esperas] ), 0 )
+			
+			VAR _HorasLargas =
+			    COALESCE( SUMX( FILTER( _Tramos, ISBLANK( [@Hasta] ) ), [@Suma] ), 0 )
+			
+			VAR _SobreTope =
+			    _HorasLargas - [PA Tope Espera Horas] * _Largas
+			
+			VAR _Dias =
+			    FORMAT( DIVIDE( [PA Tope Espera Horas], 24 ), "0" )
+			
+			VAR _Lectura =
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "Sin casos"
+			        , _Usuario = 0, "Sin esperas por respuesta del usuario"
+			        , _Largas = 0, "Ninguna espera pasó de " & _Dias & " días"
+			        , "Con un tope de " & _Dias & " días se evitarían hasta "
+			            & IF( ABS( ROUND( ROUND( _SobreTope, 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( _SobreTope, 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( _SobreTope, 6 ), 0 ), "#,0", [PA Locale] ) ) & " horas"
+			    )
+			
+			VAR _Accion =
+			    IF( _Largas > 0, "Recordar al usuario y cerrar a los " & _Dias & " días sin respuesta" )
+			
+			VAR _Cuerpo =
+			    IF(
+			        _Usuario = 0
+			        , "<div style='margin-top:20px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>"
+			        , "<div style='display:grid;grid-template-columns:112px 56px 1fr 1fr;column-gap:20px;align-items:center;height:32px;margin-top:6px;font-size:12.5px;color:" & [CO Tinta Suave] & ";text-align:right;white-space:nowrap'><i></i><span>Esperas</span><span>% de las esperas</span><span>% de las horas</span></div>"
+			            & CONCATENATEX(
+			            _Tramos
+			            , "<div style='display:grid;grid-template-columns:112px 56px 1fr 1fr;column-gap:20px;align-items:center;box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";font-size:14px;height:80px'><span>" & ( [@Nombre] ) & "</span><span style='text-align:right'>" & ( FORMAT( COALESCE( [@Esperas], 0 ), "#,0", [PA Locale] ) ) & "</span><span style='display:grid;grid-template-columns:1fr 58px;column-gap:10px;align-items:center'><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Esperas] ), _Esperas ), 0 ), "0.00", "en-US" ) ) & "%;background:" & [CO Filtro Borde] & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( [@Esperas], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@Esperas] ), _Esperas ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@Esperas] ), _Esperas ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Esperas] ), _Esperas ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Esperas] ), _Esperas ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</b></span><span style='display:grid;grid-template-columns:1fr 58px;column-gap:10px;align-items:center'><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Suma] ), _Usuario ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( ISBLANK( [@Hasta] ), [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( [@Suma], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@Suma] ), _Usuario ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@Suma] ), _Usuario ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Suma] ), _Usuario ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Suma] ), _Usuario ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</b></span></div>"
+			            , ""
+			            , [@Orden], ASC
+			        )
+			            & "<div style='border-top:1px solid " & [CO Borde] & ";padding-top:24px'><div style='margin-top:0px;font-size:15px;line-height:22px'>" & ( _Lectura ) & "</div>" & ( IF( NOT ISBLANK( _Accion ), "<div style='margin-top:8px;padding-left:12px;border-left:3px solid " & [CO Principal] & ";font-size:15px;font-weight:600;line-height:22px;color:" & [CO Principal] & "'>" & ( _Accion ) & "</div>" ) ) & "</div>"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:676px;height:620px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Esperas de usuarios por duración</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>Desde que se le pide información hasta que el caso continúa</div>"
+			        & ( _Cuerpo ) & "</div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Tiempo de espera
+		lineageTag: 04525817-a32f-5ac6-89cb-1b5fdef93e97
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : tiempo medio por incidente en cada fase y su parte del total.
+	measure 'HTML Panel Tiempo Por Fase' =
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _Cola =
+			    COALESCE( [Horas En Cola], 0 )
+			
+			VAR _Trabajo =
+			    COALESCE( [Horas En Trabajo], 0 )
+			
+			VAR _Espera =
+			    COALESCE( [Horas En Espera], 0 )
+			
+			VAR _Previo =
+			    COALESCE( [Horas En Resuelto Previo], 0 )
+			
+			VAR _Total =
+			    _Cola + _Trabajo + _Espera + _Previo
+			
+			VAR _Detalle =
+			    IF( _Resueltos = 0, "Sin casos", "Promedio por incidente: " & IF( COALESCE( [MTTR Horas], 0 ) = 0, "0 h", IF( ROUND( ROUND( [MTTR Horas], 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( [MTTR Horas], 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( [MTTR Horas], 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( [MTTR Horas], 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) )
+			
+			VAR _Cuerpo =
+			    IF(
+			        _Resueltos > 0
+			        , "<div style='display:flex;gap:2px;height:56px;margin:20px 0 16px;border-radius:4px;overflow:hidden'>" & ( IF( _Cola > 0, "<i style='display:block;min-width:3px;background:" & [CO Filtro Borde] & ";opacity:0.45;flex-grow:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _Cola ), _Total ), 0 ), "0.00", "en-US" ) ) & "'></i>" ) ) & ( IF( _Trabajo > 0, "<i style='display:block;min-width:3px;background:" & [CO Filtro Borde] & ";flex-grow:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _Trabajo ), _Total ), 0 ), "0.00", "en-US" ) ) & "'></i>" ) ) & ( IF( _Espera > 0, "<i style='display:block;min-width:3px;background:" & [CO Principal] & ";flex-grow:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _Espera ), _Total ), 0 ), "0.00", "en-US" ) ) & "'></i>" ) ) & ( IF( _Previo > 0, "<i style='display:block;min-width:3px;background:" & [CO Borde] & ";flex-grow:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( _Previo ), _Total ), 0 ), "0.00", "en-US" ) ) & "'></i>" ) ) & "</div>"
+			            & "<div style='display:grid;grid-template-columns:repeat(4,1fr)'><div><div style='font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Filtro Borde] & ";opacity:0.45'></i>En cola</div><b style='display:block;font-size:24px;line-height:32px'>" & ( IF( COALESCE( DIVIDE( _Cola, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _Cola, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _Cola, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _Cola, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _Cola, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='display:block;font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _Cola, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Cola ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Cola ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cola ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Cola ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div><div style='font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Filtro Borde] & "'></i>En trabajo</div><b style='display:block;font-size:24px;line-height:32px'>" & ( IF( COALESCE( DIVIDE( _Trabajo, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _Trabajo, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _Trabajo, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _Trabajo, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _Trabajo, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='display:block;font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _Trabajo, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Trabajo ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Trabajo ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Trabajo ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Trabajo ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div><div style='font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Principal] & "'></i>En espera</div><b style='display:block;font-size:24px;line-height:32px'>" & ( IF( COALESCE( DIVIDE( _Espera, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _Espera, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _Espera, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _Espera, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _Espera, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='display:block;font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _Espera, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Espera ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Espera ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Espera ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Espera ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div><div><div style='font-size:13px;line-height:20px;white-space:nowrap'><i style='display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:" & [CO Borde] & "'></i>Resuelto y reabierto</div><b style='display:block;font-size:24px;line-height:32px'>" & ( IF( COALESCE( DIVIDE( _Previo, _Resueltos ), 0 ) = 0, "0 h", IF( ROUND( ROUND( DIVIDE( _Previo, _Resueltos ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( _Previo, _Resueltos ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( _Previo, _Resueltos ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( _Previo, _Resueltos ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='display:block;font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & "'>" & ( IF( COALESCE( _Previo, 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( _Previo ), _Total ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( _Previo ), _Total ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Previo ), _Total ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( _Previo ), _Total ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div></div>"
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:1096px;height:284px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Tiempo medio por fase</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( _Detalle ) & "</div>"
+			        & ( _Cuerpo ) & "</div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Tiempo de espera
+		lineageTag: 06cf03d0-2dc0-5056-96f7-48ac2f017eea
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
+
+	/// Propósito : horas de espera por motivo y su parte del total.
+	measure 'HTML Panel Motivo De Espera' =
+			VAR _Resueltos =
+			    COALESCE( [Incidentes Resueltos], 0 )
+			
+			VAR _Espera =
+			    COALESCE( [Horas De Espera A Cargo], 0 )
+			
+			// ALL y no VALUES: el estado se filtraría por la fecha de apertura, y el período va por la de resolución.
+			VAR _Motivos =
+			    FILTER(
+			        ADDCOLUMNS(
+			            ALL( Tramo[NombreEstado] )
+			            , "@Horas", [Horas De Espera A Cargo]
+			        )
+			        , [@Horas] > 0
+			    )
+			
+			VAR _Primero =
+			    MAXX( TOPN( 1, _Motivos, [@Horas], DESC, Tramo[NombreEstado], ASC ), Tramo[NombreEstado] )
+			
+			VAR _Detalle =
+			    SWITCH(
+			        TRUE()
+			        , _Resueltos = 0, "Sin casos"
+			        , ISEMPTY( _Motivos ), "Sin horas de espera"
+			        , "Horas y parte del total"
+			    )
+			
+			VAR _Tabla =
+			    CONCATENATEX(
+			        _Motivos
+			        , "<div style='display:grid;grid-template-columns:172px 1fr 96px 64px;column-gap:14px;align-items:center;box-sizing:border-box;border-top:1px solid " & [CO Borde] & ";font-size:14px;height:52px'><span>" & ( SWITCH( Tramo[NombreEstado], "Awaiting User Info", "Respuesta del usuario", "Awaiting Problem", "Solución de un problema", "Awaiting Vendor", "Respuesta del proveedor", "Awaiting Evidence", "Entrega de evidencia", Tramo[NombreEstado] ) ) & "</span><span style='display:block;height:12px;background:" & [CO Lienzo] & ";border-radius:3px;overflow:hidden'><i style='display:block;height:100%;border-radius:0 3px 3px 0;width:" & ( FORMAT( COALESCE( DIVIDE( 100 * ( [@Horas] ), _Espera ), 0 ), "0.00", "en-US" ) ) & "%;background:" & ( IF( Tramo[NombreEstado] = _Primero, [CO Principal], [CO Filtro Borde] ) ) & "'></i></span><b style='text-align:right'>" & ( IF( COALESCE( [@Horas], 0 ) = 0, "0 h", IF( ROUND( ROUND( [@Horas], 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( [@Horas], 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( [@Horas], 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( [@Horas], 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " h" ) ) & "</b><span style='text-align:right'>" & ( IF( COALESCE( [@Horas], 0 ) = 0, "0 %", IF( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ) = 0, "< 0.1", IF( ABS( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ) ) < 100, FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 1 ), "#,0.0", [PA Locale] ), FORMAT( ROUND( ROUND( DIVIDE( 100 * ( [@Horas] ), _Espera ), 6 ), 0 ), "#,0", [PA Locale] ) ) ) & " %" ) ) & "</span></div>"
+			        , ""
+			        , [@Horas], DESC, Tramo[NombreEstado], ASC
+			    )
+			
+			VAR _Html =
+			    "<div style='position:relative;box-sizing:border-box;width:676px;height:284px;overflow:hidden;padding:20px 24px;font-family:Segoe UI,sans-serif;color:" & [CO Tinta] & "'>"
+			        & "<div style='font-size:18px;font-weight:600;line-height:24px;white-space:nowrap'>Motivo de la espera</div>"
+			        & "<div style='font-size:13px;line-height:20px;color:" & [CO Tinta Suave] & ";white-space:nowrap'>" & ( _Detalle ) & "</div>"
+			        & "<div style='margin-top:18px'>" & ( _Tabla ) & "</div></div>"
+			
+			RETURN _Html
+		isHidden
+		displayFolder: Tiempo de espera
+		lineageTag: 386638de-1f2b-5138-bea2-b6023d8e0e4d
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["INTEGER_FORMATTING","PROVIDE_FORMAT_STRING_FOR_MEASURES"]}
 

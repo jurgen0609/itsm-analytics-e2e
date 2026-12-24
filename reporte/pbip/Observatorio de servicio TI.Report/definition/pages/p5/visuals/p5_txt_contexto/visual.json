@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "p5_pnl_anatomia",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "p5_txt_contexto",
   "position": {
-    "x": 96,
-    "y": 168,
-    "z": 1010,
-    "height": 300,
-    "width": 1800,
-    "tabOrder": 1010
+    "x": 1249.1,
+    "y": 80.0,
+    "z": 1001,
+    "height": 32.0,
+    "width": 646.9,
+    "tabOrder": 1001
   },
   "visual": {
     "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
@@ -23,30 +23,15 @@
                       "Entity": "Medidas"
                     }
                   },
-                  "Property": "HTML Panel Anatomia Espera"
+                  "Property": "HTML Contexto Resumen"
                 }
               },
-              "queryRef": "Medidas.HTML Panel Anatomia Espera",
-              "nativeQueryRef": "HTML Panel Anatomia Espera"
+              "queryRef": "Medidas.HTML Contexto Resumen",
+              "nativeQueryRef": "HTML Contexto Resumen"
             }
           ]
         }
       }
-    },
-    "objects": {
-      "compatibility": [
-        {
-          "properties": {
-            "legacyRendering": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ]
     },
     "visualContainerObjects": {
       "background": [
@@ -148,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'PNL Anatomia'"
+                  "Value": "'Contexto Resumen'"
                 }
               }
             }
