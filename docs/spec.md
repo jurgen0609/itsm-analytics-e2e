@@ -59,12 +59,12 @@ Hallazgos que condicionan el diseño:
 
 | # | Pregunta | KPIs (sección 6) | Página |
 |---|---|---|---|
-| P1 | ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1, K2 | Resumen; SLA y resolución |
-| P2 | ¿Cuánto tardamos en resolver y cómo evoluciona mes a mes? | K3, K4 | SLA y resolución |
+| P1 | ¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos? | K1, K2 | Resumen; Cumplimiento de SLA |
+| P2 | ¿Cuánto tardamos en resolver y cómo evoluciona mes a mes? | K3, K4 | Resumen; Cumplimiento de SLA |
 | P3 | ¿Dónde se acumula el backlog y desde hace cuánto? | K5, K6 | Backlog |
-| P4 | ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7, K8, K9 | Flujo |
-| P5 | ¿Qué parte del tiempo de un ticket es espera y no trabajo? | K10 | Tiempo en espera |
-| P6 | ¿Puedo confiar en el dato de hoy? | reglas de la sección 7 | Calidad de datos |
+| P4 | ¿Qué tickets rebotan entre grupos y cuáles se reabren? | K7, K8, K9 | Traspasos entre grupos |
+| P5 | ¿Qué parte del tiempo de un ticket es espera y no trabajo? | K10 | Tiempo de espera |
+| P6 | ¿Puedo confiar en el dato de hoy? | reglas de la sección 7 | Confianza de la información |
 
 ## 4. Hechos y grano
 
@@ -111,18 +111,18 @@ calendario laboral). Fecha de resolución: la derivada de H4.
 | K2 | Incidentes fuera de SLA | conteo de `CumpleSla = 0`, por prioridad y grupo final | igual que K1 |
 | K3 | Tiempo de resolución | horas de `opened_at` a la fecha de resolución derivada; se informa mediana y p90 por mes de resolución | excluye los 13 sin resolución. Decisión D5 sobre promedio o mediana |
 | K4 | MTTR | promedio de K3 | igual que K3 |
-| K5 | Backlog a una fecha D | incidentes con `opened_at <= D` y (fecha de resolución > D o sin resolución y `closed_at` > D) | as-of sobre `dim_fecha` (H3) |
+| K5 | Backlog a una fecha D | incidentes con `opened_at <= D` y (fecha de resolución > D o sin resolución y `closed_at` > D); por grupo, cada uno cuenta en el que lo tenía en D (E9) | as-of sobre `dim_fecha` (H3) |
 | K6 | Antigüedad del backlog | días de `opened_at` a D de cada incidente de K5, en tramos 0 a 1, 2 a 7, 8 a 30, más de 30 | igual que K5 |
 | K7 | Reasignaciones promedio | suma de `reassignment_count` del último evento / incidentes | sin nulos (§2) |
-| K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1`: grupo anterior y grupo actual distintos y ambos conocidos; se muestra como matriz origen y destino | pares con "Sin grupo" se cuentan aparte |
+| K8 | Traspasos entre grupos | eventos con `EsTraspasoGrupo = 1` (grupo anterior y grupo actual distintos y ambos conocidos) de los incidentes resueltos en el período (E9); se muestra por par de grupos, con los dos sentidos | pares con "Sin grupo" se cuentan aparte |
 | K9 | Tasa de reapertura | incidentes con `reopen_count > 0` / incidentes con fecha de resolución | Decisión D3; la vuelta desde `Resolved` en el log se usa como control (regla RA01) |
-| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente y se atribuye al estado del evento que lo abre; el primero va desde `opened_at` y toma el estado del primer evento. Todos se recortan a la ventana de `opened_at` a la fecha de resolución, así que el primero queda en 0 si `opened_at` es posterior al primer evento (H12, E1 y E7) | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
+| K10 | % del tiempo en espera | horas en estados de espera / horas de apertura a resolución. Cada intervalo va de un evento al siguiente y se atribuye al estado del evento que lo abre; el primero va desde `opened_at` y toma el estado del primer evento. Todos se recortan a la ventana de `opened_at` a la fecha de resolución, así que el primero queda en 0 si `opened_at` es posterior al primer evento (H12, E1 y E7). Por grupo, las horas van al que tenía el incidente en ese momento, y las actualizaciones seguidas de un mismo estado son una sola espera (E9) | solo incidentes con resolución. Aproximación por H7. Decisión D2 |
 | K11 | Volumen | incidentes por mes de apertura, canal y categoría | ninguno |
 
 ## 7. Reglas de calidad
 
 Severidad: **FRENA** (el lote no publica en gold y el reporte muestra el último lote bueno) o
-**AVISA** (el lote publica y la regla se ve en la página de Calidad). Las filas en cuarentena se
+**AVISA** (el lote publica y el resultado queda en `ctrl.resultado_regla`). Las filas en cuarentena se
 guardan con su motivo y se cuentan.
 
 | Id | Regla | Capa | Severidad | Umbral | Origen del umbral |
@@ -172,9 +172,9 @@ sin cumplir su fila.
 | Tramo | Hecho cuando, en P1 |
 |---|---|
 | Ingesta | Idempotente: el reproceso de una ventana no duplica. Marca de agua por `sys_updated_at`, RAW versionada por hash de negocio (sin campos de reloj). Pruebas de API caída y de reproceso en verde. Cada corrida auditada en `ctrl` (lote y paso). |
-| Calidad | Las reglas de la sección 7 declaradas en `cfg` con su severidad; contrato de esquema, frescura y volumen activos. El resultado se ve en la página de Calidad. |
+| Calidad | Las reglas de la sección 7 declaradas en `cfg` con su severidad; contrato de esquema, frescura y volumen activos. El resultado de cada regla queda en `ctrl.resultado_regla`; el reporte lo resume en «Confianza de la información» (E9). |
 | Modelado | Grano escrito por hecho (sección 4), estrella limpia, medidas base reutilizadas. Cifra de control de la sección 8 cuadrada al final. |
-| Dashboard UI/UX | Preguntas de la sección 3, wireframe y prototipo HTML antes del PBIP. Design system propio desde `tema.json` (tokens, chrome SVG, grilla de 12 px en 1920x1080). HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", títulos dinámicos, página de Calidad. Contraste AA y `pbir-lint` limpio. |
+| Dashboard UI/UX | Preguntas de la sección 3, wireframe y prototipo HTML antes del PBIP. Design system propio desde `tema.json` (tokens, chrome SVG, grilla de 12 px en 1920x1080). HTML Content y Deneb alimentados por medidas, overlays "¿Cómo leer?", títulos dinámicos, página «Confianza de la información». Contraste AA y `pbir-lint` limpio. |
 | Ingeniería | `verificar.py`, `sqlfluff` y `pbir-lint` en verde, CI en GitHub Actions, gate QA con veredicto GO o NO-GO. |
 | Documentación | README como caso de negocio con la atribución CC BY 4.0, diagrama de arquitectura, ADR por decisión, diccionario de datos (fuente y gold). |
 
@@ -192,8 +192,9 @@ sin cumplir su fila.
 
 E1 a E4 se aprobaron con el [plan](plan.md) el 2026-11-30; E5, con el plan de T1 el mismo día; E6,
 con el plan de T4 el 2026-12-01; E7, con el plan de T5 el mismo día; E8, con el ajuste de gold para
-el refresco incremental, también el 2026-12-01. Salen de mediciones sobre el
-CSV y sobre la simulación diaria; ninguna cambia las cifras de la sección 8.
+el refresco incremental, también el 2026-12-01; E9, con el rediseño del reporte, el 2026-12-23,
+y rige en el reporte reconstruido. Salen de mediciones sobre el CSV, sobre la simulación diaria y sobre gold; ninguna cambia las
+cifras de la sección 8.
 
 | Id | Enmienda | Evidencia | Dónde aplica |
 |---|---|---|---|
@@ -205,3 +206,4 @@ CSV y sobre la simulación diaria; ninguna cambia las cifras de la sección 8.
 | E6 | Calibración con la operación diaria: GR01 y ES01 frenan sobre 10 eventos en un lote, no sobre 0,1 %; VO01 avisa con caída mayor que 80 % y solo si la mediana de referencia llega a 100 eventos; RE01 cuenta solo incidentes cerrados; FE02 se mide en silver, después de la cuarentena. ADR 0010 | Simulación diaria de 357 lotes: con 0,1 %, un solo evento sobrante frenaba 6 lotes de 65 a 767 eventos; VO01 al 50 % avisaba en 97 lotes; un incidente abierto no tiene resolución y no es un error; las filas que retira GR01 causaban 8 de los 10 casos de FE02 | GR01, ES01, VO01, RE01, FE02 |
 | E7 | Modelado de gold: los intervalos de K10 se recortan todos a la ventana de apertura a resolución y el primero toma el estado del primer evento; `hecho_incidente` suma `HorasEnResueltoPrevio`, para que las cuatro clases sumen las horas a resolución; impacto y urgencia pasan al hecho y `dim_prioridad` queda en 4 miembros; miembros "Sin categoría" y "Sin subcategoría"; el estado y el grupo anteriores del primer evento son NULL; el período de D4 va como dato en `cfg.periodo` | El primer intervalo suma 2.161 h en todo el log; con la carga completa, cola 26,1 %, trabajo 34,0 %, espera 38,6 % y resuelto previo 1,4 % de 4.166.110 h; `2 - High` sale de 2 combinaciones de la matriz y `4 - Low` de 3; 8 incidentes y 111 eventos sin categoría o subcategoría | H12, secciones 4 y 5, K10 |
 | E8 | Gold listo para el refresco incremental: `hecho_transicion` cambia las horas hasta el evento siguiente por `HorasDesdeAnterior`, el intervalo que se cierra en el evento (el primero, desde la apertura y recortado a 0, como K10), así una fila no cambia al llegar eventos posteriores; los dos hechos suman `FechaPublicacion`, el `RelojApi` del lote que publicó el evento o el último evento del incidente; índice sobre `FechaEvento`. ADR 0012 | Simulación diaria de 358 lotes: un evento llega con 1 día de atraso como máximo y un incidente cambia hasta 341 días después de abierto (p99 de 122 días); las 141.702 transiciones dan `HorasDesdeAnterior` igual a las horas hasta el siguiente del evento anterior, y CC01 queda en 0 | sección 4, K10 |
+| E9 | Rediseño del reporte. La espera (K10) y el backlog (K5 y K6) por grupo se cuentan al grupo que tenía el incidente en ese momento, no al último. Las actualizaciones seguidas de un mismo estado son una sola espera. Los traspasos (K8) se cuentan sobre los incidentes resueltos en el período, como el SLA, y no por la fecha del traspaso. El reporte muestra solo marzo a mayo (D4), sin «Todo el registro», y retira los avisos D1, D4 y H7: su sentido se dice en lenguaje llano en «Confianza de la información» y en «¿Cómo leer?». Los lotes, las reglas y las cifras de control salen de la vista del reporte. El tope de 5 días de espera al usuario es un supuesto del reporte, no un dato de la fuente. Las cifras de la sección 8 no cambian | El 16 % de las horas de espera ocurrió con otro grupo o sin grupo. Al 31/5/2016, 445 de los 1.246 abiertos los tenía un grupo distinto del último: Group 9 tenía 179 con más de 30 días, y como último grupo suma 60. Contadas por actualización salen 12.672 esperas de usuario; unidas son 5.185, y las 1.979 de más de 5 días suman el 83,3 % de sus horas. Entre Group 20 y Group 70 hay 1.539 traspasos por incidente resuelto y 1.732 por fecha del traspaso | K5, K6, K8, K10, D1, D4, H7 |

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p1_btn_nav_p3",
   "position": {
-    "x": 0,
-    "y": 56,
-    "z": 2102,
-    "height": 48,
-    "width": 48,
-    "tabOrder": 2102
+    "x": 8,
+    "y": 284,
+    "z": 5002,
+    "height": 62,
+    "width": 72,
+    "tabOrder": 5002
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Nav Backlog'"
+                  "Value": "'BTN Ir a Backlog'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -189,24 +202,24 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Backlog'"
-                }
-              }
-            },
             "navigationSection": {
               "expr": {
                 "Literal": {
                   "Value": "'p3'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ir a Backlog'"
+                }
+              }
             }
           }
         }
       ]
-    }
-  },
-  "parentGroupName": "p1_grp_riel"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

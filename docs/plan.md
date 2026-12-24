@@ -1,5 +1,12 @@
 # Plan P1: Observatorio de servicio TI
 
+> **Nota (2026-12-24).** Este plan es el registro de la construcción y conserva su texto. El
+> [rediseño del 2026-12-23](../reporte/diseno/wireframe.md) cambió las páginas y
+> retiró del modelo las medidas sin uso, las tablas de segmentadores y tramos que dejaron de usarse, las
+> de lotes y reglas, y el interruptor de modo. La relación inactiva de la fecha de cierre ya no existe:
+> la única inactiva es la de resolución. Lo vigente está en el wireframe, en el
+> [diccionario de datos](diccionario-datos.md) y en los `.tmdl` del modelo.
+
 Estado: **aprobado** (2026-11-30). Construye lo que define [spec.md](spec.md) por tramos; cada
 tramo cierra con su fila de la sección 9 de la spec y no se avanza sin cumplirla. Todo el código
 se escribe desde cero para este repo.

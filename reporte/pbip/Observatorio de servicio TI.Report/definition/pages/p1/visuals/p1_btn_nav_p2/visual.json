@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p1_btn_nav_p2",
   "position": {
-    "x": 0,
-    "y": 0,
-    "z": 2101,
-    "height": 48,
-    "width": 48,
-    "tabOrder": 2101
+    "x": 8,
+    "y": 206,
+    "z": 5001,
+    "height": 62,
+    "width": 72,
+    "tabOrder": 5001
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Nav SLA'"
+                  "Value": "'BTN Ir a SLA'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -189,24 +202,24 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a SLA y resolución'"
-                }
-              }
-            },
             "navigationSection": {
               "expr": {
                 "Literal": {
                   "Value": "'p2'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ir a Cumplimiento de SLA'"
+                }
+              }
             }
           }
         }
       ]
-    }
-  },
-  "parentGroupName": "p1_grp_riel"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }

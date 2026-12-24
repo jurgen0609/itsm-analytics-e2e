@@ -1,0 +1,16 @@
+# Configuración de gitleaks: las reglas por defecto y sus excepciones declaradas.
+
+[extend]
+useDefault = true
+
+# Falso positivo: origen-tokens.json guarda huellas SHA-256 de los archivos de origen de los
+# tokens de diseño, no claves. La excepción va por ruta y valor, no por commit, porque el
+# squash cambia el SHA del commit.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Huellas SHA-256 en origen-tokens.json"
+condition = "AND"
+paths = ['''^reporte/diseno/(propuesta/)?origen-tokens[.]json$''']
+regexes = ['''^[0-9a-f]{64}$''']

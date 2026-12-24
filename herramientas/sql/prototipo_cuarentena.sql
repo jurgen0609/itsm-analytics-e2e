@@ -2,7 +2,7 @@
 -- Entradas  : gold.vw_calidad_cuarentena.
 -- Salidas   : una fila por regla con eventos en cuarentena, con la cantidad de eventos y de
 --             incidentes afectados.
--- Ejecución : la corre herramientas/extraer_prototipo.py; solo lectura.
+-- Ejecución : la corre herramientas/extraer_estados.py; solo lectura.
 
 SELECT
     vcc.IdRegla

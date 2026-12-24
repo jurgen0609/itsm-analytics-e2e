@@ -213,10 +213,28 @@ actualizaciones (H7).
 | `IdLotePublicacion` | int | Lote que publicó el evento. |
 | `FechaPublicacion` | datetime2(0) | Reloj de la API en ese lote. |
 
+### gold.vw_tramo_incidente
+
+Grano: un tramo continuo de un incidente en un mismo estado con un mismo grupo, hasta su resolución
+([ADR 0020](adr/0020-espera-en-una-vista-de-gold.md)). El primer intervalo va de la apertura al primer
+evento, con su estado y su grupo (enmienda E7). Los incidentes sin fecha de resolución no entran.
+Origen: `hecho_transicion`, `hecho_incidente` y `dim_estado`. No forma parte del producto gold.
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `NumeroIncidente` | nvarchar(100) | Incidente del tramo. |
+| `NumeroTramo` | int | Posición del tramo dentro del incidente, desde 1. |
+| `IdGrupoACargo` | int | Grupo que tenía el incidente durante el tramo (`dim_grupo`). |
+| `NombreEstado` | nvarchar(100) | Estado durante el tramo. |
+| `ClaseEstado` | varchar(10) | `cola`, `trabajo`, `espera`, `resuelto` o `cerrado`. |
+| `Horas` | decimal(12,4) | Duración del tramo, recortada a la ventana de apertura a resolución. |
+| `HorasDelEstado` | decimal(12,4) | Horas del estado continuo al que pertenece el tramo, aunque cambie el grupo. |
+| `EsInicioDeEstado` | bit | 1 en el primer tramo de cada estado continuo: la fila con la que ese estado se cuenta. |
+
 ### gold.vw_calidad_lote
 
-Grano: un lote de ingesta. Alimenta la página Calidad de datos. Origen: `ctrl.lote`, `ctrl.paso` y
-`ctrl.resultado_regla`.
+Grano: un lote de ingesta. El modelo semántico no la lee: queda en gold para consulta. Origen:
+`ctrl.lote`, `ctrl.paso` y `ctrl.resultado_regla`.
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -236,7 +254,8 @@ Grano: un lote de ingesta. Alimenta la página Calidad de datos. Origen: `ctrl.l
 
 ### gold.vw_calidad_regla
 
-Grano: un lote y una regla evaluada. Origen: `ctrl.resultado_regla` y `cfg.regla`.
+Grano: un lote y una regla evaluada. El modelo semántico no la lee: queda en gold para consulta.
+Origen: `ctrl.resultado_regla` y `cfg.regla`.
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -256,8 +275,8 @@ Grano: un lote y una regla evaluada. Origen: `ctrl.resultado_regla` y `cfg.regla
 
 ### gold.vw_calidad_cuarentena
 
-Grano: un evento y la regla que lo mandó a cuarentena. Origen: `ctrl.cuarentena`, `cfg.regla` y
-`raw.evento_incidente`.
+Grano: un evento y la regla que lo mandó a cuarentena. Alimenta la página «Confianza de la
+información». Origen: `ctrl.cuarentena`, `cfg.regla` y `raw.evento_incidente`.
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -275,32 +294,39 @@ Grano: un evento y la regla que lo mandó a cuarentena. Origen: `ctrl.cuarentena
 
 ## Configuración que lee el modelo
 
-El modelo semántico lee también dos tablas de `cfg`, que se siembran en el despliegue
+El modelo semántico lee una tabla de `cfg`, que se siembra en el despliegue
 (`dw/090_semilla_cfg.sql`):
 
-- `cfg.regla`: las 16 reglas de calidad de la [spec](spec.md#7-reglas-de-calidad) con su capa,
-  severidad, umbrales y origen del umbral. Tabla `Regla` del modelo.
 - `cfg.cifra_control`: las 9 cifras de la [sección 8](spec.md#8-cifra-de-control) con su valor
   esperado y el reloj desde el que se exigen. Tabla `CifraControl`.
 
-Las tablas `BaldeSla`, `FechaCorte`, `Modo`, `Periodo`, `TramoAntiguedad` y `TramoHoras` del modelo
-son calculadas en DAX: segmentadores, tramos y el interruptor de modo, sin dato de la fuente.
+Las 16 reglas de calidad de `cfg.regla` ([spec](spec.md#7-reglas-de-calidad)) no llegan al modelo como
+tabla: se evalúan en el DW.
+
+La tabla `Tramo` del modelo es `gold.vw_tramo_incidente`. Las tablas `Periodo` y `TramoEspera` son
+calculadas en DAX: el segmentador de periodo y los tramos de duración de una espera, sin dato de la
+fuente. El Power Query de `Prioridad`, `Grupo` y `GrupoOrigen` traduce los nombres al español; gold los
+guarda como vienen de la fuente.
 
 ## Mapa de KPI a medida
 
 Las definiciones exactas, con nulos y exclusiones, están en la [spec](spec.md#6-kpis). Las medidas
-viven en la tabla `Medidas` del modelo.
+viven en la tabla `Medidas` del modelo. Cuando un KPI no tiene medida propia, se nombra la medida base
+y el visual que hace el cálculo.
 
 | KPI | Nombre | Medida DAX | Página |
 |---|---|---|---|
-| K1 | % en SLA | `% En Sla` | Resumen; SLA y resolución |
-| K2 | Incidentes fuera de SLA | `Incidentes Fuera De Sla` | SLA y resolución |
-| K3 | Tiempo de resolución (mediana y p90) | `Mediana Horas A Resolucion`, `P90 Horas A Resolucion` | Resumen; SLA y resolución |
-| K4 | MTTR | `MTTR Horas` | Resumen; SLA y resolución |
-| K5 | Backlog a una fecha | `Backlog` | Backlog |
-| K6 | Antigüedad del backlog | `Backlog Por Antiguedad` | Backlog |
-| K7 | Reasignaciones promedio | `Reasignaciones Promedio` | Flujo |
-| K8 | Traspasos entre grupos | `Traspasos` | Flujo |
-| K9 | Tasa de reapertura | `Tasa Reapertura` | Resumen; Flujo |
-| K10 | % del tiempo en espera | `% Tiempo En Espera` | Tiempo en espera |
-| K11 | Volumen | `Incidentes` | Resumen |
+| K1 | % en SLA | `% En Sla` | Resumen; Cumplimiento de SLA; Traspasos entre grupos |
+| K2 | Incidentes fuera de SLA | `Incidentes Fuera De Sla` | Resumen; Cumplimiento de SLA |
+| K3 | Tiempo de resolución (mediana y p90) | `Mediana Horas A Resolucion`, `P90 Horas A Resolucion` | Resumen; Cumplimiento de SLA; Traspasos entre grupos |
+| K4 | MTTR | `MTTR Horas` | Resumen |
+| K5 | Backlog a una fecha | `Backlog` | Resumen; Backlog |
+| K6 | Antigüedad del backlog | `Backlog`, repartido por antigüedad en `HTML Panel Antiguedad` | Backlog |
+| K7 | Reasignaciones promedio | `Suma Reasignaciones` sobre `Incidentes`; la página muestra `Cambios De Grupo Resueltos` sobre `Incidentes Resueltos` | Traspasos entre grupos |
+| K8 | Traspasos entre grupos | Sin medida propia: `HTML Panel Pares De Grupos` cuenta las filas de `Transicion` con `EsTraspasoGrupo` | Traspasos entre grupos |
+| K9 | Tasa de reapertura | `Incidentes Reabiertos` sobre `Incidentes Resueltos`, en `HTML Panel Indicadores Traspasos` | Traspasos entre grupos |
+| K10 | % del tiempo en espera | `Horas En Espera` sobre las horas de las 4 fases, en `HTML Panel Tiempo Por Fase`; por grupo a cargo, `Horas De Espera A Cargo` | Resumen; Tiempo de espera |
+| K11 | Volumen | `Incidentes` | Resumen; Backlog |
+
+K7 en la página cuenta solo los incidentes resueltos en el periodo. La definición de la spec, sobre
+todos los incidentes, es la que se comprueba en la cifra de control.

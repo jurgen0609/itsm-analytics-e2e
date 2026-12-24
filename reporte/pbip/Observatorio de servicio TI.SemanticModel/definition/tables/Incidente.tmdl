@@ -5,11 +5,14 @@ table Incidente
 	/// Número del incidente, la clave de negocio.
 	column NumeroIncidente
 		dataType: string
+		isKey
 		lineageTag: d08e5be6-e3d7-4e90-8b01-e616a7d22286
 		summarizeBy: none
 		sourceColumn: NumeroIncidente
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE","HIDE_FOREIGN_KEYS"]}
 
 	/// Fecha y hora de apertura del incidente.
 	column FechaApertura
@@ -261,6 +264,14 @@ table Incidente
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Cambios de grupo del incidente; 4 reúne 4 o más.
+	column CambiosAgrupados = MIN( Incidente[CantidadReasignaciones], 4 )
+		formatString: 0
+		lineageTag: ae39dec1-ecff-5b62-b0cb-824217539e41
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Incidente = m
 		mode: import
 		source =
@@ -291,4 +302,6 @@ table Incidente
 				    TiposDelModelo
 
 	annotation PBI_ResultType = Table
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["SNOWFLAKE_SCHEMA_ARCHITECTURE"]}
 

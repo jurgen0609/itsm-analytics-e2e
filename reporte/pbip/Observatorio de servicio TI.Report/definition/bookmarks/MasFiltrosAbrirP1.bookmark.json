@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Más filtros página 1, abrir",
+  "name": "MasFiltrosAbrirP1",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "p1_btn_velo_mas",
+      "p1_pnl_mas",
+      "p1_seg_categoria",
+      "p1_seg_canal"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "p1",
+    "sections": {
+      "p1": {
+        "visualContainers": {
+          "p1_btn_velo_mas": {
+            "singleVisual": {}
+          },
+          "p1_pnl_mas": {
+            "singleVisual": {}
+          },
+          "p1_seg_categoria": {
+            "singleVisual": {}
+          },
+          "p1_seg_canal": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

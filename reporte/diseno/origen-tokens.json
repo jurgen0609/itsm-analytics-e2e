@@ -1,0 +1,8 @@
+{
+  "repo": "bi-report-gallery",
+  "capas": {
+    "base/tokens.json": "5f475e9b2eb304b5fac09665c9090b4e2f47c6ae92aa9f615f2505bcdc4291c2",
+    "tactico/capa.json": "d484f2be22e521f1fd6a441b08e4f9c7516eab4ca6ada854ede41d24826c2b02",
+    "marcas/p1/marca.json": "79710feb0354699efea2fdc6fd175af851bac419d98d469d376940ddf865742b"
+  }
+}

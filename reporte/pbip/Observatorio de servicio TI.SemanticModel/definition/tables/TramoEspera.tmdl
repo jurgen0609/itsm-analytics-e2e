@@ -1,0 +1,69 @@
+/// Propósito : largos con que se agrupan las esperas por respuesta del usuario.
+table TramoEspera
+	lineageTag: 4072ad83-6921-5b7f-9517-b420fef31264
+
+	/// Rótulo del largo de la espera.
+	column Tramo
+		dataType: string
+		lineageTag: e7367dd2-79de-5673-a7dd-b2291045335c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tramo]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Horas desde las que empieza, sin incluirlas.
+	column HorasDesde
+		dataType: int64
+		formatString: 0
+		lineageTag: 877578f4-2ccc-51d3-95c2-cd83a8937b70
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [HorasDesde]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Última hora del tramo; vacía en el último.
+	column HorasHasta
+		dataType: int64
+		formatString: 0
+		lineageTag: 56b2c2dd-d6e4-55c9-9f98-4b57b99a0459
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [HorasHasta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 72fd2995-81bb-5827-97db-996d1c5489c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TramoEspera = calculated
+		mode: import
+		source =
+				// El último borde es el tope de espera: desde ahí una espera es larga.
+				SELECTCOLUMNS(
+				    {
+				        ( "Hasta 1 día", 0, 24, 1 )
+				        , ( "De 1 a 3 días", 24, 72, 2 )
+				        , ( "De 3 a 5 días", 72, [PA Tope Espera Horas], 3 )
+				        , ( "Más de 5 días", [PA Tope Espera Horas], BLANK(), 4 )
+				    }
+				    , "Tramo", [Value1]
+				    , "HorasDesde", [Value2]
+				    , "HorasHasta", [Value3]
+				    , "Orden", [Value4]
+				)
+
+	annotation PBI_Id = 894de1a54a3954ecaadf565eb7042057
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REDUCE_USAGE_OF_CALCULATED_TABLES","ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
+

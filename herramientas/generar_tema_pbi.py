@@ -1,26 +1,28 @@
 """Genera el tema de Power BI del reporte desde los tokens del design system.
 
-Entradas  : ``reporte/diseno/tokens.json`` (DTCG) y el modo (``claro`` u ``oscuro``).
-Salidas   : ``reporte/diseno/tema-<modo>.json``, un tema de informe de Power BI con la paleta, los
-            colores semánticos, las clases de texto, los visuales sobre fondo ``panel`` con borde
-            ``bordePanel`` y el radio del design system, y la página transparente para que se vea
-            el chrome. Declara en ``$schema`` el ``reportThemeSchema`` de la versión de Desktop,
-            y así la capa ``reporte`` del gate lo valida.
-Ejecución : ``.venv/Scripts/python -m herramientas.generar_tema_pbi --modo claro``; reescribe la
-            salida, así que es reejecutable.
+Entradas  : ``reporte/diseno/tokens.json`` (DTCG), con los colores en ``color.claro``, la sombra en
+            ``elevacion`` y los roles de serie en ``$extensions.galeria.series``.
+Salidas   : ``reporte/diseno/tema.json``, un tema de informe de Power BI con la paleta, los
+            colores semánticos, las clases de texto, los visuales como superficie flotante (fondo
+            ``panel``, radio y sombra, sin borde visible) y la página transparente para que se vea
+            el chrome. Declara en ``$schema`` el ``reportThemeSchema`` de la versión de Desktop, y
+            así la capa ``reporte`` del gate lo valida.
+Ejecución : ``.venv/Scripts/python -m herramientas.generar_tema_pbi``; reescribe la salida, así que
+            es reejecutable.
 """
 
 import argparse
 import json
 import logging
+import math
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_TOKENS = RAIZ / "reporte" / "diseno" / "tokens.json"
 CARPETA_SALIDA = RAIZ / "reporte" / "diseno"
-MODOS = ("claro", "oscuro")
-NOMBRE_TEMA = "Observatorio de servicio TI"
+NOMBRE_SALIDA = "tema.json"
+NOMBRE_TEMA = "Servicio de TI de Andelia"
 # Esquema de temas de la versión de Power BI Desktop con la que se construye el reporte (2.160).
 ESQUEMA_TEMA = (
     "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/"
@@ -28,13 +30,10 @@ ESQUEMA_TEMA = (
 )
 # Power BI expresa los tamaños de letra del tema en puntos: 1 px son 0,75 pt a 96 ppp.
 PUNTOS_POR_PIXEL = 0.75
-# La paleta de series va de la serie que lidera a las de apoyo; no repite los semánticos.
-ROLES_SERIES = ("principal", "serieSecundaria", "tintaSuave", "cabeceraSuave")
 TRANSPARENCIA_TOTAL = 100
-# Un color #RRGGBBAA con alfa 00 es transparente: el tema de Power BI solo recibe #RRGGBB.
-LARGO_HEX_CON_ALFA = 9
-ALFA_TRANSPARENTE = "00"
-ALFA_OPACO = "FF"
+ALFA_MAXIMO = 255
+# Visuales que van sobre el riel o la cabecera: no son una superficie y no llevan sombra.
+VISUALES_SIN_SOMBRA = ("slicer", "actionButton")
 
 logger = logging.getLogger(__name__)
 
@@ -97,58 +96,59 @@ def armar_color_solido(color_hex: str) -> dict:
     return {"solid": {"color": color_hex}}
 
 
-def resolver_color_borde(colores: dict) -> str:
-    """Resuelve el color del borde de los visuales en el formato que acepta el tema.
+def armar_sombra(tokens: dict) -> dict:
+    """Arma la sombra de los visuales desde la elevación de la superficie.
 
     Args:
-        colores: colores del modo, por rol.
+        tokens: contenido del archivo de tokens; el color de la sombra es ``#RRGGBBAA``.
 
     Returns:
-        ``bordePanel`` como ``#RRGGBB``; si es transparente, el color de ``panel``, que lo hace
-        invisible y conserva el radio.
-
-    Raises:
-        ValueError: si ``bordePanel`` es semitransparente, que el tema no puede expresar.
+        La propiedad ``dropShadow`` del tema, que lleva la transparencia aparte del color.
     """
-    borde = colores["bordePanel"]
-    if len(borde) != LARGO_HEX_CON_ALFA:
-        return borde
-    alfa = borde[-2:].upper()
-    if alfa == ALFA_TRANSPARENTE:
-        return colores["panel"]
-    if alfa == ALFA_OPACO:
-        return borde[:-2]
-    raise ValueError(f"Color de borde inválido para el tema: {borde}")
+    color = tokens["elevacion"]["color"]["$value"]
+    alfa = int(color[7:9], 16) / ALFA_MAXIMO
+    derecha = leer_pixeles(tokens, "elevacion", "desplazamientoX")
+    abajo = leer_pixeles(tokens, "elevacion", "desplazamientoY")
+    return {
+        "show": True,
+        "position": "Outer",
+        "preset": "Custom",
+        "color": armar_color_solido(color[:7]),
+        "transparency": round((1 - alfa) * TRANSPARENCIA_TOTAL),
+        "angle": round(math.degrees(math.atan2(abajo, derecha))) % 360,
+        "shadowDistance": round(math.hypot(derecha, abajo)),
+        "shadowBlur": leer_pixeles(tokens, "elevacion", "desenfoque"),
+        "shadowSpread": leer_pixeles(tokens, "elevacion", "extension"),
+    }
 
 
-def armar_tema(tokens: dict, modo: str) -> dict:
-    """Arma el tema de Power BI de un modo.
+def armar_tema(tokens: dict) -> dict:
+    """Arma el tema de Power BI.
 
     Args:
         tokens: contenido del archivo de tokens.
-        modo: ``claro`` u ``oscuro``.
 
     Returns:
         El tema como diccionario, listo para serializar.
 
     Raises:
-        KeyError: si el modo o un rol de color no existe en los tokens.
+        KeyError: si un rol de color no existe en los tokens.
     """
     colores = {
         rol: nodo["$value"]
-        for rol, nodo in tokens["color"][modo].items()
+        for rol, nodo in tokens["color"]["claro"].items()
         if not rol.startswith("$")
     }
+    series = tokens["$extensions"]["galeria"]["series"]
     familia = tokens["tipo"]["familia"]["$value"][0]
     familia_semibold = tokens["tipo"]["familiaSemibold"]["$value"][0]
     tamano_etiqueta = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "etiqueta"))
     tamano_cuerpo = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "cuerpo"))
     tamano_kpi = convertir_a_puntos(leer_pixeles(tokens, "tipo", "tamano", "kpi"))
-    radio = leer_pixeles(tokens, "dimension", "radio")
     return {
         "$schema": ESQUEMA_TEMA,
-        "name": f"{NOMBRE_TEMA} ({modo})",
-        "dataColors": [colores[rol] for rol in ROLES_SERIES],
+        "name": NOMBRE_TEMA,
+        "dataColors": [colores[rol] for rol in series],
         "foreground": colores["tinta"],
         "foregroundNeutralSecondary": colores["tintaSuave"],
         "background": colores["panel"],
@@ -191,14 +191,15 @@ def armar_tema(tokens: dict, modo: str) -> dict:
                             "transparency": 0,
                         }
                     ],
+                    # El borde lleva el color del panel: no se ve y conserva el radio.
                     "border": [
                         {
                             "show": True,
-                            "color": armar_color_solido(resolver_color_borde(colores)),
-                            "radius": radio,
+                            "color": armar_color_solido(colores["panel"]),
+                            "radius": leer_pixeles(tokens, "dimension", "radio"),
                         }
                     ],
-                    "dropShadow": [{"show": False}],
+                    "dropShadow": [armar_sombra(tokens)],
                     "title": [
                         {
                             "fontFamily": familia_semibold,
@@ -214,12 +215,13 @@ def armar_tema(tokens: dict, modo: str) -> dict:
                     "outspace": [{"color": armar_color_solido(colores["lienzo"])}],
                 }
             },
+            **{visual: {"*": {"dropShadow": [{"show": False}]}} for visual in VISUALES_SIN_SOMBRA},
         },
     }
 
 
 def main(argumentos: list[str] | None = None) -> int:
-    """Genera el tema del modo pedido.
+    """Genera el tema.
 
     Args:
         argumentos: argumentos de la línea de comandos; None, los del proceso.
@@ -228,18 +230,17 @@ def main(argumentos: list[str] | None = None) -> int:
         0 al terminar.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--modo", choices=MODOS, required=True)
     parser.add_argument("--tokens", type=Path, default=RUTA_TOKENS)
     parser.add_argument("--carpeta", type=Path, default=CARPETA_SALIDA)
     opciones = parser.parse_args(argumentos)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    tema = armar_tema(leer_tokens(opciones.tokens), opciones.modo)
-    ruta_salida = opciones.carpeta / f"tema-{opciones.modo}.json"
+    tema = armar_tema(leer_tokens(opciones.tokens))
+    ruta_salida = opciones.carpeta / NOMBRE_SALIDA
     texto = json.dumps(tema, ensure_ascii=False, indent=2) + "\n"
     # newline vacío no traduce los saltos: el tema queda en LF también en Windows.
     ruta_salida.write_text(texto, encoding="utf-8", newline="")
-    logger.info("Generado el tema %s en %s", opciones.modo, ruta_salida)
+    logger.info("Generado el tema en %s", ruta_salida)
     return 0
 
 

@@ -22,19 +22,6 @@ table CalidadCuarentena
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE"]}
-
-	column IdLote
-		dataType: int64
-		isHidden
-		formatString: 0
-		isAvailableInMdx: false
-		lineageTag: e67acb66-8af0-407b-b7b6-afe7f300e631
-		summarizeBy: none
-		sourceColumn: IdLote
-
-		annotation SummarizationSetBy = Automatic
-
 	/// Lote que trajo el evento a RAW.
 	column IdLoteLlegada
 		dataType: int64
@@ -111,13 +98,15 @@ table CalidadCuarentena
 				let
 				    Fuente = Sql.Database(Servidor, Base),
 				    TablaOrigen = Fuente{[Schema = "gold", Item = "vw_calidad_cuarentena"]}[Data],
-				    // El nombre de la regla viene de la tabla Regla por IdRegla.
+				    // El reporte usa el código de la regla, no su nombre, ni el lote que la aplicó.
 				    ColumnasDelModelo = Table.RemoveColumns(
 				        TablaOrigen,
-				        {"NombreRegla"}
+				        {"NombreRegla", "IdLote"}
 				    )
 				in
 				    ColumnasDelModelo
 
 	annotation PBI_ResultType = Table
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS"]}
 

@@ -31,6 +31,8 @@ table CifraControl
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_COLUMNS"]}
+
 	/// Reloj de la API desde el que la regla CC01 exige la cifra.
 	column RelojDesde
 		dataType: dateTime

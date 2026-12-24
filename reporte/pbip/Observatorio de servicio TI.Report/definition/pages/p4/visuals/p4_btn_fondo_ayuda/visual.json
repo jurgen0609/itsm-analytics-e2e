@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p4_btn_fondo_ayuda",
   "position": {
-    "x": 0,
-    "y": 0,
+    "x": 0.0,
+    "y": 0.0,
     "z": 40000,
-    "height": 1080,
-    "width": 1920,
+    "height": 1080.0,
+    "width": 1920.0,
     "tabOrder": 40000
   },
   "visual": {
@@ -44,10 +44,40 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "fillColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Medidas"
+                        }
+                      },
+                      "Property": "CO Tinta"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "65D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
           }
         }
       ],
@@ -195,13 +225,6 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Cerrar la ayuda'"
-                }
-              }
-            },
             "type": {
               "expr": {
                 "Literal": {
@@ -213,6 +236,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'ComoLeerCerrarP4'"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cerrar la ayuda'"
                 }
               }
             }

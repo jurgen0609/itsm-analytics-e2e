@@ -2,7 +2,9 @@
 
 Entradas  : las variables ``DWH_*`` del entorno o del ``.env``; el fixture
             ``pruebas/datos/eventos_calidad.csv`` (12 eventos de 3 incidentes) con las horas por
-            clase calculadas a mano y, por caso, una mutación declarada aquí.
+            clase calculadas a mano y, por caso, una mutación declarada aquí; para las cifras
+            de la vista de tramos, ``data/fuente/incident_event_log.csv``, sin el cual esa prueba
+            se salta.
 Salidas   : la base ``itsm_dw_prueba_gold``, creada al empezar y borrada al terminar, y el producto
             ``gold`` exportado en la carpeta temporal de cada prueba.
 Ejecución : ``pytest -m dw``; sin servidor, las pruebas se saltan con el motivo.
@@ -30,11 +32,13 @@ from herramientas.exportar_gold import (
 from ingesta.auditoria import abrir_lote, registrar_paso, registrar_ventana
 from ingesta.carga_raw import cargar_eventos
 from ingesta.conexion_dw import ConfiguracionDw, cargar_entorno, conectar, leer_configuracion_dw
+from pruebas.utilidades import FORMATO_FECHA
 
 pytestmark = pytest.mark.dw
 
 BASE_PRUEBA = "itsm_dw_prueba_gold"
 RUTA_FIXTURE_CALIDAD = Path(__file__).parents[1] / "datos" / "eventos_calidad.csv"
+RUTA_REAL = Path(__file__).parents[2] / "data" / "fuente" / "incident_event_log.csv"
 EVENTOS_BASE = 12
 RELOJ_BASE = datetime(2016, 3, 8, 12, 0)
 # Lo que alcanza para comparar horas guardadas con 4 decimales: cada clase redondea por separado.
@@ -112,6 +116,28 @@ INNER JOIN gold.dim_grupo AS gru ON tra.IdGrupo = gru.IdGrupo
 LEFT JOIN gold.dim_grupo AS gra ON tra.IdGrupoAnterior = gra.IdGrupo
 WHERE tra.NumeroIncidente = ?
 ORDER BY tra.OrdenEvento;
+"""
+
+SQL_TRAMOS = """
+SELECT
+    vti.NumeroIncidente
+    , vti.NumeroTramo
+    , gru.NombreGrupo
+    , vti.NombreEstado
+    , vti.ClaseEstado
+    , vti.Horas
+    , vti.HorasDelEstado
+    , vti.EsInicioDeEstado
+FROM gold.vw_tramo_incidente AS vti
+INNER JOIN gold.dim_grupo AS gru ON vti.IdGrupoACargo = gru.IdGrupo
+ORDER BY vti.NumeroIncidente, vti.NumeroTramo;
+"""
+# Las esperas y las horas de los resueltos de marzo a mayo de 2016, el período que abre el reporte.
+SQL_DESDE_REPRESENTATIVO = """
+FROM gold.vw_tramo_incidente AS vti
+INNER JOIN gold.hecho_incidente AS hin ON vti.NumeroIncidente = hin.NumeroIncidente
+INNER JOIN gold.dim_fecha AS fec ON hin.IdFechaResolucion = fec.IdFecha
+WHERE fec.EsPeriodoRepresentativo = 1
 """
 
 type Evento = dict[str, str]
@@ -575,3 +601,82 @@ def test_sin_las_cifras_medidas_sobre_el_log_completo_no_exporta_nada(conexion, 
     with pytest.raises(ProductoInvalidoError, match="no llegó al final del log"):
         exportar(conexion, BASE_PRUEBA, destino, VERSION_PRUEBA, COMMIT_PRUEBA)
     assert not destino.exists()
+
+
+# Vista de tramos
+
+
+def test_los_tramos_unen_los_intervalos_seguidos_hasta_la_resolucion(conexion):
+    correr_lote(conexion, leer_base())
+    # El primer intervalo de cada incidente toma el estado y el grupo del primer evento; el que no
+    # tiene resolución no entra.
+    assert consultar(conexion, SQL_TRAMOS) == [
+        ("INC8000001", 1, "Group 1", "New", "cola", h("1.0833"), h("1.0833"), True),
+        ("INC8000001", 2, "Group 2", "Active", "trabajo", h("3.0000"), h("3.0000"), True),
+        ("INC8000002", 1, "Group 3", "New", "cola", h("2.1667"), h("2.1667"), True),
+        ("INC8000002", 2, "Group 3", "Active", "trabajo", h("5.0000"), h("5.0000"), True),
+        ("INC8000002", 3, "Group 3", "Resolved", "resuelto", h("18.0000"), h("18.0000"), True),
+        ("INC8000002", 4, "Group 3", "Active", "trabajo", h("2.0000"), h("2.0000"), True),
+    ]
+
+
+def test_un_cambio_de_grupo_corta_el_tramo_y_no_el_estado(conexion):
+    eventos = leer_base()
+    cambiar(eventos, "INC8000001", "0", incident_state="Awaiting User Info")
+    cambiar(eventos, "INC8000001", "1", incident_state="Awaiting User Info")
+    correr_lote(conexion, eventos)
+    tramos = [fila[1:] for fila in consultar(conexion, SQL_TRAMOS) if fila[0] == "INC8000001"]
+    assert tramos == [
+        (1, "Group 1", "Awaiting User Info", "espera", h("1.0833"), h("4.0833"), True),
+        (2, "Group 2", "Awaiting User Info", "espera", h("3.0000"), h("4.0833"), False),
+    ]
+
+
+def test_el_tramo_se_recorta_a_la_resolucion_y_a_la_apertura(conexion):
+    eventos = leer_base()
+    # La resolución cae entre dos eventos y la apertura, después del primero (H12).
+    cambiar(eventos, "INC8000001", resolved_at="1/3/2016 11:00")
+    cambiar(eventos, "INC8000002", opened_at="2/3/2016 09:00")
+    correr_lote(conexion, eventos)
+    horas = [(fila[0], fila[3], fila[5]) for fila in consultar(conexion, SQL_TRAMOS)]
+    assert horas[:3] == [
+        ("INC8000001", "New", h("1.0833")),
+        ("INC8000001", "Active", h("2.0000")),
+        ("INC8000002", "New", h("1.0000")),
+    ]
+
+
+@pytest.mark.skipif(not RUTA_REAL.exists(), reason="falta el CSV real de UCI 498")
+def test_la_vista_de_tramos_reproduce_las_cifras_del_log_completo(conexion):
+    with RUTA_REAL.open(encoding="utf-8", newline="") as archivo:
+        eventos = list(csv.DictReader(archivo))
+    reloj = max(datetime.strptime(evento["sys_updated_at"], FORMATO_FECHA) for evento in eventos)
+    fila = correr_lote(conexion, eventos, reloj)
+    filas = consultar(conexion, "SELECT COUNT(*) FROM gold.vw_tramo_incidente;")
+    # Los objetos y los filtros salen de constantes de este módulo, no de una entrada.
+    espera = consultar(
+        conexion,
+        "SELECT SUM(vti.Horas)" + SQL_DESDE_REPRESENTATIVO + "AND vti.ClaseEstado = 'espera';",
+    )
+    usuario = consultar(
+        conexion,
+        "SELECT SUM(vti.HorasDelEstado)"
+        ", SUM(IIF(vti.HorasDelEstado > 0, 1, 0))"
+        ", SUM(IIF(vti.HorasDelEstado > 120, 1, 0))"
+        ", SUM(IIF(vti.HorasDelEstado > 120, vti.HorasDelEstado, 0))"
+        ", SUM(IIF(vti.HorasDelEstado > 120, vti.HorasDelEstado - 120, 0))"
+        + SQL_DESDE_REPRESENTATIVO
+        + "AND vti.NombreEstado = 'Awaiting User Info' AND vti.EsInicioDeEstado = 1;",
+    )
+    sin_cuadre = consultar(
+        conexion,
+        "SELECT hin.NumeroIncidente FROM gold.hecho_incidente AS hin"
+        " INNER JOIN gold.vw_tramo_incidente AS vti ON hin.NumeroIncidente = vti.NumeroIncidente"
+        " GROUP BY hin.NumeroIncidente, hin.HorasAResolucion"
+        " HAVING ABS(SUM(vti.Horas) - hin.HorasAResolucion) > 0.01;",
+    )
+    assert fila.Estado == "publicado"
+    assert filas == [(61858,)]
+    assert espera == [(h("772296.4698"),)]
+    assert usuario == [(h("728388.0022"), 5185, 1979, h("607043.0404"), h("369563.0404"))]
+    assert sin_cuadre == []

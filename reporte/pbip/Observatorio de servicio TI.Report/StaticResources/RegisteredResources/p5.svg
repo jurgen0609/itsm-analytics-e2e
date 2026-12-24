@@ -1,0 +1,35 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<rect width="1920" height="1080" fill="#F4F6FB"/>
+<text x="1004" y="1064" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Página 5 de 6</text>
+<text x="1896" y="1064" text-anchor="end" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Información al 31/05/2016</text>
+<rect width="88" height="1080" fill="#F4F6FB"/>
+<rect x="87" width="1" height="1080" fill="#DCE0E8"/>
+<rect x="24" y="24" width="40" height="40" rx="12" fill="#415796"/>
+<text x="44" y="51" text-anchor="middle" font-family="Segoe UI" font-size="20" font-weight="700" fill="#FFFFFF">A</text>
+<text x="44" y="84" text-anchor="middle" font-family="Segoe UI Semibold" font-size="12" font-weight="600" fill="#1A1F2B">Andelia</text>
+<g transform="translate(31 137) scale(1.0833333333333333)"><g fill="none" stroke="#555B69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></g>
+<text x="44" y="180" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Resumen</text>
+<g transform="translate(31 215) scale(1.0833333333333333)"><g fill="none" stroke="#555B69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></g></g>
+<text x="44" y="258" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">SLA</text>
+<g transform="translate(31 293) scale(1.0833333333333333)"><g fill="none" stroke="#555B69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></g></g>
+<text x="44" y="336" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Backlog</text>
+<g transform="translate(31 371) scale(1.0833333333333333)"><g fill="none" stroke="#555B69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></g></g>
+<text x="44" y="414" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Traspasos</text>
+<rect x="8" y="440" width="72" height="62" rx="12" fill="#415796"/>
+<rect x="0" y="440" width="4" height="62" fill="#1A1F2B"/>
+<g transform="translate(31 449) scale(1.0833333333333333)"><g fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7.5 3v3.5L12 12l4.5-5.5V3M7.5 21v-3.5L12 12l4.5 5.5V21"/></g></g>
+<text x="44" y="492" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700" fill="#FFFFFF">Espera</text>
+<g transform="translate(31 527) scale(1.0833333333333333)"><g fill="none" stroke="#555B69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></g>
+<text x="44" y="570" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="400" fill="#555B69">Confianza</text>
+<text x="112" y="40" text-anchor="start" font-family="Segoe UI Semibold" font-size="24" font-weight="600" fill="#1A1F2B">Tiempo de espera</text>
+<text x="112" y="61" text-anchor="start" font-family="Segoe UI" font-size="13" font-weight="400" fill="#555B69">Servicio de TI de Andelia</text>
+<rect x="458.4" y="18" width="1" height="46" fill="#8690AA"/>
+<text x="112" y="100.9" text-anchor="start" font-family="Segoe UI" font-size="14" font-weight="400" fill="#555B69">Año</text>
+<rect x="150.6" y="111" width="112" height="1" fill="#8690AA"/>
+<text x="294.6" y="100.9" text-anchor="start" font-family="Segoe UI" font-size="14" font-weight="400" fill="#555B69">Mes</text>
+<rect x="333.9" y="111" width="200" height="1" fill="#8690AA"/>
+<text x="565.9" y="100.9" text-anchor="start" font-family="Segoe UI" font-size="14" font-weight="400" fill="#555B69">Prioridad</text>
+<rect x="636.4" y="111" width="176" height="1" fill="#8690AA"/>
+<text x="844.4" y="100.9" text-anchor="start" font-family="Segoe UI" font-size="14" font-weight="400" fill="#555B69">Grupo</text>
+<rect x="897.1" y="111" width="200" height="1" fill="#8690AA"/>
+</svg>

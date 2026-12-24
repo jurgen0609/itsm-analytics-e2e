@@ -2,10 +2,10 @@
   "reporte": "Observatorio de servicio TI",
   "salidaDir": "reporte/pbip",
   "columnasDe": "reporte/modelo/columnas.json",
-  "layoutDe": "reporte/diseno/chrome/claro",
+  "layoutDe": "reporte/diseno/chrome/salida",
   "temaBase": {
-    "nombre": "observatorio-claro",
-    "archivo": "reporte/diseno/tema-claro.json"
+    "nombre": "andelia-claro",
+    "archivo": "reporte/diseno/tema.json"
   },
   "cultura": "es-PE",
   "culturaConsulta": "es-PE",
@@ -278,7 +278,7 @@
     {
       "id": "p1",
       "displayName": "Resumen",
-      "fondo": "p1-claro.svg",
+      "fondo": "p1.svg",
       "slicers": [
         {
           "tabla": "Periodo",
@@ -301,7 +301,7 @@
     {
       "id": "p2",
       "displayName": "SLA y resolución",
-      "fondo": "p2-claro.svg",
+      "fondo": "p2.svg",
       "slicers": [
         {
           "tabla": "Periodo",
@@ -324,13 +324,8 @@
     {
       "id": "p3",
       "displayName": "Backlog",
-      "fondo": "p3-claro.svg",
+      "fondo": "p3.svg",
       "slicers": [
-        {
-          "tabla": "FechaCorte",
-          "columna": "FechaCorte",
-          "orden": "Descending"
-        },
         {
           "tabla": "Prioridad",
           "columna": "NombrePrioridad"
@@ -344,7 +339,7 @@
     {
       "id": "p4",
       "displayName": "Flujo",
-      "fondo": "p4-claro.svg",
+      "fondo": "p4.svg",
       "slicers": [
         {
           "tabla": "Periodo",
@@ -363,7 +358,7 @@
     {
       "id": "p5",
       "displayName": "Tiempo en espera",
-      "fondo": "p5-claro.svg",
+      "fondo": "p5.svg",
       "slicers": [
         {
           "tabla": "Periodo",
@@ -386,7 +381,7 @@
     {
       "id": "p6",
       "displayName": "Calidad de datos",
-      "fondo": "p6-claro.svg",
+      "fondo": "p6.svg",
       "slicers": [
         {
           "tabla": "Regla",

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
   "displayName": "Cómo leer Backlog, abrir",
   "name": "ComoLeerAbrirP3",
   "options": {
@@ -9,6 +9,7 @@
       "p3_txt_marca_1",
       "p3_txt_marca_2",
       "p3_txt_marca_3",
+      "p3_txt_marca_4",
       "p3_pnl_ayuda",
       "p3_btn_cerrar_ayuda"
     ],
@@ -30,6 +31,9 @@
             "singleVisual": {}
           },
           "p3_txt_marca_3": {
+            "singleVisual": {}
+          },
+          "p3_txt_marca_4": {
             "singleVisual": {}
           },
           "p3_pnl_ayuda": {

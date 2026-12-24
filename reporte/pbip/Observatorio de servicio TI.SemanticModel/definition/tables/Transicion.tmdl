@@ -17,10 +17,10 @@ table Transicion
 			    FilasDelRango = Table.SelectRows(
 			        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
 			    ),
-			    // IdEvento e IdLotePublicacion son claves técnicas que el reporte no usa.
+			    // El reporte no usa las claves técnicas ni el estado anterior.
 			    ColumnasDelModelo = Table.RemoveColumns(
 			        FilasDelRango,
-			        {"IdEvento", "IdLotePublicacion"}
+			        {"IdEvento", "IdLotePublicacion", "IdEstadoAnterior"}
 			    ),
 			    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
 			    TiposDelModelo = Table.TransformColumnTypes(
@@ -44,7 +44,9 @@ table Transicion
 	/// Número de modificación del evento en la fuente.
 	column NumeroModificacion
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 4a8f529f-897f-4922-882f-7a8f295ef744
 		summarizeBy: none
 		sourceColumn: NumeroModificacion
@@ -54,7 +56,9 @@ table Transicion
 	/// Orden del evento dentro de su incidente.
 	column OrdenEvento
 		dataType: int64
+		isHidden
 		formatString: 0
+		isAvailableInMdx: false
 		lineageTag: 1f9a205f-709f-40ca-93bc-743ac0b6610f
 		summarizeBy: none
 		sourceColumn: OrdenEvento
@@ -90,17 +94,6 @@ table Transicion
 		lineageTag: 2c4f3bba-5a03-4efe-887d-8907a64bed60
 		summarizeBy: none
 		sourceColumn: IdEstado
-
-		annotation SummarizationSetBy = Automatic
-
-	column IdEstadoAnterior
-		dataType: int64
-		isHidden
-		formatString: 0
-		isAvailableInMdx: false
-		lineageTag: f14aaad2-6d99-4963-8d05-36532a3f1e63
-		summarizeBy: none
-		sourceColumn: IdEstadoAnterior
 
 		annotation SummarizationSetBy = Automatic
 
@@ -188,10 +181,10 @@ table Transicion
 				    FilasDelRango = Table.SelectRows(
 				        TablaOrigen, each [FechaEvento] >= RangeStart and [FechaEvento] < RangeEnd
 				    ),
-				    // IdEvento e IdLotePublicacion son claves técnicas que el reporte no usa.
+				    // El reporte no usa las claves técnicas ni el estado anterior.
 				    ColumnasDelModelo = Table.RemoveColumns(
 				        FilasDelRango,
-				        {"IdEvento", "IdLotePublicacion"}
+				        {"IdEvento", "IdLotePublicacion", "IdEstadoAnterior"}
 				    ),
 				    // Decimal fijo en vez de doble: el DECIMAL de la base llega exacto al modelo.
 				    TiposDelModelo = Table.TransformColumnTypes(

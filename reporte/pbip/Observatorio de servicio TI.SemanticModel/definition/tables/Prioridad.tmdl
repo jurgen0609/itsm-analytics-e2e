@@ -20,6 +20,7 @@ table Prioridad
 		lineageTag: 62dfddb3-770a-45ee-a89f-652bcd053cd9
 		summarizeBy: none
 		sourceColumn: NombrePrioridad
+		sortByColumn: NivelPrioridad
 
 		annotation SummarizationSetBy = Automatic
 
@@ -42,9 +43,20 @@ table Prioridad
 				// Ejecución : en cada actualización del modelo.
 				let
 				    Fuente = Sql.Database(Servidor, Base),
-				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_prioridad"]}[Data]
+				    TablaOrigen = Fuente{[Schema = "gold", Item = "dim_prioridad"]}[Data],
+				    // El reporte muestra la prioridad en español; el orden sale de NivelPrioridad.
+				    Nombres = [
+				        #"1 - Critical" = "Crítica",
+				        #"2 - High" = "Alta",
+				        #"3 - Moderate" = "Moderada",
+				        #"4 - Low" = "Baja"
+				    ],
+				    EnEspanol = Table.TransformColumns(
+				        TablaOrigen,
+				        {{"NombrePrioridad", each Record.FieldOrDefault(Nombres, _, _), type text}}
+				    )
 				in
-				    TablaOrigen
+				    EnEspanol
 
 	annotation PBI_ResultType = Table
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
   "displayName": "Cómo leer Tiempo en espera, cerrar",
   "name": "ComoLeerCerrarP5",
   "options": {
@@ -9,6 +9,8 @@
       "p5_txt_marca_1",
       "p5_txt_marca_2",
       "p5_txt_marca_3",
+      "p5_txt_marca_4",
+      "p5_txt_marca_5",
       "p5_pnl_ayuda",
       "p5_btn_cerrar_ayuda"
     ],
@@ -42,6 +44,20 @@
             }
           },
           "p5_txt_marca_3": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p5_txt_marca_4": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "p5_txt_marca_5": {
             "singleVisual": {
               "display": {
                 "mode": "hidden"

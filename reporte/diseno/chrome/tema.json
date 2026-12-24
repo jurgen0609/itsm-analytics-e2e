@@ -1,0 +1,135 @@
+{
+  "$comment": "Generado por herramientas/generar_derivados.py desde los tokens: no se edita.",
+  "plantilla": "ejecutivo-84",
+  "lienzo": {
+    "w": 1920,
+    "h": 1080
+  },
+  "tokens": "reporte/diseno/tokens.json",
+  "fuente": "{tipo.familia}",
+  "familiaSemibold": "{tipo.familiaSemibold}",
+  "fuenteRespaldoCss": "system-ui, sans-serif",
+  "textos": {
+    "pie": "Página {n} de {m}",
+    "sufijoFiltro": ""
+  },
+  "colores": {
+    "fondoPagina": "{color.claro.lienzo}",
+    "riel": "{color.claro.lienzo}",
+    "rielTexto": "{color.claro.tinta}",
+    "rielTextoSuave": "{color.claro.tintaSuave}",
+    "rielPaginaActiva": "{color.claro.accion}",
+    "rielPaginaActivaTexto": "{color.claro.sobreAccion}",
+    "rielNumeroFondo": "{color.claro.lienzo}",
+    "rielNumeroTexto": "{color.claro.tintaSuave}",
+    "filtrosEtiqueta": "{color.claro.tintaSuave}",
+    "filtrosCajaFondo": "{color.claro.panel}",
+    "filtrosCajaTexto": "{color.claro.tinta}",
+    "filtrosCajaBorde": "{color.claro.contexto}",
+    "pieTexto": "{color.claro.tintaSuave}",
+    "titularTexto": "{color.claro.tinta}",
+    "rielBorde": "{color.claro.borde}",
+    "rielNumeroBorde": "{color.claro.contexto}",
+    "monogramaFondo": "{color.claro.accion}",
+    "monogramaTexto": "{color.claro.sobreAccion}",
+    "rielAcento": "{color.claro.tinta}",
+    "cabeceraFilete": "{color.claro.contexto}"
+  },
+  "geometria": {
+    "margenContenido": 24,
+    "canaleta": "{dimension.canaleta}",
+    "bandaPie": "{dimension.bandaPie}",
+    "cabecera": {
+      "h": 92
+    },
+    "titular": {
+      "y": 21,
+      "h": 40,
+      "lead": {
+        "fontSize": "{tipo.tamano.titular}",
+        "fontWeight": 600,
+        "lineHeight": 1.2
+      }
+    },
+    "pie": {
+      "y": 1064,
+      "fontSize": "{tipo.tamano.pie}",
+      "fontWeight": 400
+    },
+    "botonAyuda": {
+      "texto": "¿Cómo leer?",
+      "fontSize": 14,
+      "fontWeight": 600,
+      "iconoSize": 18,
+      "gapIconoTexto": 8,
+      "paddingX": 0,
+      "h": 44,
+      "radio": "{dimension.radio}",
+      "colorFondo": "{color.claro.lienzo}",
+      "colorTexto": "{color.claro.tinta}",
+      "icono": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1A1F2B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6\"/><path d=\"M12 17h.01\"/></svg>",
+      "margenDerechoCabecera": "{dimension.margen}"
+    },
+    "botonRestablecer": {
+      "texto": "Restablecer filtros",
+      "fontSize": 14,
+      "fontWeight": 600,
+      "iconoSize": 18,
+      "gapIconoTexto": 8,
+      "paddingX": 0,
+      "h": 44,
+      "radio": "{dimension.radio}",
+      "colorFondo": "{color.claro.lienzo}",
+      "colorTexto": "{color.claro.tinta}",
+      "icono": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1A1F2B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z\"/><path d=\"M16 15l5 5M21 15l-5 5\"/></svg>",
+      "margenDerechoFiltros": "{dimension.margen}",
+      "margenMinimoContraFiltros": 0
+    },
+    "rielCompacto": {
+      "w": 88,
+      "marca": {
+        "rx": "{dimension.radio}"
+      },
+      "pagina": {
+        "y": 128,
+        "fontWeightActiva": 700,
+        "icono": {
+          "lado": 26,
+          "y": 9,
+          "base": 52,
+          "paso": 78,
+          "bloque": {
+            "x": 8,
+            "w": 72,
+            "h": 62,
+            "rx": "{dimension.radio}"
+          },
+          "acento": {
+            "w": 4
+          }
+        }
+      },
+      "filtros": {
+        "y": 80,
+        "margenInferior": 16
+      },
+      "cabecera": {
+        "titulo": {
+          "y": 40,
+          "fontSize": 24,
+          "fontWeight": 600
+        },
+        "subtitulo": {
+          "y": 61,
+          "fontSize": 13,
+          "fontWeight": 400
+        },
+        "filete": {
+          "y": 18,
+          "h": 46
+        },
+        "gap": 24
+      }
+    }
+  }
+}

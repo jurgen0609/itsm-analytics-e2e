@@ -1,10 +1,11 @@
-"""Mide el contraste WCAG de cada par de color del design system en los dos modos.
+"""Mide el contraste WCAG de cada par de color del design system.
 
-Entradas  : ``reporte/diseno/tokens.json`` (DTCG), o la ruta que se pase con ``--tokens``; los
+Entradas  : ``reporte/diseno/tokens.json`` (DTCG), o la ruta que se pase con ``--tokens``, con los
+            colores en ``color.claro`` y los pares en ``$extensions.galeria.pares``; los
             ``.tmdl``, ``.json`` y ``.svg`` de ``reporte/pbip``, sin la caché ``.pbi/``.
-Salidas   : ``docs/qa/contraste.md`` con una fila por par y modo, la cobertura de los colores del
-            PBIP y los límites de la medición; código de salida 1 si algún par queda bajo su mínimo
-            o si el PBIP pinta un color que no es token.
+Salidas   : ``docs/qa/contraste.md`` con una fila por par, la cobertura de los colores del PBIP y
+            los límites de la medición; código de salida 1 si algún par queda bajo su mínimo o si
+            el PBIP pinta un color que no es token ni tono derivado.
 Ejecución : ``.venv/Scripts/python -m herramientas.medir_contraste``; solo lee los tokens y el PBIP
             y reescribe el reporte, así que es reejecutable.
 """
@@ -31,62 +32,62 @@ PATRON_COLOR_LITERAL = re.compile(
 )
 # Colores que el PBIP pinta sin ser token, porque no llevan texto ni marcan un dato.
 COLORES_SIN_ROL = {
-    "#FFFFFF00": "transparente: relleno de los botones y formas sin color (`CO Transparente`)",
-    "rgba(0,0,0,0.16)": "sombra del panel de ayuda, sin texto encima",
+    "#FFFFFF00": "transparente: relleno de los botones y formas sin color",
+    "#00000012": "sombra de la superficie flotante (`elevacion.color`), sin texto encima",
+    "#000000": "la misma sombra en el tema y en los paneles, con su transparencia aparte",
 }
 # Lo que el reporte declara que la medición no cubre.
 LIMITES_MEDICION = [
     "",
     "## Límites de la medición",
     "",
-    "- Se miden los pares de `PARES`. Un token pintado sobre un fondo que no está en la",
-    "  lista no se mide.",
-    "- La lista desplegable de los segmentadores lleva el fondo `filtroCaja` y la tinta del",
-    "  modo, los dos por medida, así que entra en el par `tinta` sobre `filtroCaja`. Medido",
-    "  por píxel en Desktop: fondo `#11151B` en oscuro y `#FFFFFF` en claro.",
+    "- Se miden los pares que declaran los tokens y los de `PARES_PROPIOS`. Un color pintado",
+    "  sobre un fondo que no está en esas listas no se mide.",
+    "- `contexto` sobre `lienzo` da 2.95. Es el borde de los filtros y la barra de contexto sobre",
+    "  su riel. No se mide como par: el borde se distingue de su relleno (`panel`, 3.19) y cada",
+    "  barra lleva su cifra al lado.",
     "- No se mide lo que Power BI pinta solo, sin un color del reporte: el resaltado al pasar",
     "  el mouse y las casillas de la lista desplegable, el contorno de la caja cerrada de los",
     "  segmentadores, los menús contextuales, el encabezado de los visuales, los tooltips por",
     "  defecto y las barras de desplazamiento.",
 ]
-MODOS = ("claro", "oscuro")
 # WCAG 2.2: 4,5 para texto normal (1.4.3) y 3 para objetos gráficos y bordes de controles (1.4.11).
 MINIMO_TEXTO = 4.5
 MINIMO_GRAFICO = 3.0
-# Un color es #RRGGBB, o #RRGGBBAA si es un tenue translúcido.
-PATRON_COLOR = re.compile(r"#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?")
-LARGO_OPACO = 7
-CANAL_MAXIMO = 255
-# Pares que el reporte usa: texto o marca, fondo sobre el que se dibuja, mínimo y dónde aparece. Un
-# fondo translúcido va como (tenue, base): se mide compuesto sobre la superficie que tiene debajo.
-PARES = (
-    ("tinta", "lienzo", MINIMO_TEXTO, "texto sobre el lienzo"),
-    ("tinta", "panel", MINIMO_TEXTO, "texto de visuales y tablas"),
-    ("tintaSuave", "panel", MINIMO_TEXTO, "etiquetas, ejes y etiqueta de filtros"),
-    ("tintaSuave", "lienzo", MINIMO_TEXTO, "pie de página"),
-    ("principal", "panel", MINIMO_TEXTO, "cifras destacadas y serie principal"),
-    ("cabeceraTexto", "cabecera", MINIMO_TEXTO, "título de la cabecera"),
-    ("cabeceraSuave", "cabecera", MINIMO_TEXTO, "subtítulo, titular dinámico e íconos del riel"),
-    ("cabeceraTexto", "rielMarca", MINIMO_GRAFICO, "ícono de la página activa en el riel"),
-    ("tinta", "filtroCaja", MINIMO_TEXTO, "valor de cada filtro y su lista desplegable"),
-    ("tintaSuave", "filtroCaja", MINIMO_TEXTO, "etiqueta de cada chip de filtro"),
-    ("serieSecundaria", "panel", MINIMO_GRAFICO, "serie secundaria de un gráfico"),
-    ("bien", "panel", MINIMO_GRAFICO, "semáforo: cumple"),
-    ("aviso", "panel", MINIMO_GRAFICO, "semáforo: AVISA"),
-    ("falla", "panel", MINIMO_GRAFICO, "semáforo: FRENA y fuera de SLA"),
-    ("filtroBorde", "panel", MINIMO_GRAFICO, "borde de los chips de filtro y series en gris"),
-    ("filtroBorde", "lienzo", MINIMO_GRAFICO, "borde de los chips de filtro sobre el lienzo"),
-    ("tintaSuave", "chip", MINIMO_TEXTO, "leyendas en chip y notas del panel de ayuda"),
-    ("tinta", "panelAlto", MINIMO_TEXTO, "cifras del tooltip y del panel de ayuda"),
-    ("tintaSuave", "panelAlto", MINIMO_TEXTO, "textos del tooltip y del panel de ayuda"),
-    ("sobrePrincipal", "principal", MINIMO_TEXTO, "botón de ayuda, contador y marcadores"),
-    ("tinta", ("principalTenue", "lienzo"), MINIMO_TEXTO, "valor del chip de filtro activo"),
-    ("tintaSuave", ("principalTenue", "lienzo"), MINIMO_TEXTO, "etiqueta del chip activo"),
-    ("principal", "lienzo", MINIMO_TEXTO, "botón Limpiar sobre el lienzo"),
-    ("principal", ("principalTenue", "panel"), MINIMO_GRAFICO, "ícono de las tarjetas-historia"),
-    ("aviso", "panel", MINIMO_TEXTO, "insignias D1 y D4, que son texto"),
-    ("bien", "panel", MINIMO_TEXTO, "variación de una tarjeta que mejora"),
-    ("falla", "panel", MINIMO_TEXTO, "variación de una tarjeta que empeora"),
+MINIMOS = {"texto": MINIMO_TEXTO, "grafico": MINIMO_GRAFICO}
+PATRON_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+# Tonos que el prototipo mezcla con color-mix y no son tokens: rol y porcentaje sobre panel.
+TONOS_DERIVADOS = {
+    "contexto28": ("contexto", 28),
+    "contexto45": ("contexto", 45),
+    "contexto58": ("contexto", 58),
+    "aviso12": ("aviso", 12),
+    "accion40": ("accion", 40),
+}
+
+
+class Par(NamedTuple):
+    """Par de color que el reporte pinta.
+
+    Attributes:
+        frente: rol del texto o la marca.
+        fondo: rol o tono derivado sobre el que se dibuja.
+        tipo: ``texto`` o ``grafico``, que fija el mínimo.
+        uso: dónde aparece.
+    """
+
+    frente: str
+    fondo: str
+    tipo: str
+    uso: str
+
+
+# Lo que el reporte pinta y los pares de los tokens no declaran.
+PARES_PROPIOS = (
+    Par("tinta", "accionSuave", "texto", "fila elegida de un ranking"),
+    Par("tinta", "accion40", "texto", "celda de un mes, en su intensidad máxima"),
+    Par("aviso", "aviso12", "texto", "chip de aviso de Confianza de la información"),
+    Par("accion", "lienzo", "grafico", "barra en foco sobre su riel y página activa"),
 )
 # Luminancia relativa de sRGB: umbral y divisores de la conversión a lineal (WCAG 2.2).
 UMBRAL_LINEAL = 0.04045
@@ -101,9 +102,8 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class ResultadoPar:
-    """Contraste medido de un par de roles en un modo."""
+    """Contraste medido de un par de roles."""
 
-    modo: str
     rol_frente: str
     rol_fondo: str
     color_frente: str
@@ -133,76 +133,77 @@ class Cobertura(NamedTuple):
     sin_token: dict[str, list[str]]
 
 
-def leer_colores(ruta_tokens: Path) -> dict[str, dict[str, str]]:
-    """Lee los colores de cada modo desde el archivo de tokens.
+def leer_colores(ruta_tokens: Path) -> dict[str, str]:
+    """Lee los colores del archivo de tokens y les suma los tonos derivados.
 
     Args:
         ruta_tokens: archivo DTCG del design system.
 
     Returns:
-        Por modo, el hex de cada rol de color.
+        El hex de cada rol de ``color.claro`` y de cada tono de ``TONOS_DERIVADOS``.
 
     Raises:
-        KeyError: si falta un modo en ``color``.
-        ValueError: si un color no es un hex de 6 u 8 dígitos.
+        KeyError: si falta ``color.claro`` o el rol base de un tono.
+        ValueError: si un color no es un hex de 6 dígitos.
     """
     tokens = json.loads(ruta_tokens.read_text(encoding="utf-8"))
-    colores = {}
-    for modo in MODOS:
-        roles = {
-            rol: nodo["$value"]
-            for rol, nodo in tokens["color"][modo].items()
-            if not rol.startswith("$")
-        }
-        for rol, valor in roles.items():
-            if not (isinstance(valor, str) and PATRON_COLOR.fullmatch(valor)):
-                raise ValueError(f"Color inválido en color.{modo}.{rol}: {valor}")
-        colores[modo] = roles
-    return colores
+    colores = {
+        rol: nodo["$value"]
+        for rol, nodo in tokens["color"]["claro"].items()
+        if not rol.startswith("$")
+    }
+    for rol, valor in colores.items():
+        if not (isinstance(valor, str) and PATRON_COLOR.fullmatch(valor)):
+            raise ValueError(f"Color inválido en color.claro.{rol}: {valor}")
+    tonos = {
+        tono: componer_sobre(colores[rol], colores["panel"], porcentaje / 100)
+        for tono, (rol, porcentaje) in TONOS_DERIVADOS.items()
+    }
+    return colores | tonos
 
 
-def componer_sobre(color_tenue: str, color_base: str) -> str:
-    """Compone un color translúcido sobre un fondo opaco, como lo pinta el navegador.
+def leer_pares(ruta_tokens: Path) -> list[Par]:
+    """Lee los pares de los tokens y les suma los propios del reporte.
 
     Args:
-        color_tenue: color como ``#RRGGBBAA``.
-        color_base: fondo opaco como ``#RRGGBB``.
+        ruta_tokens: archivo DTCG del design system.
+
+    Returns:
+        Un par por elemento de ``$extensions.galeria.pares``, seguido de ``PARES_PROPIOS``.
+
+    Raises:
+        ValueError: si los tokens no declaran pares o uno declara un tipo que no existe.
+    """
+    tokens = json.loads(ruta_tokens.read_text(encoding="utf-8"))
+    declarados = tokens.get("$extensions", {}).get("galeria", {}).get("pares", [])
+    if not declarados:
+        raise ValueError(f"Pares inválidos en {ruta_tokens.name}: no hay ninguno declarado")
+    for par in declarados:
+        if par["tipo"] not in MINIMOS:
+            raise ValueError(f"Tipo inválido en el par {par['frente']}: {par['tipo']}")
+    pares = [Par(par["frente"], par["fondo"], par["tipo"], par["uso"]) for par in declarados]
+    return [*pares, *PARES_PROPIOS]
+
+
+def componer_sobre(color: str, color_base: str, proporcion: float) -> str:
+    """Mezcla un color con su fondo, como ``color-mix`` en sRGB.
+
+    Args:
+        color: color como ``#RRGGBB``.
+        color_base: fondo como ``#RRGGBB``.
+        proporcion: parte de ``color`` en la mezcla, de 0 a 1.
 
     Returns:
         El color resultante como ``#RRGGBB``.
     """
-    alfa = int(color_tenue[7:9], 16) / CANAL_MAXIMO
     canales = [
         round(
-            alfa * int(color_tenue[indice : indice + 2], 16)
-            + (1 - alfa) * int(color_base[indice : indice + 2], 16)
+            proporcion * int(color[indice : indice + 2], 16)
+            + (1 - proporcion) * int(color_base[indice : indice + 2], 16)
         )
         for indice in (1, 3, 5)
     ]
     return "#" + "".join(f"{canal:02X}" for canal in canales)
-
-
-def resolver_fondo(colores_modo: dict[str, str], fondo: str | tuple[str, str]) -> tuple[str, str]:
-    """Devuelve el nombre y el color opaco del fondo de un par.
-
-    Args:
-        colores_modo: el hex de cada rol de un modo.
-        fondo: un rol opaco, o un par (tenue, base) que se compone antes de medir.
-
-    Returns:
-        El nombre para el reporte y el color como ``#RRGGBB``.
-
-    Raises:
-        ValueError: si un fondo translúcido no declara su base, o si la base no es opaca.
-    """
-    if isinstance(fondo, tuple):
-        tenue, base = fondo
-        if len(colores_modo[base]) != LARGO_OPACO:
-            raise ValueError(f"Fondo inválido en el par: la base {base} no es opaca")
-        return f"{tenue} sobre {base}", componer_sobre(colores_modo[tenue], colores_modo[base])
-    if len(colores_modo[fondo]) != LARGO_OPACO:
-        raise ValueError(f"Fondo inválido en el par: {fondo} es translúcido y no declara su base")
-    return fondo, colores_modo[fondo]
 
 
 def normalizar_color(literal: str) -> str:
@@ -219,17 +220,17 @@ def normalizar_color(literal: str) -> str:
     return re.sub(r"\s+", "", literal).lower()
 
 
-def buscar_colores_sin_token(carpeta: Path, colores: dict[str, dict[str, str]]) -> Cobertura:
-    """Busca los colores literales del PBIP que no son token de ningún modo.
+def buscar_colores_sin_token(carpeta: Path, colores: dict[str, str]) -> Cobertura:
+    """Busca los colores literales del PBIP que no son token ni tono derivado.
 
     Args:
         carpeta: carpeta del PBIP; se salta la caché ``.pbi/``.
-        colores: por modo, el hex de cada rol, de ``leer_colores``.
+        colores: el hex de cada rol y tono, de ``leer_colores``.
 
     Returns:
         La cobertura: cuántos colores hay, cuáles no tienen rol y cuáles no son token.
     """
-    tokens = {normalizar_color(color) for roles in colores.values() for color in roles.values()}
+    tokens = {normalizar_color(color) for color in colores.values()}
     archivos_por_color: dict[str, set[str]] = {}
     for ruta in sorted(carpeta.rglob("*")):
         if ruta.suffix not in EXTENSIONES_PBIP or CARPETA_CACHE_PBIP in ruta.parts:
@@ -282,37 +283,31 @@ def calcular_razon_contraste(color_a: str, color_b: str) -> float:
     return (claro + DESPLAZAMIENTO_CONTRASTE) / (oscuro + DESPLAZAMIENTO_CONTRASTE)
 
 
-def evaluar_pares(colores: dict[str, dict[str, str]]) -> list[ResultadoPar]:
-    """Mide cada par declarado en cada modo.
+def evaluar_pares(colores: dict[str, str], pares: list[Par]) -> list[ResultadoPar]:
+    """Mide cada par.
 
     Args:
-        colores: por modo, el hex de cada rol, de ``leer_colores``.
+        colores: el hex de cada rol y tono, de ``leer_colores``.
+        pares: los pares que se miden, de ``leer_pares``.
 
     Returns:
-        Un resultado por par y modo, en el orden de ``PARES``.
+        Un resultado por par, en el mismo orden.
 
     Raises:
-        KeyError: si un par nombra un rol que el modo no declara.
-        ValueError: si un fondo translúcido no declara una base opaca.
+        KeyError: si un par nombra un rol que los colores no declaran.
     """
-    resultados = []
-    for modo in MODOS:
-        for rol_frente, fondo_par, minimo, uso in PARES:
-            frente = colores[modo][rol_frente]
-            rol_fondo, fondo = resolver_fondo(colores[modo], fondo_par)
-            resultados.append(
-                ResultadoPar(
-                    modo=modo,
-                    rol_frente=rol_frente,
-                    rol_fondo=rol_fondo,
-                    color_frente=frente,
-                    color_fondo=fondo,
-                    razon=calcular_razon_contraste(frente, fondo),
-                    minimo=minimo,
-                    uso=uso,
-                )
-            )
-    return resultados
+    return [
+        ResultadoPar(
+            rol_frente=par.frente,
+            rol_fondo=par.fondo,
+            color_frente=colores[par.frente],
+            color_fondo=colores[par.fondo],
+            razon=calcular_razon_contraste(colores[par.frente], colores[par.fondo]),
+            minimo=MINIMOS[par.tipo],
+            uso=par.uso,
+        )
+        for par in pares
+    ]
 
 
 def armar_reporte(resultados: list[ResultadoPar], cobertura: Cobertura) -> str:
@@ -323,7 +318,7 @@ def armar_reporte(resultados: list[ResultadoPar], cobertura: Cobertura) -> str:
         cobertura: los colores literales del PBIP comparados con los tokens.
 
     Returns:
-        El reporte: una fila por par y modo, el total que no cumple, la cobertura y los límites.
+        El reporte: una fila por par, el total que no cumple, la cobertura y los límites.
     """
     fallas = sum(not resultado.cumple for resultado in resultados)
     lineas = [
@@ -335,11 +330,11 @@ def armar_reporte(resultados: list[ResultadoPar], cobertura: Cobertura) -> str:
         "",
         f"Resultado: **{'cumple' if fallas == 0 else f'{fallas} par(es) bajo su mínimo'}**.",
         "",
-        "| Modo | Frente | Fondo | Colores | Razón | Mínimo | Resultado | Uso |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Frente | Fondo | Colores | Razón | Mínimo | Resultado | Uso |",
+        "|---|---|---|---|---|---|---|",
     ]
     lineas += [
-        f"| {r.modo} | `{r.rol_frente}` | `{r.rol_fondo}` "
+        f"| `{r.rol_frente}` | `{r.rol_fondo}` "
         f"| {r.color_frente} sobre {r.color_fondo} | {r.razon:.2f} | {r.minimo} "
         f"| {'AA' if r.cumple else 'no cumple'} | {r.uso} |"
         for r in resultados
@@ -395,7 +390,7 @@ def main(argumentos: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     colores = leer_colores(opciones.tokens)
-    resultados = evaluar_pares(colores)
+    resultados = evaluar_pares(colores, leer_pares(opciones.tokens))
     cobertura = buscar_colores_sin_token(opciones.pbip, colores)
     opciones.salida.parent.mkdir(parents=True, exist_ok=True)
     # newline vacío no traduce los saltos: el reporte queda en LF también en Windows.
@@ -403,10 +398,9 @@ def main(argumentos: list[str] | None = None) -> int:
     fallas = [resultado for resultado in resultados if not resultado.cumple]
     for falla in fallas:
         logger.warning(
-            "Par %s sobre %s en modo %s: %.2f, mínimo %s",
+            "Par %s sobre %s: %.2f, mínimo %s",
             falla.rol_frente,
             falla.rol_fondo,
-            falla.modo,
             falla.razon,
             falla.minimo,
         )

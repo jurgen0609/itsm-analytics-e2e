@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p3_txt_titular",
   "position": {
-    "x": 507.4,
-    "y": 20,
+    "x": 482.4,
+    "y": 21.0,
     "z": 1000,
-    "height": 56,
-    "width": 1109.8,
+    "height": 40.0,
+    "width": 1118.8,
     "tabOrder": 1000
   },
   "visual": {
@@ -133,7 +133,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'TXT Titular'"
+                  "Value": "'Titular Backlog'"
                 }
               }
             }

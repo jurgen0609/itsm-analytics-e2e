@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "p5_btn_nav_p1",
   "position": {
-    "x": 0,
-    "y": 0,
-    "z": 2100,
-    "height": 48,
-    "width": 48,
-    "tabOrder": 2100
+    "x": 8,
+    "y": 128,
+    "z": 5000,
+    "height": 62,
+    "width": 72,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "actionButton",
@@ -165,7 +165,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'BTN Nav Resumen'"
+                  "Value": "'BTN Ir a Resumen'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -189,24 +202,24 @@
                 }
               }
             },
-            "tooltip": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Ir a Resumen'"
-                }
-              }
-            },
             "navigationSection": {
               "expr": {
                 "Literal": {
                   "Value": "'p1'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ir a Resumen del servicio'"
+                }
+              }
             }
           }
         }
       ]
-    }
-  },
-  "parentGroupName": "p5_grp_riel"
+    },
+    "drillFilterOtherVisuals": true
+  }
 }
