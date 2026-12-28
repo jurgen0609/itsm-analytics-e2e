@@ -1,0 +1,39 @@
+# Datos de la fuente: se descargan con herramientas/descargar_fuente.py, no se versionan
+data/
+*.zip
+*.csv
+*.xlsx
+*.pbix
+# Los fixtures de prueba son sintéticos, hechos a mano: se versionan.
+!pruebas/datos/*.csv
+
+# Power BI: cache y configuración local del PBIP; los respaldos manuales los reemplaza git
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+*.bak
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python: entorno virtual, caches y artefactos de empaquetado
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker: ajustes locales de compose
+docker-compose.override.yml
+
+# Bitácoras de ejecución local
+*.log
+
+# Sistema y editor: la configuración del editor es de cada máquina
+Thumbs.db
+.DS_Store
+.vscode/

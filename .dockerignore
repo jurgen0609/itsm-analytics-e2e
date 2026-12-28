@@ -1,0 +1,13 @@
+# El contexto de build es la raíz del repo: nada de secretos, datos ni entornos locales entra a la imagen.
+.env
+.env.*
+.git
+.venv
+data
+pruebas
+docs
+herramientas
+**/__pycache__
+**/*.py[cod]
+.ruff_cache
+.pytest_cache

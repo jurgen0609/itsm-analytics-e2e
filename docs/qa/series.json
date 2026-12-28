@@ -1,0 +1,153 @@
+{
+  "periodos": {
+    "representativo": {
+      "tarjetas": {
+        "conResolucion": 23350,
+        "enSla": 15462,
+        "p90Horas": 287.90333000000004
+      }
+    }
+  },
+  "porMes": [
+    {
+      "mes": "2016-02",
+      "abiertos": 207
+    },
+    {
+      "mes": "2016-03",
+      "abiertos": 8995
+    },
+    {
+      "mes": "2016-04",
+      "abiertos": 7934
+    },
+    {
+      "mes": "2016-05",
+      "abiertos": 7508
+    },
+    {
+      "mes": "2016-06",
+      "abiertos": 5
+    },
+    {
+      "mes": "2016-07",
+      "abiertos": 14
+    },
+    {
+      "mes": "2016-08",
+      "abiertos": 15
+    },
+    {
+      "mes": "2016-09",
+      "abiertos": 12
+    },
+    {
+      "mes": "2016-10",
+      "abiertos": 16
+    },
+    {
+      "mes": "2016-11",
+      "abiertos": 26
+    },
+    {
+      "mes": "2016-12",
+      "abiertos": 37
+    },
+    {
+      "mes": "2017-01",
+      "abiertos": 94
+    },
+    {
+      "mes": "2017-02",
+      "abiertos": 55
+    }
+  ],
+  "calidad": {
+    "ultimoLote": {
+      "lotesPublicados": 359,
+      "reglasAvisa": 3
+    },
+    "reglas": [
+      {
+        "regla": "CA01",
+        "resultado": "AVISA",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "CC01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "CI01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "CS01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "CS02",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "ES01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "FE01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "FE02",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "FR01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "GR01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "PR01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "RA01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "RE01",
+        "resultado": "AVISA",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "RE02",
+        "resultado": "AVISA",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "SL01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      },
+      {
+        "regla": "VO01",
+        "resultado": "OK",
+        "lotesFrena": 0
+      }
+    ]
+  }
+}

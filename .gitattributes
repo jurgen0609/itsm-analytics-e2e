@@ -1,0 +1,16 @@
+# Fines de línea: LF en todo archivo de texto, también en un clon de Windows con core.autocrlf=true.
+* text=auto eol=lf
+
+# Binarios: sin conversión de fin de línea ni diff de texto.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.woff2 binary
+*.zip binary
+*.xlsx binary
+*.pbix binary
+*.abf binary
